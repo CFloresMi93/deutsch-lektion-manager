@@ -1,0 +1,47 @@
+import { pgTable, uuid, text, timestamp, varchar, check, unique, boolean, integer, index, pgEnum, primaryKey } from "drizzle-orm/pg-core";
+import { relations, sql } from "drizzle-orm";
+import { words } from "../words";
+import { auxiliaries, fixedCases, verbType } from "../../enums";
+import { prepositions } from "./prepositions";
+
+export const verbs = pgTable('verbs', {
+    id: uuid("id").primaryKey().references(() => words.id, { onDelete: 'cascade' }),
+    verbType: verbType('type').notNull(),
+    isSeparable: boolean().default(false),
+    prefix: varchar('prefix', { length: 25 }),
+    present3sg: varchar("present_3sg", { length: 128 }).notNull(),
+    preterite3sg: varchar('preterite_3sg', { length: 128 }).notNull(),
+    perfectParticiple: varchar('perfect_participle', { length: 128 }).notNull(),
+    auxiliary: auxiliaries("auxiliary").notNull()
+})
+
+export const verbsRelations = relations(verbs, ({ one, many }) => ({
+    words: one(words, {
+        fields: [verbs.id],
+        references: [words.id]
+    }),
+    verbPrepositions: many(verbPrepositions)
+}))
+
+//#region VERB <--> PREPROSITIONS
+
+export const verbPrepositions = pgTable('verb_prepositions', {
+    verbId: uuid("verb_id").notNull().references(() => words.id, { onDelete: 'cascade' }),
+    prepositionId: uuid("preposition_id").notNull().references(() => words.id, { onDelete: "cascade" }),
+    fixedCase: fixedCases("fixed_cases").notNull()
+}, (t) => [
+    primaryKey({ columns: [t.verbId, t.prepositionId] })
+])
+
+export const verbPrepositionsRelations = relations(verbPrepositions, ({ one }) => ({
+    verbs: one(verbs, {
+        fields: [verbPrepositions.verbId],
+        references: [verbs.id]
+    }),
+    prepositions: one(prepositions, {
+        fields: [verbPrepositions.prepositionId],
+        references: [prepositions.id]
+    })
+}))
+
+//#endregion

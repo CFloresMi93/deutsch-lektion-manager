@@ -1,0 +1,52 @@
+# Git
+.git
+.gitignore
+.gitmodules
+
+# Dependencies (installed inside the container)
+node_modules
+node_modules.bun
+
+# Environment variables (secrets)
+.env
+.env.*
+dev.env
+
+# Local database persistence
+pgdata
+
+# Docker infrastructure (not needed inside the image)
+dockerfile
+docker-compose.yml
+docker-compose-backend.yml
+deploy.sh
+
+# Documentation
+README.md
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.idea
+.vscode
+*.swp
+*.swo
+
+# Logs
+logs
+*.log
+
+# Build output
+dist
+out
+*.tsbuildinfo
+
+# Coverage
+coverage
+*.lcov
+
+# Temp files
+.tmp
+.cache

@@ -4,7 +4,7 @@ import { defineConfig } from "drizzle-kit";
 export default defineConfig({
     // 1. Dónde están tus archivos de esquema
     // Drizzle Kit leerá todos los exports de este archivo
-    schema: "./src/db/db_schemas/_index.ts",
+    schema: "./src/db/_index.ts",
 
     // 2. Dónde quieres que se guarden los archivos .sql de migración
     out: "./drizzle",

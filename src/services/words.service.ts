@@ -6,6 +6,7 @@ import { adjetives } from "../db/models/words_categories/adjetives";
 import { conjuntions } from "../db/models/words_categories/conjuntions";
 import { prepositions } from "../db/models/words_categories/prepositions";
 import { AppError } from "../lib/appError";
+import { inArray } from "drizzle-orm";
 
 class WordsError extends AppError { }
 
@@ -60,23 +61,84 @@ class WordsService {
                     case 'verb':
                         await db.insert(verbs).values(values as typeof verbs.$inferInsert[])
                         break
-                    case 'adjective':
+                    case 'adjetive':
                         await db.insert(adjetives).values(values as typeof adjetives.$inferInsert[])
                         break
-                    case "adverb":
-                        continue
                     case "preposition":
                         await db.insert(prepositions).values(values as typeof prepositions.$inferInsert[])
                         break
                     case "conjunction":
                         await db.insert(conjuntions).values(values as typeof conjuntions.$inferInsert[])
                         break
-                    case "unknown":
+                    default:
                         continue
                 }
             }
+
+            return rows
         })
 
+        const rowsId = insertion.map(i => i.id)
+        const completeWords = await db.query.words.findMany({
+            where: (words, { inArray }) => inArray(words.id, rowsId),
+            with: {
+                nouns: true,
+                verbs: true,
+                adjetives: true,
+                prepositions: true,
+                conjuntions: true
+            }
+        })
+
+        const response = {
+            nouns: new Array(),
+            verbs: new Array(),
+            adjetives: new Array(),
+            prepositions: new Array(),
+            conjuntions: new Array(),
+            adverbs: new Array(),
+            pronouns: new Array(),
+            unknown: new Array()
+        }
+
+        completeWords.forEach(element => {
+
+            const { id, word, meaning, type } = element
+
+            switch (element.type) {
+                case "noun":
+                    const { nouns } = element
+                    response.nouns.push({ word, meaning, ...nouns })
+                    break
+                case "verb":
+                    const { verbs } = element
+                    response.verbs.push({ word, meaning, ...verbs })
+                    break
+                case "adjetive":
+                    const { adjetives } = element
+                    response.adjetives.push({ word, meaning, ...adjetives })
+                    break
+                case "adverb":
+                    response.adverbs.push({ word, meaning })
+                    break
+                case "preposition":
+                    const { prepositions } = element
+                    response.prepositions.push({ word, meaning, ...prepositions })
+                    break
+                case "conjunction":
+                    const { conjuntions } = element
+                    response.conjuntions.push({ word, meaning, ...conjuntions })
+                    break
+                case "pronoun":
+                    response.pronouns.push({ word, meaning })
+                    break
+                case "unknown":
+                    response.unknown.push({ word, meaning })
+                    break
+            }
+        })
+
+        return response
     }
 }
 

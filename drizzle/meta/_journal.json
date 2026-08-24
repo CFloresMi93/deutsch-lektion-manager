@@ -8,6 +8,34 @@
       "when": 1783949837576,
       "tag": "0000_add_pg_trgm_extension",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1787573917233,
+      "tag": "0001_mature_synch",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1787575301547,
+      "tag": "0002_material_firelord",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1787580000000,
+      "tag": "0003_true_meanstreak",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1787580600000,
+      "tag": "0004_petite_meggan",
+      "breakpoints": true
     }
   ]
 }

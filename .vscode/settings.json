@@ -1,0 +1,6 @@
+{
+  "editor.semanticHighlighting.enabled": true,
+  "gopls": {
+    "ui.semanticTokens": true
+  }
+}

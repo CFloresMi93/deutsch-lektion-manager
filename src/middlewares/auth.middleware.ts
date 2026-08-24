@@ -1,37 +1,51 @@
-import { env } from '../validators/env';
 import { createMiddleware } from 'hono/factory';
-import { verify } from 'hono/jwt';
+import { and, eq, gt } from 'drizzle-orm';
+import { db } from '../lib/client';
+import { apikeys } from '../db/models/apikeys';
+import { authService } from '../services/auth.service';
 
 // 1. Contexto limpio y tipado únicamente para Usuarios
 export type AuthContext = {
     Variables: {
         auth: {
-            userId: string; // ID único del usuario (sub/id del JWT)
+            userId: string; // ID único del usuario dueño del apikey
         }
     }
 };
 
 export const authGuard = createMiddleware<AuthContext>(async (c, next) => {
-    const authHeader = c.req.header('authorization');
+    const apiKey = c.req.header('x-api-key');
 
-    // Verificar que exista la cabecera de Authorization y use el esquema Bearer
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return c.json({ message: "No se proporcionaron credenciales de acceso o el formato es inválido" }, 401);
+    if (!apiKey) {
+        return c.json({ message: "No se proporcionó una API Key" }, 401);
     }
 
-    const token = authHeader.split(' ')[1];
+    const prefix = authService.extractPrefix(apiKey);
 
-    try {
-        // Hono valida la firma y la expiración del JWT
-        const payload = await verify(token!, env.JWT_SECRET, "HS256");
-
-        // Guardamos los datos del usuario autenticado en el contexto
-        c.set('auth', {
-            userId: String(payload.id),
-        });
-
-        return await next();
-    } catch (err) {
-        return c.json({ message: "Token JWT inválido o expirado" }, 401);
+    if (!prefix) {
+        return c.json({ message: "Formato de API Key inválido" }, 400);
     }
+
+    // Búsqueda directa por el prefijo indexado: evita comparar el hash contra todas las filas
+    const [keyRecord] = await db.select()
+        .from(apikeys)
+        .where(and(eq(apikeys.keyPrefix, prefix), gt(apikeys.expiresAt, new Date())))
+        .limit(1);
+
+    if (!keyRecord) {
+        return c.json({ message: "API Key inválida o expirada" }, 401);
+    }
+
+    const isMatch = await authService.verifyApiKey(apiKey, keyRecord.keyHash);
+
+    if (!isMatch) {
+        return c.json({ message: "API Key inválida o expirada" }, 401);
+    }
+
+    // Guardamos los datos del usuario autenticado en el contexto
+    c.set('auth', {
+        userId: keyRecord.userId,
+    });
+
+    return await next();
 });

@@ -1,0 +1,1 @@
+ALTER TYPE "public"."auxiliary" ADD VALUE 'both';

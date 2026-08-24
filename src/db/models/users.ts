@@ -1,7 +1,7 @@
 import { pgTable, uuid, text, timestamp, varchar, check, unique, boolean, integer } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 import { collections, userCollectionSaved } from "./collections";
-import { refreshTokens } from "./refreshTokens";
+import { apikeys } from "./apikeys";
 
 export const users = pgTable("users", {
     id: uuid("id").primaryKey().default(sql`uuidv7()`),
@@ -22,5 +22,5 @@ export const users = pgTable("users", {
 export const usersRelations = relations(users, ({ one, many }) => ({
     collections: many(collections),
     userCollectionSaved: many(userCollectionSaved),
-    refreshTokens: many(refreshTokens)
+    apikeys: many(apikeys)
 }))

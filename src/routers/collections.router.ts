@@ -1,0 +1,46 @@
+import { Hono } from "hono";
+import { zValidator } from "@hono/zod-validator";
+import { collectionsController } from "../controllers/collections.controller";
+import {
+  associateWordsSchema,
+  collectionIdParamSchema,
+  collectionNameQuerySchema,
+  createCollectionSchema,
+} from "../validators/collections.validator";
+import { authGuard } from "../middlewares/auth.middleware";
+
+const router = new Hono();
+
+router.use(authGuard);
+
+router.post("/", zValidator("json", createCollectionSchema), collectionsController.insert);
+
+router.get("/", collectionsController.getMine);
+
+router.get(
+  "/search",
+  zValidator("query", collectionNameQuerySchema),
+  collectionsController.getByName,
+);
+
+router.post(
+  "/:id/words",
+  zValidator("param", collectionIdParamSchema),
+  zValidator("json", associateWordsSchema),
+  collectionsController.associateWords,
+);
+
+// Dynamic single-segment routes last, so they don't shadow the static ones above
+router.get(
+  "/:id",
+  zValidator("param", collectionIdParamSchema),
+  collectionsController.getById,
+);
+
+router.delete(
+  "/:id",
+  zValidator("param", collectionIdParamSchema),
+  collectionsController.deleteById,
+);
+
+export default router;

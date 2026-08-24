@@ -1,49 +1,46 @@
-import { env } from "../validators/env";
-import { AppError } from "../lib/appError";
-import { users } from "../db/models/users"
-import { fromNowPlusDays, fromNowPlusMinutes } from "../lib/utils";
-import { sign, verify } from 'hono/jwt'
-import type { JWTPayload } from "hono/utils/jwt/types";
-import { HTTP_STATUS } from "../lib/appError";
+import { randomBytes } from "node:crypto";
+import { fromNowPlusDays } from "../lib/utils";
 
-class AuthError extends AppError { }
-
-type TokenType = 'access' | 'refresh'
+const APIKEY_TTL_DAYS = 90;
+const APIKEY_PREFIX = "dlm";
 
 class AuthService {
 
-    async generateAccess(user: typeof users.$inferSelect, minutes: number = 15): Promise<string> {
-        const payload: JWTPayload = {
-            id: user.id,
-            email: user.email,
-            exp: fromNowPlusMinutes(minutes)
-        }
-        return await sign(payload, env.JWT_SECRET, "HS256")
+    async generateApiKey(): Promise<{ plain: string; keyPrefix: string; keyHash: string; expiresAt: Date }> {
+        const prefixSecret = randomBytes(4).toString("hex");
+        const keyPrefix = `${APIKEY_PREFIX}_${prefixSecret}`;
+
+        const secret = randomBytes(20).toString("hex");
+        const plain = `${keyPrefix}_${secret}`;
+
+        const keyHash = await this.hashApiKey(plain);
+        const expiresAt = new Date(fromNowPlusDays(APIKEY_TTL_DAYS));
+
+        return { plain, keyPrefix, keyHash, expiresAt };
     }
 
-    async generateRefresh(user: typeof users.$inferSelect, days: number = 7): Promise<string> {
-        const payload: JWTPayload = {
-            id: user.id,
-            email: user.email,
-            exp: fromNowPlusDays(days)
-        }
-        return await sign(payload, env.JWT_REFRESH, "HS256")
+    async hashApiKey(plain: string): Promise<string> {
+        return Bun.password.hash(plain, {
+            algorithm: "argon2id",
+            memoryCost: 19456,
+            timeCost: 2
+        });
     }
 
-    async verifyAccess(token: string, type: TokenType): Promise<JWTPayload> {
+    async verifyApiKey(plain: string, hash: string): Promise<boolean> {
+        return Bun.password.verify(plain, hash);
+    }
 
-        const secrets: Record<TokenType, string> = {
-            access: env.JWT_SECRET,
-            refresh: env.JWT_REFRESH,
-        }
+    // La key trae el prefijo embebido: "dlm_<prefixSecret>_<secret>".
+    // El prefijo (todo menos el último segmento) es texto plano indexado en DB,
+    // así evitamos escanear/hashear contra cada fila para encontrar la key.
+    extractPrefix(plain: string): string | null {
+        const lastUnderscoreIndex = plain.lastIndexOf('_');
 
-        try {
-            const decoded = await verify(token, secrets[type], "HS256")
-            return decoded
-        }
-        catch (err) {
-            throw new AuthError("Token not valid or expired", HTTP_STATUS.UNAUTHORIZED, "TOKEN_ACCESS_INVALID")
-        }
+        if (lastUnderscoreIndex === -1)
+            return null;
+
+        return plain.substring(0, lastUnderscoreIndex);
     }
 }
 

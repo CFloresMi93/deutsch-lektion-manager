@@ -1,18 +1,21 @@
 import { db, runInTransaction } from "../lib/client";
-import { words } from "../db/models/words";
+import { words, meanings } from "../db/models/words";
+import { collectionWords } from "../db/models/collections";
 import { nouns } from "../db/models/words_categories/nouns";
 import { verbs } from "../db/models/words_categories/verbs";
 import { adjetives } from "../db/models/words_categories/adjetives";
 import { conjuntions } from "../db/models/words_categories/conjuntions";
 import { prepositions } from "../db/models/words_categories/prepositions";
 import { AppError } from "../lib/appError";
-import { inArray, eq, ilike, sql, or, desc } from "drizzle-orm";
+import { inArray, eq, ilike, sql, or, and, desc } from "drizzle-orm";
 
 class WordsError extends AppError {}
 
 //#region
 type WordInsert = typeof words.$inferInsert;
+type MeaningInsert = typeof meanings.$inferInsert;
 type CompleteWordInsert = WordInsert & {
+  meanings: string[];
   data:
     | typeof nouns.$inferInsert
     | typeof verbs.$inferInsert
@@ -27,29 +30,95 @@ type WordType = WordInsert["type"];
 
 class WordsService {
   async insert(data: CompleteWordInsert | CompleteWordInsert[]) {
-    const insertion = await runInTransaction(async () => {
-      const rows = await db
-        .insert(words)
-        .values(Array.isArray(data) ? data : [data])
-        .returning();
+    const rows = await this.insertRaw(data);
+    const rowsId = rows.map((r) => r.id);
+    return this.getCompleteWordsByIds(rowsId);
+  }
 
+  async insertRaw(data: CompleteWordInsert | CompleteWordInsert[]) {
+    return await runInTransaction(async () => {
       const convertDataArray = Array.isArray(data) ? data : [data];
       const wordsDic = new Map<WordType, any[]>();
+      const meaningInserts: Array<{ wordId: string; meanings: string[] }> = [];
 
-      rows.forEach((record) => {
-        const wordData = convertDataArray.find(
-          (item) =>
-            item.word === record.word && item.meaning === record.meaning,
+      const wordKey = (word: string, type: string) => `${word}::${type}`;
+
+      const wordInserts: WordInsert[] = convertDataArray.map((item) => ({
+        word: item.word,
+        type: item.type,
+      }));
+
+      // Words that already exist (same word + type) are silently skipped
+      // instead of throwing a unique-constraint error — this happens
+      // whenever the AI resolves the query to a word that was already
+      // ingested through a different search term (e.g. a Spanish query
+      // resolving to a German word already stored from a prior lookup).
+      const insertedRows = await db
+        .insert(words)
+        .values(wordInserts)
+        .onConflictDoNothing({ target: [words.word, words.type] })
+        .returning();
+
+      const insertedByKey = new Map(
+        insertedRows.map((r) => [wordKey(r.word, r.type), r]),
+      );
+
+      const skippedPairs = convertDataArray.filter(
+        (item) => !insertedByKey.has(wordKey(item.word!, item.type!)),
+      );
+
+      const existingRows = skippedPairs.length
+        ? await db.query.words.findMany({
+            where: (words, { or, and, eq }) =>
+              or(
+                ...skippedPairs.map((p) =>
+                  and(eq(words.word, p.word!), eq(words.type, p.type!)),
+                ),
+              ),
+          })
+        : [];
+
+      const existingByKey = new Map(
+        existingRows.map((r) => [wordKey(r.word, r.type), r]),
+      );
+
+      const rows = convertDataArray.map(
+        (item) =>
+          insertedByKey.get(wordKey(item.word!, item.type!)) ??
+          existingByKey.get(wordKey(item.word!, item.type!))!,
+      );
+
+      // Only seed meanings/category data for words we actually just
+      // inserted — a pre-existing word keeps its own data untouched.
+      rows.forEach((record, index) => {
+        const wordData = convertDataArray[index];
+        const isNewlyInserted = insertedByKey.has(
+          wordKey(record.word, record.type),
         );
+        if (wordData && isNewlyInserted) {
+          meaningInserts.push({
+            wordId: record.id,
+            meanings: wordData.meanings,
+          });
 
-        if (wordData) {
+          // Prepare category data
           const insertionObject = { ...wordData.data, id: record.id };
-
           const existingItems = wordsDic.get(wordData.type) ?? [];
-          wordsDic.set(wordData.type, [...existingItems, [insertionObject]]);
+          wordsDic.set(wordData.type, [...existingItems, insertionObject]);
         }
       });
 
+      // Insert meanings
+      for (const meaningsData of meaningInserts) {
+        const meaningValues = meaningsData.meanings.map((meaning, index) => ({
+          wordId: meaningsData.wordId,
+          meaning,
+          order: index,
+        }));
+        await db.insert(meanings).values(meaningValues);
+      }
+
+      // Insert category-specific data
       for (const [key, values] of wordsDic) {
         if (!values || values.length === 0) continue;
 
@@ -86,19 +155,39 @@ class WordsService {
 
       return rows;
     });
+  }
 
-    const rowsId = insertion.map((i) => i.id);
+  async getCompleteWordsByIds(ids: string[]) {
     const completeWords = await db.query.words.findMany({
-      where: (words, { inArray }) => inArray(words.id, rowsId),
+      where: (words, { inArray }) => inArray(words.id, ids),
       with: {
+        meanings: {
+          orderBy: (meanings) => meanings.order,
+        },
         nouns: true,
-        verbs: true,
+        verbs: {
+          with: {
+            verbPrepositions: {
+              with: {
+                prepositions: {
+                  with: {
+                    words: true,
+                  },
+                },
+              },
+            },
+          },
+        },
         adjetives: true,
         prepositions: true,
         conjuntions: true,
       },
     });
 
+    return this.buildResponse(completeWords);
+  }
+
+  private buildResponse(completeWords: any[]) {
     const response = {
       nouns: new Array(),
       verbs: new Array(),
@@ -111,37 +200,80 @@ class WordsService {
     };
 
     completeWords.forEach((element) => {
-      const { id, word, meaning, type } = element;
+      const { id, word, type } = element;
+      const meaningsList = element.meanings.map((m: any) => m.meaning);
 
       switch (element.type) {
         case "noun":
-          const { nouns } = element;
-          response.nouns.push({ word, meaning, ...nouns });
+          if (element.nouns) {
+            const { id: _id, ...nounData } = element.nouns;
+            response.nouns.push({ id, word, meanings: meaningsList, ...nounData });
+          }
           break;
         case "verb":
-          const { verbs } = element;
-          response.verbs.push({ word, meaning, ...verbs });
+          if (element.verbs) {
+            const { id: _id, verbPrepositions: rawVerbPrepositions, ...verbData } =
+              element.verbs;
+            const verbPrepositions = (rawVerbPrepositions ?? []).map(
+              (vp: any) => ({
+                verbId: vp.verbId,
+                prepositionId: vp.prepositionId,
+                word: vp.prepositions?.words?.word,
+                governedCase: vp.prepositions?.governedCase,
+                fixedCase: vp.fixedCase,
+                meaning: vp.meaning,
+              }),
+            );
+            response.verbs.push({
+              id,
+              word,
+              meanings: meaningsList,
+              ...verbData,
+              verbPrepositions,
+            });
+          }
           break;
         case "adjetive":
-          const { adjetives } = element;
-          response.adjetives.push({ word, meaning, ...adjetives });
+          if (element.adjetives) {
+            const { id: _id, ...adjectiveData } = element.adjetives;
+            response.adjetives.push({
+              id,
+              word,
+              meanings: meaningsList,
+              ...adjectiveData,
+            });
+          }
           break;
         case "adverb":
-          response.adverbs.push({ word, meaning });
+          response.adverbs.push({ id, word, meanings: meaningsList });
           break;
         case "preposition":
-          const { prepositions } = element;
-          response.prepositions.push({ word, meaning, ...prepositions });
+          if (element.prepositions) {
+            const { id: _id, ...prepositionData } = element.prepositions;
+            response.prepositions.push({
+              id,
+              word,
+              meanings: meaningsList,
+              ...prepositionData,
+            });
+          }
           break;
         case "conjunction":
-          const { conjuntions } = element;
-          response.conjuntions.push({ word, meaning, ...conjuntions });
+          if (element.conjuntions) {
+            const { id: _id, ...conjunctionData } = element.conjuntions;
+            response.conjuntions.push({
+              id,
+              word,
+              meanings: meaningsList,
+              ...conjunctionData,
+            });
+          }
           break;
         case "pronoun":
-          response.pronouns.push({ word, meaning });
+          response.pronouns.push({ id, word, meanings: meaningsList });
           break;
         case "unknown":
-          response.unknown.push({ word, meaning });
+          response.unknown.push({ id, word, meanings: meaningsList });
           break;
       }
     });
@@ -161,32 +293,73 @@ class WordsService {
       .select({
         id: words.id,
         word: words.word,
-        meaning: words.meaning,
         type: words.type,
-        // Puntuación de relevancia para ordenar (prioriza si empieza por el texto exacto)
         relevance: sql<number>`
-        CASE 
+        CASE
           WHEN ${words.word} ILIKE ${searchPattern} THEN 3
-          WHEN ${words.meaning} ILIKE ${searchPattern} THEN 2
           WHEN ${words.word} ILIKE ${containsPattern} THEN 1
           ELSE 0
         END
       `.as("relevance"),
       })
       .from(words)
-      .where(
-        or(
-          ilike(words.word, containsPattern),
-          ilike(words.meaning, containsPattern),
-        ),
-      )
+      .where(ilike(words.word, containsPattern))
       .orderBy((t) => [
         desc(t.relevance),
-        sql`LENGTH(${words.word}) ASC`, // Prioriza palabras más cortas
+        sql`LENGTH(${words.word}) ASC`,
       ])
       .limit(limit);
 
-    return results;
+    // Fetch meanings for each word
+    const wordsWithMeanings = await Promise.all(
+      results.map(async (w) => {
+        const wordMeanings = await db
+          .select()
+          .from(meanings)
+          .where(eq(meanings.wordId, w.id))
+          .orderBy(meanings.order);
+        return {
+          ...w,
+          meanings: wordMeanings.map((m) => m.meaning),
+        };
+      }),
+    );
+
+    return wordsWithMeanings;
+  }
+
+  async getWordByExact(word: string) {
+    const cleanWord = word.trim().toLowerCase();
+
+    if (!cleanWord) return this.buildResponse([]);
+
+    // A word may be searched by its German form or by any of its Spanish
+    // meanings, so match on either side before deciding the DB already
+    // covers it (and skipping the AI call entirely).
+    const matches = await db
+      .selectDistinct({ id: words.id })
+      .from(words)
+      .leftJoin(meanings, eq(meanings.wordId, words.id))
+      .where(or(ilike(words.word, cleanWord), ilike(meanings.meaning, cleanWord)));
+
+    if (matches.length === 0) return this.buildResponse([]);
+
+    return this.getCompleteWordsByIds(matches.map((m) => m.id));
+  }
+
+  async getWordsFromCollections(collectionsIds: string[]) {
+    if (!collectionsIds || collectionsIds.length === 0) {
+      return this.buildResponse([]);
+    }
+
+    const rows = await db
+      .selectDistinct({ wordId: collectionWords.wordId })
+      .from(collectionWords)
+      .where(inArray(collectionWords.collectionId, collectionsIds));
+
+    if (rows.length === 0) return this.buildResponse([]);
+
+    return this.getCompleteWordsByIds(rows.map((r) => r.wordId));
   }
 }
 

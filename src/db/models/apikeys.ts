@@ -1,20 +1,22 @@
-import { pgTable, uuid, text, timestamp, index } from "drizzle-orm/pg-core";
+import { pgTable, uuid, text, timestamp, index, unique } from "drizzle-orm/pg-core";
 import { users } from "./users";
 import { relations, sql } from "drizzle-orm";
 
-export const refreshTokens = pgTable("refresh_tokens", {
+export const apikeys = pgTable("api_keys", {
     id: uuid("id").primaryKey().default(sql`uuidv7()`),
     userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-    token: text("token").notNull(),
+    keyPrefix: text("key_prefix").notNull(),
+    keyHash: text("key_hash").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 }, (t) => [
-    index("idx_user_id").on(t.userId)
+    index("idx_user_id").on(t.userId),
+    unique("unq_key_prefix").on(t.keyPrefix)
 ]);
 
-export const refreshTokenRelations = relations(refreshTokens, ({ one }) => ({
+export const apikeyRelations = relations(apikeys, ({ one }) => ({
     user: one(users, {
-        fields: [refreshTokens.userId],
+        fields: [apikeys.userId],
         references: [users.id]
     })
 }))

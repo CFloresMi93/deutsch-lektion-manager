@@ -7,10 +7,11 @@ const envSchema = z.object({
     .min(1000)
     .max(9999)
     .default(6020),
-  DATABASE_URL: z.url("Database URL missing"),
   ENV: z.enum(["LOC", "DEV", "STAG", "PROD"]).default("LOC"),
-  JWT_SECRET: z.string("JWT secret not found"),
-  JWT_REFRESH: z.string("JWT refresh not found"),
+  DATABASE_URL: z.url("Database URL missing"),
+  POSTGRES_USER: z.string("Postgres user did't found"),
+  POSTGRES_PASSWORD: z.string("Postgres password did't found"),
+  POSTGRES_DB: z.string("Postgres database did't found"),
   GEMINI_API_KEY: z.string("Gemini API key didn't found"),
 });
 

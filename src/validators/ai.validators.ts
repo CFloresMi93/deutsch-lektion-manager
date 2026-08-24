@@ -24,10 +24,12 @@ const BaseWordDataSchema = z.object({
     .describe(
       "Palabra en alemán en su forma base (infinitivo, nominativo singular, etc.)",
     ),
-  meaning: z
-    .string()
+  meanings: z
+    .array(z.string())
+    .min(1)
+    .max(3)
     .describe(
-      "Traducción limpia al español en minúsculas. Debe ser UNA SOLA palabra o concepto directo, sin explicaciones ni sinónimos separados por 'o' / '/'.",
+      "Array de 1 a 3 traducciones limpias al español en minúsculas. Cada una debe ser UNA SOLA palabra o concepto directo, sin explicaciones ni sinónimos separados por 'o' / '/'. Ordenadas de más frecuente a menos frecuente.",
     ),
 });
 
@@ -46,6 +48,16 @@ const VerbPrepositionRuleSchema = z.object({
   word: z
     .string()
     .describe("La preposición en alemán (ej: 'mit', 'über', 'von', 'an')"),
+  governedCase: z
+    .enum(["accusative", "dative", "genitive", "two-way"])
+    .describe(
+      "El caso gramatical INHERENTE de esta preposición en general, independiente del verbo (ej: 'auf' es 'two-way', 'mit' es 'dative', 'für' es 'accusative', 'während' es 'genitive').",
+    ),
+  fixedCase: z
+    .enum(["accusative", "dative", "genitive"])
+    .describe(
+      "El caso gramatical ESPECÍFICO que esta construcción verbo+preposición exige SIEMPRE. NUNCA 'two-way': una construcción fija se resuelve a un único caso concreto.",
+    ),
   realMeaning: z
     .string()
     .describe("Significado exacto de la preposición por si misma"),
@@ -54,9 +66,6 @@ const VerbPrepositionRuleSchema = z.object({
     .describe(
       "El contexto o significado en español (ej: 'con alguien', 'sobre un tema')",
     ),
-  fixedCase: z
-    .enum(["accusative", "dative", "genitive", "two-way"])
-    .describe("El caso gramatical exigido por esta preposición con este verbo"),
 });
 
 const VerbDataSchema = z.object({
@@ -66,7 +75,8 @@ const VerbDataSchema = z.object({
   present3sg: z.string(),
   preterite3sg: z.string(),
   perfectParticiple: z.string(),
-  auxiliary: z.enum(["haben", "sein"]),
+  auxiliary: z.enum(["haben", "sein", "both"]),
+  reflexive: z.boolean(),
   // Ahora es un ARRAY de reglas para soportar múltiples preposiciones por verbo
   prepositionRules: z
     .array(VerbPrepositionRuleSchema)
@@ -98,8 +108,12 @@ export const SingleWordEntrySchema = z.object({
     "noun",
     "verb",
     "adjective",
+    "adverb",
     "conjunction",
     "preposition",
+    "pronoum",
+    "article",
+    "prefix",
     "other",
   ]),
   wordData: BaseWordDataSchema,

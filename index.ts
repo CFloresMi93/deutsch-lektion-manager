@@ -2,22 +2,28 @@ import { env } from "./src/validators/env";
 import { logger } from "./src/lib/logger";
 import { db } from "./src/lib/client";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
-import { aiService } from "./src/services/ai.service";
+import { app } from "./src/app";
+import { wordEnrichmentService } from "./src/services/word-enrichment.service";
 
 try {
   logger.info("Iniciando servicios de backend Deutsch LektionsManager...");
 
-  const word = await aiService.enrichWord({
-    word: "sprechen",
-    //context: "Im Restaurant gibt es viele Gerichte",
-  });
+  // await migrate(db, { migrationsFolder: "./drizzle" })
 
-  console.dir(word, { depth: null, colors: true });
+  // const server = Bun.serve({
+  //   port: env.PORT,
+  //   fetch: app.fetch,
+  // });
 
-  process.exit(0);
+  //logger.info(`Deutsch LektionsManager backend listening on port ${server.port}`);
 
-  //await migrate(db, { migrationsFolder: "./drizzle" })
+  const response = await wordEnrichmentService.enrichWordOrGetFromDb({
+    word: "warten"
+  })
+
+  console.dir(response,{ depth: null })
+  process.exit(0)
 } catch (error) {
-  logger.error("Deutsch lektion manager can't stand up");
+  logger.error({ error }, "Deutsch lektion manager can't stand up");
   process.exit(1);
 }

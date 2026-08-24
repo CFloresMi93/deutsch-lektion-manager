@@ -28,6 +28,7 @@ export const verbs = pgTable("verbs", {
   preterite3sg: varchar("preterite_3sg", { length: 128 }).notNull(),
   perfectParticiple: varchar("perfect_participle", { length: 128 }).notNull(),
   auxiliary: auxiliaries("auxiliary").notNull(),
+  reflexive: boolean().default(false)
 });
 
 export const verbsRelations = relations(verbs, ({ one, many }) => ({
@@ -52,7 +53,7 @@ export const verbPrepositions = pgTable(
     fixedCase: fixedCases("fixed_cases").notNull(),
     meaning: varchar("meaning", { length: 255 }).notNull(),
   },
-  (t) => [primaryKey({ columns: [t.verbId, t.prepositionId] })],
+  (t) => [primaryKey({ columns: [t.verbId, t.prepositionId, t.fixedCase] })],
 );
 
 export const verbPrepositionsRelations = relations(

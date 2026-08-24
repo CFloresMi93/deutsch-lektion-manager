@@ -1,75 +1,179 @@
 import { AppError, HTTP_STATUS } from "../lib/appError";
 import { db, runInTransaction } from "../lib/client";
-import { collections, collectionWords, userCollectionSaved } from "../db/models/collections";
-import { eq } from "drizzle-orm";
+import {
+  collections,
+  collectionWords,
+  userCollectionSaved,
+} from "../db/models/collections";
+import { eq, and, ilike } from "drizzle-orm";
 
-class CollectionError extends AppError { }
+class CollectionError extends AppError {}
 
 //#region Types
-type CollectionInsert = typeof collections.$inferInsert
+type CollectionInsert = typeof collections.$inferInsert;
 //#endregion
 
 class CollectionsService {
-    async insert(data: CollectionInsert) {
-        const [row] = await db.insert(collections)
-            .values(data)
-            .returning()
+  async insert(data: CollectionInsert) {
+    const [row] = await db.insert(collections).values(data).returning();
 
-        if (!row)
-            throw new CollectionError("Collection cannot be inserted", HTTP_STATUS.SERVICE_UNAVAILABLE, "COLLECTION_NOT_INSERTED")
+    if (!row)
+      throw new CollectionError(
+        "Collection cannot be inserted",
+        HTTP_STATUS.SERVICE_UNAVAILABLE,
+        "COLLECTION_NOT_INSERTED",
+      );
 
-        return row
+    return row;
+  }
+
+  async getById(userId: string, collectionId: string) {
+    const collection = await db.query.collections.findFirst({
+      where: eq(collections.id, collectionId),
+      with: {
+        collectionWords: {
+          with: {
+            word: {
+              columns: {
+                id: true,
+                word: true,
+              },
+              with: {
+                meanings: {
+                  columns: {
+                    meaning: true,
+                  },
+                  orderBy: (meanings) => meanings.order,
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!collection) {
+      throw new CollectionError(
+        "Collection not found",
+        HTTP_STATUS.NOT_FOUND,
+        "COLLECTION_NOT_FOUND",
+      );
     }
 
-    async getByUserId(userId: string) {
+    const words = collection.collectionWords.map((cw) => ({
+      id: cw.word.id,
+      word: cw.word.word,
+      meanings: cw.word.meanings.map((m) => m.meaning),
+    }));
+    const isOwner = collection.userId === userId;
+    const { id, name, description } = collection;
 
-        const allCollections = await runInTransaction(async () => {
-            const userCollections = await db.select()
-                .from(collections)
-                .where(
-                    eq(collections.userId, userId)
-                )
+    return {
+      id,
+      name,
+      description,
+      words,
+      owner: isOwner,
+    };
+  }
 
-            const favCollectionsObject = await db.query.userCollectionSaved.findMany({
-                where: eq(userCollectionSaved.userId, userId),
-                with: {
-                    collections: true
-                }
-            })
+  async getByUserId(userId: string) {
+    const allCollections = await runInTransaction(async () => {
+      const userCollections = await db
+        .select()
+        .from(collections)
+        .where(eq(collections.userId, userId));
 
-            const favCollections = favCollectionsObject.map(item => item.collections)
+      const favCollectionsObject = await db.query.userCollectionSaved.findMany({
+        where: eq(userCollectionSaved.userId, userId),
+        with: {
+          collections: true,
+        },
+      });
 
-            return [...userCollections, ...favCollections]
-        })
+      // 3. Unimos y asignamos 'owner' en una sola operación
+      return [
+        ...userCollections.map((c) => ({ ...c, owner: true })),
+        ...favCollectionsObject.map((item) => ({
+          ...item.collections,
+          owner: false,
+        })),
+      ];
+    });
 
-        return allCollections
-    }
+    return allCollections;
+  }
 
-    async deleteById(collectionId: string) {
-        const [row] = await db.delete(collections)
-            .where(
-                eq(collections.id, collectionId)
-            )
-            .returning()
+  async deleteById(userId: string, collectionId: string) {
+    // Scoped to the owner so one user can't delete another user's collection
+    const [row] = await db
+      .delete(collections)
+      .where(
+        and(eq(collections.id, collectionId), eq(collections.userId, userId)),
+      )
+      .returning();
 
-        if (!row)
-            throw new CollectionError("Collection cannot be removed", HTTP_STATUS.SERVICE_UNAVAILABLE, "COLLECTION_NOT_REMOVE")
+    if (!row)
+      throw new CollectionError(
+        "Collection cannot be removed",
+        HTTP_STATUS.NOT_FOUND,
+        "COLLECTION_NOT_REMOVE",
+      );
 
-        return row
-    }
+    return row;
+  }
 
-    async associateWordToCollection(collectionId: string, wordId: string | string[]) {
-        const row = await db.insert(collectionWords)
-            .values(
-                Array.isArray(wordId) ? wordId.map(id => ({ collectionId, wordId: id })) : [{ collectionId, wordId }]
-            )
-            .returning()
+  async getByName(name: string) {
+    const cleanName = name.trim();
 
-        if (!row || row.length === 0)
-            throw new CollectionError("Word/s not associated to collection", HTTP_STATUS.SERVICE_UNAVAILABLE, "WORDS_NOT_ASSCOAITED_COLLECTION")
+    if (!cleanName) return [];
 
-        return row
-    }
+    return await db
+      .select()
+      .from(collections)
+      .where(ilike(collections.name, `%${cleanName}%`));
+  }
+
+  async associateWordToCollection(
+    userId: string,
+    collectionId: string,
+    wordId: string | string[],
+  ) {
+    // Ownership check first so one user can't seed words into another
+    // user's collection
+    const collection = await db.query.collections.findFirst({
+      where: and(eq(collections.id, collectionId), eq(collections.userId, userId)),
+    });
+
+    if (!collection)
+      throw new CollectionError(
+        "Collection not found",
+        HTTP_STATUS.NOT_FOUND,
+        "COLLECTION_NOT_FOUND",
+      );
+
+    const row = await db
+      .insert(collectionWords)
+      .values(
+        Array.isArray(wordId)
+          ? wordId.map((id) => ({ collectionId, wordId: id }))
+          : [{ collectionId, wordId }],
+      )
+      .returning();
+
+    if (!row || row.length === 0)
+      throw new CollectionError(
+        "Word/s not associated to collection",
+        HTTP_STATUS.SERVICE_UNAVAILABLE,
+        "WORDS_NOT_ASSCOAITED_COLLECTION",
+      );
+
+    return row;
+  }
+
+  async addToMyFavourites(userId: string, collectionId: string) {
+    return await db.insert(userCollectionSaved).values({userId,collectionId}).returning()
+  }
 }
 
-export const collectionsService = new CollectionsService()
+export const collectionsService = new CollectionsService();

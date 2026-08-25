@@ -3,7 +3,7 @@ import { users } from "./users";
 import { relations, sql } from "drizzle-orm";
 
 export const apikeys = pgTable("api_keys", {
-    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    id: uuid("id").primaryKey().defaultRandom(),
     userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     keyPrefix: text("key_prefix").notNull(),
     keyHash: text("key_hash").notNull(),

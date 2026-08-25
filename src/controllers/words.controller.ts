@@ -2,6 +2,7 @@ import { HTTP_STATUS } from "../lib/appError";
 import { handleControllerError } from "../lib/controllerError";
 import type { AppContext } from "../lib/appContext";
 import type {
+  getByCollectionIdsSchema,
   insertWordsSchema,
   wordExactQuerySchema,
   wordIdsQuerySchema,
@@ -66,6 +67,16 @@ class WordsController {
       { message: "Word retrieved successfully", data: result },
       HTTP_STATUS.OK,
     );
+  }
+
+  async getByCollectionIds(c: AppContext<{query: typeof getByCollectionIdsSchema}>) {
+    const {ids} = c.req.valid("query")
+    const result = await wordsService.getWordsByCollections(ids)
+
+    return c.json(
+      {message: "Word retrieved succesfully", data: result},
+      HTTP_STATUS.OK
+    )
   }
 }
 

@@ -4,7 +4,7 @@ import { collections, userCollectionSaved } from "./collections";
 import { apikeys } from "./apikeys";
 
 export const users = pgTable("users", {
-    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    id: uuid("id").primaryKey().defaultRandom(),
     name: varchar("name", { length: 255 }).notNull(),
     email: varchar("email", { length: 255 }).notNull(),
     password: varchar("password", { length: 255 }).notNull(),

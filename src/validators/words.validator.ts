@@ -79,3 +79,8 @@ export const wordSearchQuerySchema = z.object({
 export const wordExactQuerySchema = z.object({
   word: z.string().min(1),
 });
+
+
+export const getByCollectionIdsSchema = z.object({
+  ids: z.array(z.uuid()).min(1)
+})

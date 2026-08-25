@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const createUserSchema = z.object({
   name: z.string().min(1).max(255),
-  email: z.string().email(),
+  email: z.email(),
   password: z.string().min(8).max(255),
   nonce: z.string().min(1),
   n: z.number().int().nonnegative(),
@@ -16,7 +16,7 @@ export const loginSchema = z.object({
 export const updateUserSchema = z
   .object({
     name: z.string().min(1).max(255).optional(),
-    email: z.string().email().optional(),
+    email: z.email().optional(),
     password: z.string().min(8).max(255).optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {

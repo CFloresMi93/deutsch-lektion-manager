@@ -347,7 +347,7 @@ class WordsService {
     return this.getCompleteWordsByIds(matches.map((m) => m.id));
   }
 
-  async getWordsFromCollections(collectionsIds: string[]) {
+  async getWordsByCollections(collectionsIds: string[]) {
     if (!collectionsIds || collectionsIds.length === 0) {
       return this.buildResponse([]);
     }

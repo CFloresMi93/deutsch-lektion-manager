@@ -9,7 +9,7 @@ import { prepositions } from "./words_categories/prepositions";
 import { collectionWords } from "./collections";
 
 export const words = pgTable("words", {
-    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    id: uuid("id").primaryKey().defaultRandom(),
     word: varchar("word", { length: 255 }).notNull(),
     type: wordsTypes("type").notNull()
 
@@ -23,7 +23,7 @@ export const words = pgTable("words", {
 ])
 
 export const meanings = pgTable("meanings", {
-    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    id: uuid("id").primaryKey().defaultRandom(),
     wordId: uuid("word_id").notNull().references(() => words.id, { onDelete: "cascade" }),
     meaning: varchar("meaning", { length: 255 }).notNull(),
     order: smallint("order").notNull().default(0),

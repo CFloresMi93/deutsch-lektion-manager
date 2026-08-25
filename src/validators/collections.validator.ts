@@ -6,7 +6,7 @@ export const createCollectionSchema = z.object({
 });
 
 export const collectionIdParamSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
 });
 
 export const collectionNameQuerySchema = z.object({
@@ -14,5 +14,5 @@ export const collectionNameQuerySchema = z.object({
 });
 
 export const associateWordsSchema = z.object({
-  wordId: z.union([z.string().uuid(), z.array(z.string().uuid()).min(1)]),
+  wordId: z.union([z.uuid(), z.array(z.uuid()).min(1)]),
 });

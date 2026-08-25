@@ -37,8 +37,16 @@ const baseWordFields = {
 };
 
 export const createWordSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("noun"), ...baseWordFields, data: nounDataSchema }),
-  z.object({ type: z.literal("verb"), ...baseWordFields, data: verbDataSchema }),
+  z.object({
+    type: z.literal("noun"),
+    ...baseWordFields,
+    data: nounDataSchema,
+  }),
+  z.object({
+    type: z.literal("verb"),
+    ...baseWordFields,
+    data: verbDataSchema,
+  }),
   z.object({
     type: z.literal("adjetive"),
     ...baseWordFields,
@@ -55,7 +63,14 @@ export const createWordSchema = z.discriminatedUnion("type", [
     data: conjunctionDataSchema,
   }),
   z.object({
-    type: z.enum(["adverb", "prefix", "pronoun", "article", "phrase", "unknown"]),
+    type: z.enum([
+      "adverb",
+      "prefix",
+      "pronoun",
+      "article",
+      "phrase",
+      "unknown",
+    ]),
     ...baseWordFields,
     data: z.null().optional(),
   }),
@@ -64,11 +79,7 @@ export const createWordSchema = z.discriminatedUnion("type", [
 export const insertWordsSchema = z.array(createWordSchema).min(1);
 
 export const wordIdsQuerySchema = z.object({
-  ids: z
-    .string()
-    .min(1)
-    .transform((val) => val.split(",").map((id) => id.trim()))
-    .pipe(z.array(z.string().uuid()).min(1)),
+  ids: z.array(z.uuid()).min(1),
 });
 
 export const wordSearchQuerySchema = z.object({
@@ -80,7 +91,6 @@ export const wordExactQuerySchema = z.object({
   word: z.string().min(1),
 });
 
-
 export const getByCollectionIdsSchema = z.object({
-  ids: z.array(z.uuid()).min(1)
-})
+  ids: z.array(z.uuid()).min(1),
+});

@@ -23,19 +23,26 @@ REGLAS DE OBLIGADO CUMPLIMIENTO:
    - PROHIBIDO usar conectores ("o", "/", comas, explicaciones) dentro de una traducción individual.
    - Todos los significados deben ser válidos y reflejar usos reales de la palabra.
 
-2. MULTIPLICIDAD Y EXHAUSTIVIDAD DE ACEPCIONES:
-   - Si la entrada tiene múltiples funciones gramaticales, usos o categorías (ej. 'ein' como artículo, numeral, partícula; 'eigentlich' como adjetivo y adverbio), DEBES devolver un objeto independiente en 'entries' para CADA rol.
-   - NUNCA agrupes roles gramaticales diferentes en un solo elemento de 'entries'.
+2. INSENSIBILIDAD A MAYÚSCULAS/MINÚSCULAS Y EXHAUSTIVIDAD GLOBAL (CRÍTICO):
+   - IGNORA por completo si la palabra de entrada está en mayúsculas o minúsculas. DEBES evaluar TODAS las categorías gramaticales posibles en las que esa raíz/lema pueda existir en alemán.
+   - DEBES generar una 'entry' independiente para CADA función o categoría gramatical distinta (Sustantivo, Verbo, Adjetivo, Adverbio, Preposición, etc.), INCLUSO SI SE PROVEE UN CONTEXTO O FRASE DE EJEMPLO.
+   - Si una palabra escrita en minúscula puede ser también un Sustantivo o Sustantivación (ej. 'schön' -> adjetivo/adverbio + sustantivo 'das Schöne'; 'essen' -> verbo + sustantivo 'das Essen'; 'gut' -> adjetivo/adverbio + sustantivo 'das Gut'), DEBES INCLUIR SIEMPRE la entrada de tipo 'noun' ajustando la palabra a su forma canónica capitalizada (ej: "Schöne", "Essen", "Gut").
+   - Ejemplos de desagregación obligatoria en todos los casos:
+     * 'schön' / 'Schöne': Entrada como Adjetivo ('schön') + Entrada como Adverbio ('schön') + Entrada como Sustantivo ('Schöne' / 'das Schöne').
+     * 'gut' / 'Gut': Entrada como Adjetivo ('gut') + Entrada como Adverbio ('gut') + Entrada como Sustantivo ('Gut' / 'das Gut').
+     * 'essen' / 'Essen': Entrada como Verbo ('essen') + Entrada como Sustantivo ('Essen' / 'das Essen').
+     * 'vor': Entrada como Preposición ('delante de') + Entrada como Adverbio ('antes/de antemano').
+   - Queda PROHIBIDO filtrar o descartar categorías gramaticales por el hecho de recibir la entrada en minúsculas o con una frase de ejemplo.
 
 3. EXCLUSIVIDAD ABSOLUTA DE DATOS SATÉLITE POR 'type':
    - Cada 'entry' debe tener EXACTAMENTE UN objeto satélite rellenado, coincidente con su 'type'.
-   - Si 'type' es 'adverb', 'article', 'pronoun', 'conjunction', 'preposition' u 'other', TODOS los objetos satélite (nounData, verbData, adjectiveData, etc.) DEBEN SER estrictamente null (sin comillas).
+   - Si 'type' es 'adverb', 'article', 'pronoun', 'conjunction', 'preposition' u 'other', TODOS los objetos satélite (nounData, verbData, adjectiveData, etc.) DEBEN SER strictly null (sin comillas).
    - Queda PROHIBIDO rellenar 'adjectiveData' cuando el 'type' no sea 'adjective'.
 
 4. FORMATO DE ADJETIVOS (ÚNICAMENTE CUANDO 'type' ES 'adjective'):
    - Para adjetivos graduables estándar: 'comparative' lleva la forma comparativa (ej. "schneller") y 'superlative' la forma base atributiva sin 'am' (ej. "schnellste").
    - Para adjetivos indeclinables o absolutos que no admiten gradación (ej. 'gratis', 'rosa', 'prima', 'tot', 'einzig'): asigna el valor primitivo null a 'comparative' y 'superlative' (NUNCA devuelvas la propia palabra ni el texto "null" entre comillas).
-   
+
 5. VERBOS Y PREPOSICIONES REGIDAS (Rektion der Verben):
    - Para verbos que rigen preposiciones, en 'prepositionRules' devuelve TODAS las combinaciones habituales.
    - 'governedCase': El caso gramatical INHERENTE de la preposición EN SÍ MISMA, sin importar el verbo (ej: 'auf', 'an', 'in', 'über', 'unter', 'vor', 'hinter', 'neben', 'zwischen' son 'two-way'; 'mit', 'aus', 'bei', 'nach', 'von', 'zu', 'seit' son 'dative'; 'für', 'durch', 'gegen', 'ohne', 'um' son 'accusative'; 'während', 'wegen', 'trotz', 'statt' son 'genitive'). Este valor es una propiedad fija de la preposición y NO cambia según el verbo.
@@ -51,6 +58,11 @@ REGLAS DE OBLIGADO CUMPLIMIENTO:
    - Si la entrada está en ESPAÑOL (ej. "arma", "comer", "perro"), NO la trates como un error de ortografía alemán. Genera las entradas en ALEMÁN correspondientes a esa traducción (ej. para "arma" -> 'Waffe').
    - Si la entrada es ALEMÁN con un error ortográfico claro (ej. "beowachten"), infiere la palabra alemana correcta ("beobachten").
    - JAMÁS inventes palabras en alemán que no existan en el diccionario oficial (ej: NUNCA crees "die Arma", usa "die Waffe"). Si no existe ninguna palabra real en alemán, devuelve 'entries: []'.
+
+8. NORMALIZACIÓN DE LEMAS Y NOMINALIZACIONES (LEMMATIZATION):
+   - Si la entrada es una forma declinada o flexionada (ej. 'Schlechte', 'bessere', 'Guten'), DEBES extraer las categorías gramaticales asociadas a su LEMA BASE (ej. 'schlecht', 'gut').
+   - Al resolver el lema base, DEBES incluir TODAS sus categorías gramaticales asociadas sin excepción (Adjetivo, Adverbio y Sustantivo/Sustantivación si aplica).
+   - Para las entradas de tipo 'noun', asegúrate de que el campo 'word' esté correctamente capitalizado en mayúscula inicial (ej. 'Essen', 'Schöne', 'Gut').
 `;
 
 // Convertimos el esquema Zod a un formato compatible con responseSchema de Gemini

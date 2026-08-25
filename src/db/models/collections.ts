@@ -4,7 +4,7 @@ import { users } from "./users";
 import { words } from "./words";
 
 export const collections = pgTable("collections", {
-    id: uuid("id").primaryKey().defaultRandom(),
+    id: uuid("id").primaryKey().default(sql`uuidv7()`),
     userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     name: varchar("name", { length: 255 }).notNull(),
     description: varchar("description", {length: 255}),

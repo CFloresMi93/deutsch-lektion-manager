@@ -9,9 +9,6 @@ const envSchema = z.object({
     .default(6020),
   ENV: z.enum(["LOC", "DEV", "STAG", "PROD"]).default("LOC"),
   DATABASE_URL: z.url("Database URL missing"),
-  POSTGRES_USER: z.string("Postgres user did't found"),
-  POSTGRES_PASSWORD: z.string("Postgres password did't found"),
-  POSTGRES_DB: z.string("Postgres database did't found"),
   GEMINI_API_KEY: z.string("Gemini API key didn't found"),
 });
 

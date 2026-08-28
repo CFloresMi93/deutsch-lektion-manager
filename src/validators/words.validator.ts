@@ -79,7 +79,12 @@ export const createWordSchema = z.discriminatedUnion("type", [
 export const insertWordsSchema = z.array(createWordSchema).min(1);
 
 export const wordIdsQuerySchema = z.object({
-  ids: z.array(z.uuid()).min(1),
+  ids: z.string().min(1, "The 'ids' query parameter is required")
+    .transform((val) => val.split(",").map((id) => id.trim()))
+    .pipe(
+      z.array(z.string().uuid("Each item must be a valid UUID"))
+        .min(1, "At least one ID must be provided")
+    ),
 });
 
 export const wordSearchQuerySchema = z.object({
@@ -92,5 +97,10 @@ export const wordExactQuerySchema = z.object({
 });
 
 export const getByCollectionIdsSchema = z.object({
-  ids: z.array(z.uuid()).min(1),
+  ids: z.string().min(1, "The 'ids' query parameter is required")
+    .transform((val) => val.split(",").map((id) => id.trim()))
+    .pipe(
+      z.array(z.string().uuid("Each item must be a valid UUID"))
+        .min(1, "At least one ID must be provided")
+    ),
 });

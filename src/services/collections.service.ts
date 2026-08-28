@@ -79,23 +79,33 @@ class CollectionsService {
 
   async getByUserId(userId: string) {
     const allCollections = await runInTransaction(async () => {
-      const userCollections = await db
-        .select()
-        .from(collections)
-        .where(eq(collections.userId, userId));
+      const userCollectionsData = await db.query.collections.findMany({
+        where: eq(collections.userId, userId),
+        with: {
+          collectionWords: true,
+        },
+      });
 
       const favCollectionsObject = await db.query.userCollectionSaved.findMany({
         where: eq(userCollectionSaved.userId, userId),
         with: {
-          collections: true,
+          collections: {
+            with: {
+              collectionWords: true,
+            },
+          },
         },
       });
 
-      // 3. Unimos y asignamos 'owner' en una sola operación
       return [
-        ...userCollections.map((c) => ({ ...c, owner: true })),
+        ...userCollectionsData.map((c) => ({
+          ...c,
+          wordCount: c.collectionWords.length,
+          owner: true,
+        })),
         ...favCollectionsObject.map((item) => ({
           ...item.collections,
+          wordCount: item.collections.collectionWords.length,
           owner: false,
         })),
       ];

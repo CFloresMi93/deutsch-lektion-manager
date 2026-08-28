@@ -111,7 +111,7 @@ export const SingleWordEntrySchema = z.object({
     "adverb",
     "conjunction",
     "preposition",
-    "pronoum",
+    "pronoun",
     "article",
     "prefix",
     "other",

@@ -3,7 +3,7 @@ import { z } from "zod";
 const nounDataSchema = z.object({
   gender: z.enum(["r", "e", "s"]),
   plural: z.string().min(1),
-  isNDeclinison: z.boolean(),
+  isNDeclension: z.boolean(),
 });
 
 const verbDataSchema = z.object({
@@ -48,7 +48,7 @@ export const createWordSchema = z.discriminatedUnion("type", [
     data: verbDataSchema,
   }),
   z.object({
-    type: z.literal("adjetive"),
+    type: z.literal("adjective"),
     ...baseWordFields,
     data: adjectiveDataSchema,
   }),

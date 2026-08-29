@@ -39,7 +39,7 @@ export const verbsRelations = relations(verbs, ({ one, many }) => ({
   verbPrepositions: many(verbPrepositions),
 }));
 
-//#region VERB <--> PREPROSITIONS
+//#region VERB <--> PREPOSITIONS
 
 export const verbPrepositions = pgTable(
   "verb_prepositions",

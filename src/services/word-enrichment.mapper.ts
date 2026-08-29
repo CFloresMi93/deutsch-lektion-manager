@@ -2,9 +2,9 @@ import type { SingleWordEntry } from "../validators/ai.validators";
 import { words } from "../db/models/words";
 import { nouns } from "../db/models/words_categories/nouns";
 import { verbs } from "../db/models/words_categories/verbs";
-import { adjetives } from "../db/models/words_categories/adjetives";
+import { adjectives } from "../db/models/words_categories/adjectives";
 import { prepositions } from "../db/models/words_categories/prepositions";
-import { conjuntions } from "../db/models/words_categories/conjuntions";
+import { conjunctions } from "../db/models/words_categories/conjunctions";
 
 type WordInsert = typeof words.$inferInsert;
 type CompleteWordInsert = WordInsert & {
@@ -12,8 +12,8 @@ type CompleteWordInsert = WordInsert & {
   data:
     | typeof nouns.$inferInsert
     | typeof verbs.$inferInsert
-    | typeof adjetives.$inferInsert
-    | typeof conjuntions.$inferInsert
+    | typeof adjectives.$inferInsert
+    | typeof conjunctions.$inferInsert
     | typeof prepositions.$inferInsert;
 };
 
@@ -37,7 +37,7 @@ export class WordEnrichmentMapper {
             data = {
               gender: entry.nounData.gender,
               plural: entry.nounData.plural,
-              isNDeclinison: entry.nounData.isNDeclinison,
+              isNDeclension: entry.nounData.isNDeclension,
             };
           }
           break;
@@ -138,9 +138,7 @@ export class WordEnrichmentMapper {
 
   private static mapWordType(aiType: string): string {
     const typeMap: Record<string, string> = {
-      adjective: "adjetive",
-      pronoum: "pronoun",
-      // Others remain the same
+      // AI grammatical type -> DB `words_types` enum value
     };
 
     return typeMap[aiType] || aiType;

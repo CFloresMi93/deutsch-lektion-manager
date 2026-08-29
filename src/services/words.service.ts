@@ -3,8 +3,8 @@ import { words, meanings } from "../db/models/words";
 import { collectionWords } from "../db/models/collections";
 import { nouns } from "../db/models/words_categories/nouns";
 import { verbs } from "../db/models/words_categories/verbs";
-import { adjetives } from "../db/models/words_categories/adjetives";
-import { conjuntions } from "../db/models/words_categories/conjuntions";
+import { adjectives } from "../db/models/words_categories/adjectives";
+import { conjunctions } from "../db/models/words_categories/conjunctions";
 import { prepositions } from "../db/models/words_categories/prepositions";
 import { AppError } from "../lib/appError";
 import { inArray, eq, ilike, sql, or, and, desc } from "drizzle-orm";
@@ -19,8 +19,8 @@ type CompleteWordInsert = WordInsert & {
   data:
     | typeof nouns.$inferInsert
     | typeof verbs.$inferInsert
-    | typeof adjetives.$inferInsert
-    | typeof conjuntions.$inferInsert
+    | typeof adjectives.$inferInsert
+    | typeof conjunctions.$inferInsert
     | typeof prepositions.$inferInsert;
 };
 
@@ -133,10 +133,10 @@ class WordsService {
               .insert(verbs)
               .values(values as (typeof verbs.$inferInsert)[]);
             break;
-          case "adjetive":
+          case "adjective":
             await db
-              .insert(adjetives)
-              .values(values as (typeof adjetives.$inferInsert)[]);
+              .insert(adjectives)
+              .values(values as (typeof adjectives.$inferInsert)[]);
             break;
           case "preposition":
             await db
@@ -145,8 +145,8 @@ class WordsService {
             break;
           case "conjunction":
             await db
-              .insert(conjuntions)
-              .values(values as (typeof conjuntions.$inferInsert)[]);
+              .insert(conjunctions)
+              .values(values as (typeof conjunctions.$inferInsert)[]);
             break;
           default:
             continue;
@@ -178,9 +178,9 @@ class WordsService {
             },
           },
         },
-        adjetives: true,
+        adjectives: true,
         prepositions: true,
-        conjuntions: true,
+        conjunctions: true,
       },
     });
 
@@ -191,9 +191,9 @@ class WordsService {
     const response = {
       nouns: new Array(),
       verbs: new Array(),
-      adjetives: new Array(),
+      adjectives: new Array(),
       prepositions: new Array(),
-      conjuntions: new Array(),
+      conjunctions: new Array(),
       adverbs: new Array(),
       pronouns: new Array(),
       unknown: new Array(),
@@ -233,10 +233,10 @@ class WordsService {
             });
           }
           break;
-        case "adjetive":
-          if (element.adjetives) {
-            const { id: _id, ...adjectiveData } = element.adjetives;
-            response.adjetives.push({
+        case "adjective":
+          if (element.adjectives) {
+            const { id: _id, ...adjectiveData } = element.adjectives;
+            response.adjectives.push({
               id,
               word,
               meanings: meaningsList,
@@ -259,9 +259,9 @@ class WordsService {
           }
           break;
         case "conjunction":
-          if (element.conjuntions) {
-            const { id: _id, ...conjunctionData } = element.conjuntions;
-            response.conjuntions.push({
+          if (element.conjunctions) {
+            const { id: _id, ...conjunctionData } = element.conjunctions;
+            response.conjunctions.push({
               id,
               word,
               meanings: meaningsList,

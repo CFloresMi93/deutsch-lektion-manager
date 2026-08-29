@@ -9,7 +9,7 @@ export const nouns = pgTable("nouns", {
     .references(() => words.id, { onDelete: "cascade" }),
   gender: genders("gender").notNull(),
   plural: varchar("plural", { length: 255 }).notNull(),
-  isNDeclinison: boolean("is_n_declinison").default(false),
+  isNDeclension: boolean("is_n_declension").default(false),
 });
 
 export const nounsRelations = relations(nouns, ({ one }) => ({

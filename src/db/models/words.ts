@@ -3,8 +3,8 @@ import { relations, sql } from "drizzle-orm";
 import { wordsTypes } from "../enums";
 import { nouns } from "./words_categories/nouns";
 import { verbs } from "./words_categories/verbs";
-import { adjetives } from "./words_categories/adjetives";
-import { conjuntions } from "./words_categories/conjuntions";
+import { adjectives } from "./words_categories/adjectives";
+import { conjunctions } from "./words_categories/conjunctions";
 import { prepositions } from "./words_categories/prepositions";
 import { collectionWords } from "./collections";
 
@@ -49,13 +49,13 @@ export const wordsRelations = relations(words, ({ one, many }) => ({
         fields: [words.id],
         references: [verbs.id]
     }),
-    adjetives: one(adjetives, {
+    adjectives: one(adjectives, {
         fields: [words.id],
-        references: [adjetives.id]
+        references: [adjectives.id]
     }),
-    conjuntions: one(conjuntions, {
+    conjunctions: one(conjunctions, {
         fields: [words.id],
-        references: [conjuntions.id]
+        references: [conjunctions.id]
     }),
     prepositions: one(prepositions, {
         fields: [words.id],

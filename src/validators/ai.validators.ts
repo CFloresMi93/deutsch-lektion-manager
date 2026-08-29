@@ -40,7 +40,7 @@ const NounDataSchema = z.object({
     .describe(
       "Forma plural del sustantivo SIN artículo (ej: 'Äpfel', 'Gerichte').",
     ),
-  isNDeclinison: z.boolean(),
+  isNDeclension: z.boolean(),
 });
 
 // Regla individual para preposiciones regidas
@@ -93,7 +93,7 @@ const AdjectiveDataSchema = z.object({
 });
 
 const ConjunctionDataSchema = z.object({
-  effectOnSyntax: z.enum(["position_0", "position_1", "subordinating"]),
+  effectOnSyntax: z.enum(["position_0", "position_1", "position_2"]),
 });
 
 const PrepositionDataSchema = z.object({

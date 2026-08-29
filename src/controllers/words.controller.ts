@@ -74,7 +74,7 @@ class WordsController {
     const result = await wordsService.getWordsByCollections(ids)
 
     return c.json(
-      {message: "Word retrieved succesfully", data: result},
+      {message: "Word retrieved successfully", data: result},
       HTTP_STATUS.OK
     )
   }

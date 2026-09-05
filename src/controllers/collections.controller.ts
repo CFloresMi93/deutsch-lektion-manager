@@ -16,8 +16,9 @@ class CollectionsController {
 
     try {
       const row = await collectionsService.insert({ ...data, userId });
+      const collection = await collectionsService.getById(userId, row.id);
       return c.json(
-        { message: "Collection created successfully", data: row },
+        { message: "Collection created successfully", data: collection },
         HTTP_STATUS.CREATED,
       );
     } catch (error) {

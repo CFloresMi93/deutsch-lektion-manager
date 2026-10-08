@@ -67,6 +67,12 @@ export const verbPrepositionsRelations = relations(
       fields: [verbPrepositions.prepositionId],
       references: [prepositions.id],
     }),
+    // Direct link to the preposition's `words` row, so its text and
+    // meanings resolve even if the `prepositions` category row is missing
+    prepositionWord: one(words, {
+      fields: [verbPrepositions.prepositionId],
+      references: [words.id],
+    }),
   }),
 );
 

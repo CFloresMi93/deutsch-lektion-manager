@@ -22,14 +22,14 @@ const BaseWordDataSchema = z.object({
   word: z
     .string()
     .describe(
-      "Palabra en alemán en su forma base (infinitivo, nominativo singular, etc.)",
+      "Palabra SIEMPRE en alemán. Palabras léxicas en su lema (infinitivo, nominativo singular con mayúscula, forma positiva). Artículos y pronombres en su forma base en nominativo (ej: 'den' -> 'der', 'mich' -> 'ich'; 'die' y 'das' se mantienen). Prefijos sin guion y en minúscula (ej: 'aus', 'ver').",
     ),
   meanings: z
     .array(z.string())
     .min(1)
-    .max(3)
+    .max(5)
     .describe(
-      "Array de 1 a 3 traducciones limpias al español en minúsculas. Cada una debe ser UNA SOLA palabra o concepto directo, sin explicaciones ni sinónimos separados por 'o' / '/'. Ordenadas de más frecuente a menos frecuente.",
+      "Traducciones limpias al español en minúsculas y con tildes, ordenadas de más frecuente a menos frecuente. De 1 a 3 en general; de 1 a 5 en artículos y pronombres, cubriendo sus equivalencias de género y número (ej: artículo 'die' -> ['la', 'los', 'las']; pronombre 'sie' -> ['ella', 'ellos', 'ellas', 'usted', 'ustedes']). Cada una debe ser UNA SOLA palabra o locución, sin explicaciones ni sinónimos separados por 'o' / '/'.",
     ),
 });
 
@@ -60,7 +60,10 @@ const VerbPrepositionRuleSchema = z.object({
     ),
   realMeaning: z
     .string()
-    .describe("Significado exacto de la preposición por si misma"),
+    .min(1)
+    .describe(
+      "Significado original de la preposición por sí misma en español, independiente del verbo (ej: 'mit' -> 'con', 'über' -> 'sobre'). Una sola palabra o locución en minúsculas, sin '/' ni explicaciones.",
+    ),
   verbMeaning: z
     .string()
     .describe(
@@ -93,7 +96,11 @@ const AdjectiveDataSchema = z.object({
 });
 
 const ConjunctionDataSchema = z.object({
-  effectOnSyntax: z.enum(["position_0", "position_1", "position_2"]),
+  effectOnSyntax: z
+    .enum(["position_0", "position_1", "position_2"])
+    .describe(
+      "'position_0': coordinante que no altera el orden (und, aber, oder, denn, sondern). 'position_1': ocupa la posición 1 y el verbo va justo después (deshalb, trotzdem). 'position_2': subordinante que envía el verbo al final (weil, dass, obwohl).",
+    ),
 });
 
 const PrepositionDataSchema = z.object({
@@ -114,8 +121,10 @@ export const SingleWordEntrySchema = z.object({
     "pronoun",
     "article",
     "prefix",
-    "other",
-  ]),
+    "unknown",
+  ]).describe(
+    "Categoría gramatical de esta acepción. 'prefix' para prefijos verbales (separables como 'aus' o inseparables como 'ver'), aunque la misma palabra sea también preposición o adverbio. 'unknown' solo para palabras reales que no encajan en ninguna otra categoría (interjecciones, numerales).",
+  ),
   wordData: BaseWordDataSchema,
   nounData: NounDataSchema.nullable(),
   verbData: VerbDataSchema.nullable(),
@@ -130,11 +139,19 @@ export type SingleWordEntry = z.infer<typeof SingleWordEntrySchema>;
 // 4. OBJETO DE SALIDA GLOBAL
 // -------------------------------------------------------------
 export const WordOutputSchema = z.object({
+  // Generated BEFORE `entries` (see propertyOrdering in ai.service): gives the
+  // model room to reason, which improves recall of readings and categories
+  // analysis: z
+  //   .string()
+  //   .describe(
+  //     "Razonamiento breve (máx. 80 palabras) ANTES de generar 'entries': 1) Lectura alemana: ¿es palabra alemana? Lectura española: ¿es palabra española? Si lo es, ¿qué palabras alemanas la traducen? (ej. 'mal' español -> 'schlecht'); 2) para cada palabra alemana resultante, TODAS sus categorías reales, indicando si aparece en las listas de prefijos; 3) para artículos y pronombres, su forma base en nominativo y sus equivalencias de género y número.",
+  //   ),
+  // No `.min(1)`: an empty list is the correct answer when no real German
+  // word exists, and forcing one item would push the model to invent it
   entries: z
     .array(SingleWordEntrySchema)
-    .min(1)
     .describe(
-      "Lista de acepciones o significados de la palabra. Si la palabra tiene varios significados, géneros o tipos gramaticales distintos, se incluirá un elemento en el array por cada uno.",
+      "Una entrada por cada combinación distinta de palabra alemana y categoría gramatical (nunca dos con el mismo 'word' y 'type'), incluyendo las lecturas en alemán y en español de la entrada. Vacío si no existe ninguna palabra alemana real.",
     ),
 });
 

@@ -18,6 +18,74 @@ type CompleteWordInsert = WordInsert & {
 };
 
 export class WordEnrichmentMapper {
+  /**
+   * Defensive cleanup of the AI output before it reaches the database:
+   * - prefixes are stored without hyphen ("ver-" -> "ver") so exact lookups match
+   * - meanings are trimmed and de-duplicated (unique index on word_id + meaning)
+   * - entries sharing the same word + type are merged (unique index on word + type)
+   * - entries left without any meaning are dropped
+   */
+  static normalizeEntries(entries: SingleWordEntry[]): SingleWordEntry[] {
+    const byKey = new Map<string, SingleWordEntry>();
+
+    for (const entry of entries) {
+      const rawWord = entry.wordData.word.trim();
+      const word =
+        entry.type === "prefix"
+          ? rawWord.replace(/^-+|-+$/g, "").toLowerCase()
+          : rawWord;
+      if (!word) continue;
+
+      const key = `${word}::${entry.type}`;
+      const existing = byKey.get(key);
+
+      if (!existing) {
+        byKey.set(key, {
+          ...entry,
+          wordData: {
+            word,
+            meanings: this.uniqueMeanings(entry.wordData.meanings),
+          },
+        });
+        continue;
+      }
+
+      existing.wordData.meanings = this.uniqueMeanings([
+        ...existing.wordData.meanings,
+        ...entry.wordData.meanings,
+      ]);
+      existing.nounData ??= entry.nounData;
+      existing.adjectiveData ??= entry.adjectiveData;
+      existing.conjunctionData ??= entry.conjunctionData;
+      existing.prepositionData ??= entry.prepositionData;
+      if (!existing.verbData) {
+        existing.verbData = entry.verbData;
+      } else if (entry.verbData?.prepositionRules?.length) {
+        existing.verbData = {
+          ...existing.verbData,
+          prepositionRules: [
+            ...(existing.verbData.prepositionRules ?? []),
+            ...entry.verbData.prepositionRules,
+          ],
+        };
+      }
+    }
+
+    return [...byKey.values()].filter((e) => e.wordData.meanings.length > 0);
+  }
+
+  private static uniqueMeanings(meanings: string[]): string[] {
+    const seen = new Set<string>();
+    return meanings
+      .map((m) => m.trim())
+      .filter((m) => {
+        const key = m.toLowerCase();
+        if (!m || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+  }
+
   static transformAiResponseToDbFormat(
     entries: SingleWordEntry[]
   ): CompleteWordInsert[] {

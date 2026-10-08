@@ -6,6 +6,8 @@ import type {
   collectionIdParamSchema,
   collectionNameQuerySchema,
   createCollectionSchema,
+  eraseWordFromCollectionSchema,
+  updateCollectionSchema,
 } from "../validators/collections.validator";
 import { collectionsService } from "../services/collections.service";
 
@@ -61,6 +63,28 @@ class CollectionsController {
     );
   }
 
+  async updateById(
+    c: AppContext<{
+      param: typeof collectionIdParamSchema;
+      json: typeof updateCollectionSchema;
+    }>,
+  ) {
+    const { id } = c.req.valid("param");
+    const data = c.req.valid("json");
+    const { userId } = c.get("auth");
+
+    try {
+      await collectionsService.updateById(userId, id, data);
+      const collection = await collectionsService.getById(userId, id);
+      return c.json(
+        { message: "Collection updated successfully", data: collection },
+        HTTP_STATUS.OK,
+      );
+    } catch (error) {
+      return handleControllerError(c, error, "Collection cannot be updated");
+    }
+  }
+
   async deleteById(c: AppContext<{ param: typeof collectionIdParamSchema }>) {
     const { id } = c.req.valid("param");
     const { userId } = c.get("auth");
@@ -102,6 +126,28 @@ class CollectionsController {
         error,
         "Words cannot be associated to collection",
       );
+    }
+  }
+
+  async eraseWordFromCollection(
+    c: AppContext<{
+      json: typeof eraseWordFromCollectionSchema
+    }>
+  ) {
+    const {collectionId, wordId} = c.req.valid("json")
+
+    try {
+      const rows = await collectionsService.eraseWordFromCollection(collectionId, wordId)
+      return c.json(
+        {message: "Word deleted successfully", data: rows},
+        HTTP_STATUS.OK
+      )
+    } catch (error) {
+      return handleControllerError(
+        c,
+        error,
+        "Word could not be deleted"
+      )
     }
   }
 }

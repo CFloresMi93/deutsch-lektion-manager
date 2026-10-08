@@ -66,13 +66,15 @@ class CollectionsService {
       meanings: cw.word.meanings.map((m) => m.meaning),
     }));
     const isOwner = collection.userId === userId;
-    const { id, name, description } = collection;
+    const { id, name, description, createdAt, userId : newUserId } = collection;
 
     return {
       id,
+      userId: newUserId,
       name,
       description,
       words,
+      createdAt,
       owner: isOwner,
     };
   }
@@ -112,6 +114,30 @@ class CollectionsService {
     });
 
     return allCollections;
+  }
+
+  async updateById(
+    userId: string,
+    collectionId: string,
+    data: Partial<Pick<CollectionInsert, "name" | "description">>,
+  ) {
+    // Scoped to the owner so one user can't edit another user's collection
+    const [row] = await db
+      .update(collections)
+      .set(data)
+      .where(
+        and(eq(collections.id, collectionId), eq(collections.userId, userId)),
+      )
+      .returning();
+
+    if (!row)
+      throw new CollectionError(
+        "Collection cannot be updated",
+        HTTP_STATUS.NOT_FOUND,
+        "COLLECTION_NOT_UPDATED",
+      );
+
+    return row;
   }
 
   async deleteById(userId: string, collectionId: string) {
@@ -179,6 +205,15 @@ class CollectionsService {
       );
 
     return row;
+  }
+
+  async eraseWordFromCollection(collectionId: string, wordId: string) {
+    return await db.delete(collectionWords).where(
+      and(
+        eq(collectionWords.collectionId, collectionId),
+        eq(collectionWords.wordId, wordId)
+      ))
+      .returning()
   }
 
   async addToMyFavourites(userId: string, collectionId: string) {

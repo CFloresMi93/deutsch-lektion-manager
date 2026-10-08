@@ -169,9 +169,12 @@ class WordsService {
           with: {
             verbPrepositions: {
               with: {
-                prepositions: {
+                prepositions: true,
+                prepositionWord: {
                   with: {
-                    words: true,
+                    meanings: {
+                      orderBy: (meanings) => meanings.order,
+                    },
                   },
                 },
               },
@@ -192,10 +195,12 @@ class WordsService {
       nouns: new Array(),
       verbs: new Array(),
       adjectives: new Array(),
+      adverbs: new Array(),
       prepositions: new Array(),
       conjunctions: new Array(),
-      adverbs: new Array(),
       pronouns: new Array(),
+      articles: new Array(),
+      prefixes: new Array(),
       unknown: new Array(),
     };
 
@@ -218,10 +223,13 @@ class WordsService {
               (vp: any) => ({
                 verbId: vp.verbId,
                 prepositionId: vp.prepositionId,
-                word: vp.prepositions?.words?.word,
+                word: vp.prepositionWord?.word,
                 governedCase: vp.prepositions?.governedCase,
                 fixedCase: vp.fixedCase,
                 meaning: vp.meaning,
+                // The preposition's own meaning, independent of the verb
+                // (e.g. "mit" -> "con"): its most frequent stored meaning
+                originalMeaning: vp.prepositionWord?.meanings?.[0]?.meaning ?? null,
               }),
             );
             response.verbs.push({
@@ -271,6 +279,12 @@ class WordsService {
           break;
         case "pronoun":
           response.pronouns.push({ id, word, meanings: meaningsList });
+          break;
+        case "article":
+          response.articles.push({ id, word, meanings: meaningsList });
+          break;
+        case "prefix":
+          response.prefixes.push({ id, word, meanings: meaningsList });
           break;
         case "unknown":
           response.unknown.push({ id, word, meanings: meaningsList });

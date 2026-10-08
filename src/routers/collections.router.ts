@@ -6,6 +6,8 @@ import {
   collectionIdParamSchema,
   collectionNameQuerySchema,
   createCollectionSchema,
+  eraseWordFromCollectionSchema,
+  updateCollectionSchema,
 } from "../validators/collections.validator";
 import { authGuard } from "../middlewares/auth.middleware";
 
@@ -36,6 +38,19 @@ router.get(
   zValidator("param", collectionIdParamSchema),
   collectionsController.getById,
 );
+
+router.patch(
+  "/:id",
+  zValidator("param", collectionIdParamSchema),
+  zValidator("json", updateCollectionSchema),
+  collectionsController.updateById,
+);
+
+router.delete(
+  "/erase-word",
+  zValidator("json", eraseWordFromCollectionSchema),
+  collectionsController.eraseWordFromCollection
+)
 
 router.delete(
   "/:id",

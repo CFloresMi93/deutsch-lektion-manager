@@ -1,7 +1,7 @@
 import { aiService } from "./ai.service";
 import { wordsService } from "./words.service";
 import { WordEnrichmentMapper } from "./word-enrichment.mapper";
-import { AppError } from "../lib/appError";
+import { AppError, HTTP_STATUS } from "../lib/appError";
 import { db, runInTransaction } from "../lib/client";
 import { words as wordsTable, meanings } from "../db/models/words";
 import { verbPrepositions } from "../db/models/words_categories/verbs";
@@ -29,21 +29,24 @@ export class WordEnrichmentService {
     // Step 2: AI enrichment and insertion
     const enrichedData = await aiService.enrichWord(input);
 
-    // Step 3: Transform AI response to database format
-    const insertData = WordEnrichmentMapper.transformAiResponseToDbFormat(
-      enrichedData.entries
-    );
+    // Step 3: Clean up the AI output and transform it to database format
+    const entries = WordEnrichmentMapper.normalizeEntries(enrichedData.entries);
 
-    if (insertData.length === 0) {
+    // The AI returns no entries when no real German word exists for the input
+    if (entries.length === 0) {
       throw new WordEnrichmentError(
-        "No valid word data could be extracted from AI response"
+        `No German word found for '${input.word}'`,
+        HTTP_STATUS.NOT_FOUND,
       );
     }
+
+    const insertData =
+      WordEnrichmentMapper.transformAiResponseToDbFormat(entries);
 
     // Step 4: Insert into database with verb preposition handling
     const insertedWords = await this.insertWithVerbPrepositions(
       insertData,
-      enrichedData.entries
+      entries
     );
 
     return {
@@ -68,8 +71,11 @@ export class WordEnrichmentService {
       for (const verbPrep of verbPrepositionMetadata) {
         // Find the inserted verb word by exact match
         const insertedVerbWord = await db.query.words.findFirst({
-          where: (words, { eq }) =>
-            eq(words.word, verbPrep.verbWord.toLowerCase()),
+          where: (words, { eq, and }) =>
+            and(
+              eq(words.word, verbPrep.verbWord.toLowerCase()),
+              eq(words.type, "verb"),
+            ),
           with: {
             verbs: true,
           },
@@ -80,9 +86,18 @@ export class WordEnrichmentService {
         // For each preposition rule, ensure the preposition exists and create junction entry
         for (const rule of verbPrep.prepositionRules) {
           let prepositionWordId: string | null = null;
+          // The preposition's own meaning (e.g. "mit" -> "con"), exposed
+          // as `originalMeaning` in the verbPrepositions response
+          const realMeaning = rule.realMeaning.trim().toLowerCase();
 
+          // Filter by type: the same spelling may also exist as another
+          // category (e.g. "vor" as adverb), which has no preposition data
           const existingPreposition = await db.query.words.findFirst({
-            where: (words, { eq }) => eq(words.word, rule.word.toLowerCase()),
+            where: (words, { eq, and }) =>
+              and(
+                eq(words.word, rule.word.toLowerCase()),
+                eq(words.type, "preposition"),
+              ),
             with: {
               meanings: true,
             },
@@ -90,9 +105,19 @@ export class WordEnrichmentService {
 
           if (existingPreposition) {
             prepositionWordId = existingPreposition.id;
+
+            // Make sure the category row exists so `governedCase` resolves
+            await db
+              .insert(prepositions)
+              .values({
+                id: existingPreposition.id,
+                governedCase: rule.governedCase,
+              })
+              .onConflictDoNothing();
+
             // Check if this meaning already exists for this preposition
             const meaningExists = existingPreposition.meanings.some(
-              (m) => m.meaning === rule.realMeaning,
+              (m) => m.meaning === realMeaning,
             );
             if (!meaningExists) {
               // Add the new meaning if it doesn't exist
@@ -102,7 +127,7 @@ export class WordEnrichmentService {
               );
               await db.insert(meanings).values({
                 wordId: existingPreposition.id,
-                meaning: rule.realMeaning,
+                meaning: realMeaning,
                 order: maxOrder + 1,
               });
             }
@@ -122,7 +147,7 @@ export class WordEnrichmentService {
               // Insert the meaning
               await db.insert(meanings).values({
                 wordId: createdPrep.id,
-                meaning: rule.realMeaning,
+                meaning: realMeaning,
                 order: 0,
               });
 

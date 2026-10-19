@@ -6,10 +6,13 @@ import collectionsRouter from "./routers/collections.router";
 import wordsRouter from "./routers/words.router";
 import wordEnrichmentRouter from "./routers/word-enrichment.router";
 import aiRouter from "./routers/ai.router";
+import statusRouter from "./routers/status.router";
 
 export const app = new Hono();
 
 app.get("/health", (c) => c.json({ status: "ok" }, HTTP_STATUS.OK));
+
+app.route("/status", statusRouter);
 
 app.route("/users", usersRouter);
 app.route("/collections", collectionsRouter);

@@ -8,14 +8,10 @@
   "iteration": 21,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T017",
-    "title": "Colecciones enlazadas: lectura al día y sin edición",
-    "phase": "P2"
-  },
-  "iterationStartedAt": "2026-11-30T23:50:28.197Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "- **Cambio en el contrato:** la función que declara las rutas sustituía el error 400 propio de una ruta por el error de validación genérico. Ahora declara los dos, y así `OWN_COLLECTION` aparece en el contrato.\nPasan los 153 tests, el typecheck, la comprobación del contrato, el smoke y el escenario. Las seis features de la tarea (F037–F040, F043 y F046) quedan en `true`, y el commit está subido a `dev`.\nQueda el resto de P2: AC-COM-09, 10 y 12, y añadir el recorrido de comunidad al escenario (AC-COM-13).",
-  "head": "967218a2a3b48012f55f87affecd170e94cfca8a",
-  "updated": "2026-11-30T23:50:28.197Z"
+  "lastSummary": "He terminado T017: el test nuevo `tests/api/community-linked.test.ts` comprueba dos cosas. Si Bruno añade o borra palabras en su colección, Anna, que la tiene enlazada, ve los cambios sin volver a enlazarla. Y si Anna intenta editarla, las cuatro rutas de escritura le responden 404 sin cambiar nada. No hizo falta tocar el código del producto.\nTodo pasa: los 3 casos nuevos, la suite completa (156), el typecheck, la comprobación del contrato, el smoke y el escenario. F041 y F042 pasan a `true`, y el commit está subido a `dev`.\nLo siguiente es T018: añadir el recorrido de comunidad al escenario automático.",
+  "head": "faba0f0f9dcb7c0a858495f33ae094fbe7ec6446",
+  "updated": "2026-11-30T23:52:02.210Z"
 }

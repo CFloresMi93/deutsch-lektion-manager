@@ -5,13 +5,13 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-11-30T22:56:09.402Z",
-  "iteration": 15,
-  "mode": "build",
+  "iteration": 16,
+  "mode": "eval",
   "model": "opus",
   "task": null,
-  "iterationStartedAt": null,
+  "iterationStartedAt": "2026-11-30T23:35:19.814Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "He terminado T014: `GET /collections` devuelve ahora `authorName` en cada colección, con tu nombre en las tuyas y el del autor en las enlazadas. El resto de campos no cambia, el contrato está actualizado y hay tests para AC-COL-06, 07 y 08.\nTodo pasa: 129 tests, typecheck, comprobación del contrato, smoke y escenario. F022–F024 quedan en verde; el commit está subido a `dev`.\nEn el modelo de datos, la relación entre colecciones y usuarios une por el campo equivocado (`collections.id` en lugar de `user_id`). No la he usado ni corregido, porque esta versión no permite tocar el esquema, y lo he apuntado en la decisión D018. Sigue abierto el N006: `PATCH` y `DELETE` responden con códigos distintos ante una colección ajena.",
   "head": "83c36e1dd71a4f8544b66e1ae6c1153b6acb2d2a",
-  "updated": "2026-11-30T23:35:16.212Z"
+  "updated": "2026-11-30T23:35:19.814Z"
 }

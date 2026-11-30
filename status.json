@@ -5,13 +5,13 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-11-30T22:56:09.402Z",
-  "iteration": 22,
-  "mode": "build",
+  "iteration": 23,
+  "mode": "eval",
   "model": "opus",
   "task": null,
-  "iterationStartedAt": null,
+  "iterationStartedAt": "2026-11-30T23:53:29.139Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "He terminado T018: `bun run escenario` ahora recorre también la demo de comunidad en cuatro pasos. Ben busca la colección de Anna, la enlaza, la ve en `GET /collections` con `owner: false` y la quita, y se comprueba que la colección de Anna sigue intacta.\nEl escenario termina con 12 líneas OK y `ESCENARIO OK`, y pasan los 156 tests, el typecheck y el smoke. F045 queda en `true` y el cambio está subido a `dev`.\nCon esto todas las tareas de P2 están hechas; lo siguiente es su evaluación.",
   "head": "2efce6ae81857b28b00fedc0b981082a1cfdf3e9",
-  "updated": "2026-11-30T23:53:25.628Z"
+  "updated": "2026-11-30T23:53:29.139Z"
 }

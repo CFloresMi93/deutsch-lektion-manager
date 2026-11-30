@@ -8,14 +8,10 @@
   "iteration": 19,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T015",
-    "title": "GET /collections/community con búsqueda y paginación",
-    "phase": "P2"
-  },
-  "iterationStartedAt": "2026-11-30T23:43:45.514Z",
-  "lastStatus": "EVAL_PASS",
-  "lastSummary": "He evaluado P1 y aprueba: el fallo de la evaluación anterior (que `contract --check` no nombrara la ruta al cambiar un esquema compartido) está corregido. Lo probé también con un esquema anidado y con el de `/status`, y en los dos casos nombra las rutas afectadas.\nPasan el typecheck, los 131 tests, `bun run contract --check`, el smoke y el escenario. Un script mío (ya borrado) sobre la base de datos en memoria hizo 15 comprobaciones de propiedad de colecciones, `authorName` y contrato, sin fallos. No hay capturas: es una API sin interfaz y Playwright no conectó, así que lo probé todo con peticiones en memoria. El informe está en `docs/progreso/P1-20261201-0050/README.md` y el commit está subido a `dev`.\nSiguen abiertas para ti las decisiones N001–N006; lo siguiente es P2 (comunidad).",
-  "head": "bc2b4aac9d9de677abc23f456919f933fa381919",
-  "updated": "2026-11-30T23:43:45.514Z"
+  "task": null,
+  "iterationStartedAt": null,
+  "lastStatus": "TASK_DONE",
+  "lastSummary": "Pasan los 10 tests nuevos de comunidad y la suite completa (143). El typecheck, el `contract --check`, el smoke y el escenario también salen bien. F033–F036 y F044 pasan a `true`. F046 sigue en `false` porque pide las tres rutas en el contrato y aún faltan las de enlazar y quitar.\nDos detalles: los 400 por `limit` u `offset` fuera de rango salen con la forma de error del validador (`success: false`), como el resto de validaciones, no con `{ message, code }`. Además, `%` y `_` en `q` se buscan como texto normal, no como comodines (decisión D020).\nLo siguiente es `POST` y `DELETE /collections/:id/save`.",
+  "head": "b73eff3dc47f678e523d1c7f36315d3354705164",
+  "updated": "2026-11-30T23:47:27.545Z"
 }

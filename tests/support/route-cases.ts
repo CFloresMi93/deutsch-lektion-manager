@@ -3,7 +3,7 @@
 // checks that app.routes has no route without one.
 import { createHash } from "node:crypto";
 import { expect } from "bun:test";
-import { app } from "../../src/app";
+import { apiRequest } from "./contract-request";
 import { createUserWithApiKey } from "./auth";
 import { createCollection } from "./seed";
 import { DEFAULT_GEMINI_OUTPUT } from "./fake-gemini";
@@ -28,7 +28,7 @@ export type RouteCase = {
 type RequestOptions = { headers?: Record<string, string>; body?: unknown };
 
 export function call(method: string, path: string, { headers = {}, body }: RequestOptions = {}) {
-  return app.request(path, {
+  return apiRequest(path, {
     method,
     headers: body === undefined ? headers : { ...headers, "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),

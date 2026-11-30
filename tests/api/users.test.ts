@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, test } from "bun:test";
-import { app } from "../../src/app";
+import { apiRequest } from "../support/contract-request";
 import { useFreshDatabase } from "../support/pglite-client";
 import { createUser, createUserWithApiKey } from "../support/auth";
 import { createCollection } from "../support/seed";
@@ -9,7 +9,7 @@ let password: string;
 let userId: string;
 
 const login = (body: unknown) =>
-  app.request("/users/login", {
+  apiRequest("/users/login", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
@@ -33,7 +33,7 @@ describe("AC-PRUEBAS-06: login and authGuard", () => {
     expect(body.data.user.password).toBeUndefined();
     expect(typeof body.data.apiKey.key).toBe("string");
 
-    const cols = await app.request("/collections", { headers: { "x-api-key": body.data.apiKey.key } });
+    const cols = await apiRequest("/collections", { headers: { "x-api-key": body.data.apiKey.key } });
     expect(cols.status).toBe(200);
     const colsBody = (await cols.json()) as any;
     expect(colsBody.data.map((c: any) => c.name)).toEqual(["Reisen"]);
@@ -42,12 +42,12 @@ describe("AC-PRUEBAS-06: login and authGuard", () => {
   test("a new login invalidates the previous key", async () => {
     const first = ((await (await login({ email, password })).json()) as any).data.apiKey.key;
     const second = ((await (await login({ email, password })).json()) as any).data.apiKey.key;
-    expect((await app.request("/collections", { headers: { "x-api-key": first } })).status).toBe(401);
-    expect((await app.request("/collections", { headers: { "x-api-key": second } })).status).toBe(200);
+    expect((await apiRequest("/collections", { headers: { "x-api-key": first } })).status).toBe(401);
+    expect((await apiRequest("/collections", { headers: { "x-api-key": second } })).status).toBe(200);
   });
 
   test("GET /collections without x-api-key is a 401", async () => {
-    const res = await app.request("/collections");
+    const res = await apiRequest("/collections");
     expect(res.status).toBe(401);
   });
 
@@ -65,6 +65,6 @@ describe("AC-PRUEBAS-06: login and authGuard", () => {
 
   test("createUserWithApiKey headers pass authGuard", async () => {
     const { headers } = await createUserWithApiKey();
-    expect((await app.request("/collections", { headers })).status).toBe(200);
+    expect((await apiRequest("/collections", { headers })).status).toBe(200);
   });
 });

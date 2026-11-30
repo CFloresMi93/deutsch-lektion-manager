@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
-import { app } from "../../src/app";
+import { apiRequest } from "../support/contract-request";
 import { useFreshDatabase } from "../support/pglite-client";
 import { createUserWithApiKey } from "../support/auth";
 import { DEFAULT_GEMINI_OUTPUT, fakeGemini } from "../support/fake-gemini";
@@ -14,7 +14,7 @@ beforeAll(async () => {
 beforeEach(() => fakeGemini.reset());
 
 const post = (path: string, body: unknown, extra: Record<string, string> = headers) =>
-  app.request(path, {
+  apiRequest(path, {
     method: "POST",
     headers: { "content-type": "application/json", ...extra },
     body: JSON.stringify(body),

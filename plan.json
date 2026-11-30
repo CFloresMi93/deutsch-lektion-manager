@@ -316,7 +316,7 @@
       "title": "Validación de respuestas contra el contrato en los tests",
       "phase": "P1",
       "category": "tests",
-      "status": "todo",
+      "status": "done",
       "includes": "Helper común de los tests de API que valida cada cuerpo con el esquema del contrato para su ruta y código; se aplica a todos los tests de API y un test demuestra que una respuesta que no encaja falla.",
       "doneWhen": "Todos los tests de API validan contra el contrato y pasan.",
       "verify": "bun test",
@@ -327,7 +327,7 @@
         "F028"
       ],
       "estimateMin": 50,
-      "result": "",
+      "result": "`bun test` → 118 OK: todos los tests de API (tests/api y los casos de route-cases.ts) pasan por `apiRequest()`, que valida cada cuerpo con el esquema del contrato para su ruta y código; `tests/api/contract-validation.test.ts` demuestra que un campo de más, un tipo erróneo, un código no declarado o una ruta fuera del contrato hacen fallar. Typecheck 0, contract --check 0, SMOKE OK, escenario OK.",
       "blockedReason": "",
       "evidence": []
     },
@@ -581,6 +581,12 @@
       "date": "2026-12-01",
       "task": "T010",
       "text": "Los esquemas de respuesta con nombre (User, Noun, Verb, GroupedWords, CollectionDetail, WordAnalysis…) se registran en `contractSchemas` y el generador los saca a `components.schemas` con `$ref`, para que la app de Unity tenga un tipo por forma y el archivo no repita la forma agrupada en cada ruta. El 404 de `/words/enrich` (sin palabra alemana) sale con `code: \"UNKNOWN\"` porque el servicio no pone código; se documenta tal cual."
+    },
+    {
+      "id": "D016",
+      "date": "2026-12-01",
+      "task": "T011",
+      "text": "La validación contra el contrato vive en tests/support/contract-request.ts (`apiRequest()`, envoltorio de app.request): busca la ruta del contrato por método y path (las rutas estáticas ganan a las de `:id`, como en los routers) y lanza error si la ruta, el código o el cuerpo no encajan. Los tests de API usan siempre `apiRequest()` en vez de `app.request()`."
     }
   ],
   "pending": [

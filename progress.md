@@ -186,3 +186,17 @@
 
 ### Notas para la siguiente iteración
 - T011: el helper puede buscar la ruta en `contractRoutes` por método + ruta Hono y validar con `route.responses[status].schema`; si el código no está declarado, debe fallar. Los casos de `route-cases.ts` ya encajan todos.
+
+## 2026-12-01 — Iteración 12 (build T011)
+
+### Cambios
+- `tests/support/contract-request.ts`: `apiRequest()` (envoltorio de `app.request`), `findContractRoute()` y `assertMatchesContract()`. Cada respuesta se valida con el esquema del contrato para su ruta y código; falla si la ruta no está en el contrato, si el código no está declarado o si el cuerpo no encaja (D014).
+- `tests/api/*.test.ts` y `tests/support/route-cases.ts` usan `apiRequest()` en lugar de `app.request()`.
+- `tests/api/contract-validation.test.ts`: demuestra que un campo de más, un tipo erróneo, un código no declarado y una ruta fuera del contrato hacen fallar; y que las rutas estáticas ganan a las de `:id`.
+
+### Verificación
+- `bun run typecheck` → 0. `env -u DATABASE_URL bun test` → 118 OK. `bun run contract --check` → 0. `./init.sh` → SMOKE OK. `bun run escenario` → OK.
+- F028 pasa a `true`.
+
+### Notas para la siguiente iteración
+- T012: los nuevos tests de `collections-ownership.test.ts` deben usar `apiRequest()`; el 404 de erase-word tiene que declararse en `src/contract/routes.ts` o el helper hará fallar el test.

@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, test } from "bun:test";
-import { app } from "../../src/app";
+import { apiRequest } from "../support/contract-request";
 import { useFreshDatabase } from "../support/pglite-client";
 import { createUserWithApiKey } from "../support/auth";
 import { seedWords } from "../support/seed";
@@ -14,7 +14,7 @@ beforeAll(async () => {
 
 describe("AC-PRUEBAS-05: GET /words/search over the seeds", () => {
   test("q=bahn returns every word containing «bahn», prefix matches first", async () => {
-    const res = await app.request("/words/search?q=bahn", { headers });
+    const res = await apiRequest("/words/search?q=bahn", { headers });
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
     expect(body.message).toBe("Search results retrieved successfully");
@@ -27,19 +27,19 @@ describe("AC-PRUEBAS-05: GET /words/search over the seeds", () => {
   });
 
   test("limit caps the number of results", async () => {
-    const res = await app.request("/words/search?q=bahn&limit=1", { headers });
+    const res = await apiRequest("/words/search?q=bahn&limit=1", { headers });
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
     expect(body.data).toHaveLength(1);
   });
 
   test("missing q is a 400", async () => {
-    const res = await app.request("/words/search", { headers });
+    const res = await apiRequest("/words/search", { headers });
     expect(res.status).toBe(400);
   });
 
   test("without x-api-key it is a 401", async () => {
-    const res = await app.request("/words/search?q=bahn");
+    const res = await apiRequest("/words/search?q=bahn");
     expect(res.status).toBe(401);
   });
 });

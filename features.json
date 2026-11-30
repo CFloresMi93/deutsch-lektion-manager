@@ -221,7 +221,7 @@
     "phase": "P1",
     "description": "En cada test de API el cuerpo de la respuesta se valida contra el esquema del contrato para su ruta y código; si no encaja, el test falla.",
     "verify": "bun test tests/api (helper común de validación); un test demuestra que una respuesta inválida falla",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F029",

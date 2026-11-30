@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { app } from "../../src/app";
+import { apiRequest } from "../support/contract-request";
 import { db } from "../../src/lib/client";
 import { apikeys, users } from "../../src/db/_index";
 import { DIFFICULTY, powService } from "../../src/services/pow.service";
@@ -13,7 +13,7 @@ const originalDifficulty = powService.difficulty;
 const originalTtl = powService.ttlMs;
 
 const post = (path: string, body?: unknown) =>
-  app.request(path, {
+  apiRequest(path, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -84,7 +84,7 @@ describe("AC-PRUEBAS-07: register with proof of work", () => {
     expect(keys).toHaveLength(1);
 
     // The issued key works on a private route.
-    const me = await app.request("/collections", { headers: { "x-api-key": body.data.apiKey.key } });
+    const me = await apiRequest("/collections", { headers: { "x-api-key": body.data.apiKey.key } });
     expect(me.status).toBe(200);
   });
 

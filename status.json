@@ -9,9 +9,9 @@
   "mode": "eval",
   "model": "opus",
   "task": null,
-  "iterationStartedAt": "2026-11-30T23:35:19.814Z",
-  "lastStatus": "TASK_DONE",
-  "lastSummary": "He terminado T014: `GET /collections` devuelve ahora `authorName` en cada colección, con tu nombre en las tuyas y el del autor en las enlazadas. El resto de campos no cambia, el contrato está actualizado y hay tests para AC-COL-06, 07 y 08.\nTodo pasa: 129 tests, typecheck, comprobación del contrato, smoke y escenario. F022–F024 quedan en verde; el commit está subido a `dev`.\nEn el modelo de datos, la relación entre colecciones y usuarios une por el campo equivocado (`collections.id` en lugar de `user_id`). No la he usado ni corregido, porque esta versión no permite tocar el esquema, y lo he apuntado en la decisión D018. Sigue abierto el N006: `PATCH` y `DELETE` responden con códigos distintos ante una colección ajena.",
-  "head": "83c36e1dd71a4f8544b66e1ae6c1153b6acb2d2a",
-  "updated": "2026-11-30T23:35:19.814Z"
+  "iterationStartedAt": null,
+  "lastStatus": "EVAL_FAIL",
+  "lastSummary": "He evaluado P1: el typecheck, los 129 tests, `contract --check`, `init.sh` y el escenario terminan bien. Además hice 18 comprobaciones propias de propiedad de colecciones y `authorName`, y ninguna falló.\nAun así, P1 no aprueba. Si se cambia un esquema compartido (de los 21 que hay en `components`) sin regenerar, `--check` termina con 1 pero solo dice «components: differs» y no nombra la ruta afectada, que es lo que pide AC-CONTRATO-02. F026 vuelve a `false`.\nPara arreglarlo he añadido la tarea T019 en P1. El informe está en `docs/progreso/P1-20261201-0035/README.md`.",
+  "head": "7a36171393b159f1f055541e3267f046ce718067",
+  "updated": "2026-11-30T23:37:51.112Z"
 }

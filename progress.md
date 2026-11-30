@@ -297,3 +297,18 @@
 
 ### Notas para la siguiente iteración
 - Los 400 de `limit`/`offset` tienen la forma del validador (`success: false`, `error`), no `{ message, code }`, igual que el resto de validaciones.
+
+## 2026-12-01 — Iteración 20 (build T016)
+
+### Cambios
+- `POST /collections/:id/save` (`collectionsController.saveCollection`, `collectionsService.addToMyFavourites` reescrito): 404 `COLLECTION_NOT_FOUND`, 400 `OWN_COLLECTION`, inserción idempotente con `onConflictDoNothing`; responde 200 con la forma de un elemento de `GET /collections` (`owner: false`, `authorName`, `wordCount`).
+- `DELETE /collections/:id/save` (`unsaveCollection`, `removeFromMyFavourites`): borra solo el enlace y devuelve `{ userId, collectionId }`; 404 `SAVED_COLLECTION_NOT_FOUND` si no estaba enlazada (D021).
+- Contrato: dos rutas nuevas y el esquema `SavedLink`; `defineRoute` ya no pisa el 400 propio de una ruta, lo une al del validador/authGuard. `contract/openapi.json` regenerado.
+- Tests: `tests/api/community-save.test.ts` (6 casos: AC-COM-05..08 y 11), dos casos en `tests/support/route-cases.ts`, 19 operaciones protegidas en `tests/contract/security.test.ts` y la ruta nueva en la lista de `$ref` indirectos de `tests/contract/check.test.ts`.
+
+### Verificación
+- `bun test tests/api/community-save.test.ts` → 6 OK. `env -u DATABASE_URL bun test` → 153 OK. `bun run typecheck` → 0. `bun run contract --check` → 0. `./init.sh` → SMOKE OK. `bun run escenario` → OK.
+- F037, F038, F039, F040, F043 y F046 pasan a `true`.
+
+### Notas para la siguiente iteración
+- Queda P2: AC-COM-09/10/12 y el recorrido de comunidad en el escenario (AC-COM-13), según las tareas pendientes del plan.

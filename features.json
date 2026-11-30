@@ -294,7 +294,7 @@
     "phase": "P2",
     "description": "Tras POST /collections/:id/save de una colección de B, GET /collections de A la incluye con owner: false y authorName de B, y community la marca saved: true.",
     "verify": "bun test tests/api/community-save.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F038",
@@ -302,7 +302,7 @@
     "phase": "P2",
     "description": "Repetir POST /collections/:id/save responde 200 y user_collections_saved sigue con una sola fila para ese par.",
     "verify": "bun test tests/api/community-save.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F039",
@@ -310,7 +310,7 @@
     "phase": "P2",
     "description": "POST /collections/:id/save con colección propia: 400 OWN_COLLECTION; id inexistente: 404; id no UUID: 400.",
     "verify": "bun test tests/api/community-save.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F040",
@@ -318,7 +318,7 @@
     "phase": "P2",
     "description": "DELETE /collections/:id/save quita el enlace (sale de GET /collections, vuelve saved: false), la colección de B sigue intacta con sus palabras y repetirlo responde 404.",
     "verify": "bun test tests/api/community-save.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F041",
@@ -342,7 +342,7 @@
     "phase": "P2",
     "description": "Sin x-api-key, GET /collections/community, POST y DELETE /collections/:id/save responden 401.",
     "verify": "bun test tests/api/community-save.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F044",
@@ -366,6 +366,6 @@
     "phase": "P2",
     "description": "Las tres rutas de comunidad están descritas en contract/openapi.json con sus respuestas.",
     "verify": "bun run contract --check; bun test tests/contract",
-    "passes": false
+    "passes": true
   }
 ]

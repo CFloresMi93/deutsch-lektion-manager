@@ -448,7 +448,7 @@
       "title": "Enlazar y quitar colecciones (POST/DELETE /collections/:id/save)",
       "phase": "P2",
       "category": "community",
-      "status": "todo",
+      "status": "done",
       "includes": "POST /collections/:id/save idempotente con addToMyFavourites (400 OWN_COLLECTION, 404 si no existe) y DELETE /collections/:id/save (404 si no estaba); 401 sin clave en las tres rutas; contrato actualizado.",
       "doneWhen": "AC-COM-05..08 y AC-COM-11 pasan.",
       "verify": "bun test tests/api/community-save.test.ts; bun run contract --check",
@@ -464,7 +464,7 @@
         "F046"
       ],
       "estimateMin": 60,
-      "result": "",
+      "result": "bun test tests/api/community-save.test.ts → 6 OK; suite completa 153 OK; typecheck 0; contract --check 0; init.sh SMOKE OK; escenario OK.",
       "blockedReason": "",
       "evidence": []
     },
@@ -631,6 +631,12 @@
       "date": "2026-12-01",
       "task": "T015",
       "text": "GET /collections/community: q se recorta y se buscan sus comodines LIKE (%, _, \\) de forma literal; limit/offset se validan con z.coerce (texto o decimales → 400 con la forma de error del validador). wordCount y saved salen de subconsultas en una sola consulta con join a users; total con un count aparte en la misma transacción. Constantes COMMUNITY_DEFAULT_LIMIT=20 y COMMUNITY_MAX_LIMIT=50 en collections.validator.ts. Nuevos esquemas con nombre CommunityCollection y CommunityPage."
+    },
+    {
+      "id": "D021",
+      "date": "2026-12-01",
+      "task": "T016",
+      "text": "POST /collections/:id/save devuelve la colección con la forma de un elemento de GET /collections (incluye collectionWords, como ese listado) e inserta con ON CONFLICT DO NOTHING para ser idempotente; 404 COLLECTION_NOT_FOUND si no existe y 400 OWN_COLLECTION si es propia (se comprueba existencia antes que propiedad). DELETE /collections/:id/save devuelve la fila del enlace quitado { userId, collectionId } y 404 SAVED_COLLECTION_NOT_FOUND si no estaba enlazada o no existe. defineRoute combina ahora el 400 propio de una ruta con el 400 del validador/authGuard en una unión, en vez de pisarlo."
     }
   ],
   "pending": [

@@ -229,6 +229,12 @@ export const collectionSummarySchema = z.strictObject({
   authorName: z.string(),
 });
 
+/** DELETE /collections/:id/save: the removed link row. */
+export const savedLinkSchema = z.strictObject({
+  userId: z.uuid(),
+  collectionId: z.uuid(),
+});
+
 /** GET /collections/community item: another user's collection. */
 export const communityCollectionSchema = z.strictObject({
   id: z.uuid(),
@@ -282,6 +288,7 @@ const named: Record<string, z.ZodType> = {
   CollectionSummary: collectionSummarySchema,
   CommunityCollection: communityCollectionSchema,
   CommunityPage: communityPageSchema,
+  SavedLink: savedLinkSchema,
   // POST /ai/enrich-word: the Gemini analysis exactly as validated
   WordAnalysis: WordOutputSchema,
 };

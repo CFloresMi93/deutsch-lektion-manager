@@ -83,6 +83,7 @@ describe("contract --check", () => {
       "components.schemas.CollectionWord: differs",
       "GET /collections: uses changed schema CollectionSummary",
       "DELETE /collections/erase-word: uses changed schema CollectionWord",
+      "POST /collections/{id}/save: uses changed schema CollectionSummary",
       "POST /collections/{id}/words: uses changed schema CollectionWord",
     ]);
 

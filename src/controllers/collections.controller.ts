@@ -65,6 +65,36 @@ class CollectionsController {
     );
   }
 
+  async saveCollection(c: AppContext<{ param: typeof collectionIdParamSchema }>) {
+    const { id } = c.req.valid("param");
+    const { userId } = c.get("auth");
+
+    try {
+      const collection = await collectionsService.addToMyFavourites(userId, id);
+      return c.json(
+        { message: "Collection saved successfully", data: collection },
+        HTTP_STATUS.OK,
+      );
+    } catch (error) {
+      return handleControllerError(c, error, "Collection cannot be saved");
+    }
+  }
+
+  async unsaveCollection(c: AppContext<{ param: typeof collectionIdParamSchema }>) {
+    const { id } = c.req.valid("param");
+    const { userId } = c.get("auth");
+
+    try {
+      const link = await collectionsService.removeFromMyFavourites(userId, id);
+      return c.json(
+        { message: "Saved collection removed successfully", data: link },
+        HTTP_STATUS.OK,
+      );
+    } catch (error) {
+      return handleControllerError(c, error, "Saved collection cannot be removed");
+    }
+  }
+
   async getByName(c: AppContext<{ query: typeof collectionNameQuerySchema }>) {
     const { name } = c.req.valid("query");
     const collections = await collectionsService.getByName(name);

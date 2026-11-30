@@ -39,6 +39,18 @@ router.post(
   collectionsController.associateWords,
 );
 
+router.post(
+  "/:id/save",
+  zValidator("param", collectionIdParamSchema),
+  collectionsController.saveCollection,
+);
+
+router.delete(
+  "/:id/save",
+  zValidator("param", collectionIdParamSchema),
+  collectionsController.unsaveCollection,
+);
+
 // Dynamic single-segment routes last, so they don't shadow the static ones above
 router.get(
   "/:id",

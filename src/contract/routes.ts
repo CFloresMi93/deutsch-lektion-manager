@@ -33,6 +33,7 @@ import {
   collectionSummarySchema,
   collectionWordRowSchema,
   communityPageSchema,
+  savedLinkSchema,
   errorBody,
   groupedWordsSchema,
   healthBody,
@@ -112,6 +113,16 @@ export function defineRoute(input: ContractRoute): ContractRoute {
     responses[400] = { description: "Invalid input", schema: validationErrorBody };
   } else if (input.auth) {
     responses[400] = { description: "Malformed API key", schema: messageBody };
+  }
+
+  // A route's own 400 (a business error) is kept next to the generated one
+  const own400 = input.responses[400];
+  if (own400 && responses[400] !== own400) {
+    const generated = responses[400]!;
+    responses[400] = {
+      description: `${own400.description}; or: ${generated.description}`,
+      schema: z.union([own400.schema, generated.schema]),
+    };
   }
 
   return { ...input, responses };
@@ -296,6 +307,42 @@ export const contractRoutes: ContractRoute[] = [
       503: {
         description: "Words cannot be added",
         schema: errorBody(["WORDS_NOT_ASSCOAITED_COLLECTION"]),
+      },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "POST",
+    path: "/collections/:id/save",
+    summary: "Save (link) another user's collection; saving it again is a no-op",
+    tag: "collections",
+    auth: true,
+    request: { params: collectionIdParamSchema },
+    responses: {
+      200: {
+        description: "Collection saved, in the GET /collections item shape (owner: false)",
+        schema: successBody(collectionSummarySchema),
+      },
+      400: {
+        description: "The collection belongs to the user",
+        schema: errorBody(["OWN_COLLECTION"]),
+      },
+      404: { description: "Collection not found", schema: errorBody(["COLLECTION_NOT_FOUND"]) },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "DELETE",
+    path: "/collections/:id/save",
+    summary: "Remove a saved link; the collection and its words stay",
+    tag: "collections",
+    auth: true,
+    request: { params: collectionIdParamSchema },
+    responses: {
+      200: { description: "Saved link removed", schema: successBody(savedLinkSchema) },
+      404: {
+        description: "The collection was not saved by the user, or does not exist",
+        schema: errorBody(["SAVED_COLLECTION_NOT_FOUND"]),
       },
       ...internalError,
     },

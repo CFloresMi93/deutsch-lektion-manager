@@ -261,6 +261,35 @@ export const ROUTE_CASES: RouteCase[] = [
     },
   },
   {
+    method: "POST",
+    path: "/collections/:id/save",
+    ok: {
+      status: 200,
+      send: async ({ headers }) => {
+        const author = await createUserWithApiKey(`Author ${crypto.randomUUID()}`);
+        const col = await createCollection(author.user.id, "Save me");
+        return call("POST", `/collections/${col.id}/save`, { headers });
+      },
+      check: (b) => expect(b.data).toMatchObject({ name: "Save me", owner: false }),
+    },
+    badRequest: ({ headers }) => call("POST", "/collections/not-a-uuid/save", { headers }),
+  },
+  {
+    method: "DELETE",
+    path: "/collections/:id/save",
+    ok: {
+      status: 200,
+      send: async ({ headers }) => {
+        const author = await createUserWithApiKey(`Author ${crypto.randomUUID()}`);
+        const col = await createCollection(author.user.id, "Unsave me");
+        const saved = await call("POST", `/collections/${col.id}/save`, { headers });
+        expect(saved.status).toBe(200);
+        return call("DELETE", `/collections/${col.id}/save`, { headers });
+      },
+    },
+    badRequest: ({ headers }) => call("DELETE", "/collections/123/save", { headers }),
+  },
+  {
     method: "GET",
     path: "/collections/:id",
     ok: {

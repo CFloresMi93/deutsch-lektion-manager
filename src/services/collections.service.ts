@@ -299,8 +299,71 @@ class CollectionsService {
     return rows;
   }
 
+  /**
+   * Links another user's collection to `userId`. Idempotent: saving it again
+   * keeps a single row. Returns the collection in the GET /collections item
+   * shape (owner: false).
+   */
   async addToMyFavourites(userId: string, collectionId: string) {
-    return await db.insert(userCollectionSaved).values({userId,collectionId}).returning()
+    return await runInTransaction(async () => {
+      const collection = await db.query.collections.findFirst({
+        where: eq(collections.id, collectionId),
+        with: { collectionWords: true },
+      });
+
+      if (!collection)
+        throw new CollectionError(
+          "Collection not found",
+          HTTP_STATUS.NOT_FOUND,
+          "COLLECTION_NOT_FOUND",
+        );
+
+      if (collection.userId === userId)
+        throw new CollectionError(
+          "You cannot save your own collection",
+          HTTP_STATUS.BAD_REQUEST,
+          "OWN_COLLECTION",
+        );
+
+      await db
+        .insert(userCollectionSaved)
+        .values({ userId, collectionId })
+        .onConflictDoNothing();
+
+      const [author] = await db
+        .select({ name: users.name })
+        .from(users)
+        .where(eq(users.id, collection.userId));
+
+      return {
+        ...collection,
+        wordCount: collection.collectionWords.length,
+        owner: false,
+        authorName: author?.name ?? "",
+      };
+    });
+  }
+
+  /** Removes the saved link only; the collection and its words stay. */
+  async removeFromMyFavourites(userId: string, collectionId: string) {
+    const [row] = await db
+      .delete(userCollectionSaved)
+      .where(
+        and(
+          eq(userCollectionSaved.userId, userId),
+          eq(userCollectionSaved.collectionId, collectionId),
+        ),
+      )
+      .returning();
+
+    if (!row)
+      throw new CollectionError(
+        "Saved collection not found",
+        HTTP_STATUS.NOT_FOUND,
+        "SAVED_COLLECTION_NOT_FOUND",
+      );
+
+    return row;
   }
 }
 

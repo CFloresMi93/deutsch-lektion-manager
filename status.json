@@ -13,5 +13,5 @@
   "lastStatus": "EVAL_PASS",
   "lastSummary": "Todo salió limpio: typecheck sin errores, 156 tests sin fallos, contrato al día, smoke OK y el escenario automático completo (buscar, enlazar, ver con `owner: false` y quitar). También probé a mano casos raros, como `%` o `_` en la búsqueda, límites inválidos, guardar tu propia colección, quitar el enlace dos veces, que el autor borre la colección y llamar sin `x-api-key`. Todo respondió como dice `specs/comunidad.md`.\nFuera de P2 vi dos cosas que no cambian el resultado: crear una colección con `description: null` da 400, y el 401 sin key tiene el mensaje en español aunque la API va en inglés.\nSiguen abiertos tus pendientes N001–N006; P2 no tiene nada que tengas que comprobar tú.",
   "head": "7c111cbe752fddb4f0e5d394d918e8a2631dc746",
-  "updated": "2026-11-30T23:57:27.634Z"
+  "updated": "2026-11-30T23:57:32.406Z"
 }

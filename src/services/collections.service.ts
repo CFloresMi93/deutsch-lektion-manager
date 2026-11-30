@@ -6,7 +6,7 @@ import {
   userCollectionSaved,
 } from "../db/models/collections";
 import { users } from "../db/models/users";
-import { eq, and, ilike, inArray } from "drizzle-orm";
+import { eq, and, ilike, inArray, ne, or, desc, asc, count, sql } from "drizzle-orm";
 
 class CollectionError extends AppError {}
 
@@ -185,6 +185,48 @@ class CollectionsService {
       .where(ilike(collections.name, `%${cleanName}%`));
   }
 
+  /**
+   * Collections of other users (saved ones included), newest first, filtered by
+   * `q` on name or description (case-insensitive, contains) and paged.
+   * `total` counts every match, not just the page.
+   */
+  async getCommunity(
+    userId: string,
+    options: { q?: string; limit: number; offset: number },
+  ) {
+    const q = options.q?.trim();
+    const pattern = q ? `%${escapeLike(q)}%` : undefined;
+    const where = and(
+      ne(collections.userId, userId),
+      pattern
+        ? or(ilike(collections.name, pattern), ilike(collections.description, pattern))
+        : undefined,
+    );
+
+    return await runInTransaction(async () => {
+      const [totalRow] = await db.select({ total: count() }).from(collections).where(where);
+
+      const items = await db
+        .select({
+          id: collections.id,
+          name: collections.name,
+          description: collections.description,
+          createdAt: collections.createdAt,
+          authorName: users.name,
+          wordCount: sql<number>`(select count(*) from ${collectionWords} where ${collectionWords.collectionId} = ${collections.id})`.mapWith(Number),
+          saved: sql<boolean>`exists (select 1 from ${userCollectionSaved} where ${userCollectionSaved.collectionId} = ${collections.id} and ${userCollectionSaved.userId} = ${userId})`.mapWith((v: unknown) => v === true || v === "t"),
+        })
+        .from(collections)
+        .innerJoin(users, eq(users.id, collections.userId))
+        .where(where)
+        .orderBy(desc(collections.createdAt), asc(collections.id))
+        .limit(options.limit)
+        .offset(options.offset);
+
+      return { items, total: Number(totalRow?.total ?? 0) };
+    });
+  }
+
   async associateWordToCollection(
     userId: string,
     collectionId: string,
@@ -263,3 +305,8 @@ class CollectionsService {
 }
 
 export const collectionsService = new CollectionsService();
+
+/** Escapes LIKE wildcards so `q` is matched literally. */
+function escapeLike(value: string) {
+  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}

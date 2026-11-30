@@ -283,3 +283,17 @@
 
 ### Notas para la siguiente iteración
 - Siguiente fase: P2 (comunidad).
+
+## 2026-12-01 — Iteración 19 (build T015)
+
+### Cambios
+- `GET /collections/community` (ruta estática antes de `/:id`): `communityQuerySchema` (`q` recortado, `limit` 1–50 por defecto 20, `offset` ≥ 0, constantes `COMMUNITY_DEFAULT_LIMIT`/`COMMUNITY_MAX_LIMIT`), `collectionsController.getCommunity` y `collectionsService.getCommunity`: colecciones de otros autores (incluidas las enlazadas), `ILIKE` en nombre o descripción con comodines escapados, orden `createdAt` desc e `id`, `{ items, total }` con `authorName`, `wordCount` y `saved` (D020).
+- Contrato: ruta nueva con esquemas `CommunityCollection` y `CommunityPage`; `contract/openapi.json` regenerado.
+- Tests: `tests/api/community.test.ts` (10 casos), caso nuevo en `tests/support/route-cases.ts` y 17 operaciones protegidas en `tests/contract/security.test.ts`.
+
+### Verificación
+- `bun test tests/api/community.test.ts` → 10 OK. `env -u DATABASE_URL bun test` → 143 OK. `bun run typecheck` → 0. `bun run contract --check` → 0. `./init.sh` → SMOKE OK. `bun run escenario` → OK.
+- F033, F034, F035, F036 y F044 pasan a `true`. F046 (las tres rutas en el contrato) sigue en `false` hasta que existan `POST`/`DELETE /collections/:id/save`.
+
+### Notas para la siguiente iteración
+- Los 400 de `limit`/`offset` tienen la forma del validador (`success: false`, `error`), no `{ message, code }`, igual que el resto de validaciones.

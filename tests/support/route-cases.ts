@@ -229,6 +229,19 @@ export const ROUTE_CASES: RouteCase[] = [
     badRequest: ({ headers }) => call("GET", "/collections/search?name=", { headers }),
   },
   {
+    method: "GET",
+    path: "/collections/community",
+    ok: {
+      status: 200,
+      send: ({ headers }) => call("GET", "/collections/community?limit=5", { headers }),
+      check: (b) => {
+        expect(Array.isArray(b.data.items)).toBe(true);
+        expect(typeof b.data.total).toBe("number");
+      },
+    },
+    badRequest: ({ headers }) => call("GET", "/collections/community?limit=0", { headers }),
+  },
+  {
     method: "POST",
     path: "/collections/:id/words",
     ok: {

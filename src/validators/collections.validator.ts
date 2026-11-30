@@ -31,3 +31,12 @@ export const eraseWordFromCollectionSchema = z.object({
   collectionId: z.uuid(),
   wordId: z.uuid()
 })
+export const COMMUNITY_DEFAULT_LIMIT = 20;
+export const COMMUNITY_MAX_LIMIT = 50;
+
+// GET /collections/community: `q` is trimmed (blank = no filter), paging by limit/offset
+export const communityQuerySchema = z.object({
+  q: z.string().trim().optional(),
+  limit: z.coerce.number().int().min(1).max(COMMUNITY_MAX_LIMIT).default(COMMUNITY_DEFAULT_LIMIT),
+  offset: z.coerce.number().int().min(0).default(0),
+});

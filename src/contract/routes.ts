@@ -8,6 +8,7 @@ import {
   associateWordsSchema,
   collectionIdParamSchema,
   collectionNameQuerySchema,
+  communityQuerySchema,
   createCollectionSchema,
   eraseWordFromCollectionSchema,
   updateCollectionSchema,
@@ -31,6 +32,7 @@ import {
   collectionRowSchema,
   collectionSummarySchema,
   collectionWordRowSchema,
+  communityPageSchema,
   errorBody,
   groupedWordsSchema,
   healthBody,
@@ -255,6 +257,21 @@ export const contractRoutes: ContractRoute[] = [
       200: {
         description: "Collections retrieved",
         schema: successBody(z.array(collectionRowSchema)),
+      },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "GET",
+    path: "/collections/community",
+    summary: "Other users' collections, newest first, searchable by name or description, paged",
+    tag: "collections",
+    auth: true,
+    request: { query: communityQuerySchema },
+    responses: {
+      200: {
+        description: "Page of community collections",
+        schema: successBody(communityPageSchema),
       },
       ...internalError,
     },

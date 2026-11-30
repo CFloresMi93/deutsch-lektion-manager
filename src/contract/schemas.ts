@@ -229,6 +229,25 @@ export const collectionSummarySchema = z.strictObject({
   authorName: z.string(),
 });
 
+/** GET /collections/community item: another user's collection. */
+export const communityCollectionSchema = z.strictObject({
+  id: z.uuid(),
+  name: z.string(),
+  description: z.string().nullable(),
+  createdAt: isoDateTime,
+  // `name` of the author
+  authorName: z.string(),
+  wordCount: z.number().int(),
+  // true when the authenticated user already saved it
+  saved: z.boolean(),
+});
+
+/** GET /collections/community page: `total` counts every match, unpaged. */
+export const communityPageSchema = z.strictObject({
+  items: z.array(communityCollectionSchema),
+  total: z.number().int(),
+});
+
 //#endregion
 
 //#region named schemas
@@ -261,6 +280,8 @@ const named: Record<string, z.ZodType> = {
   CollectionWord: collectionWordRowSchema,
   CollectionDetail: collectionDetailSchema,
   CollectionSummary: collectionSummarySchema,
+  CommunityCollection: communityCollectionSchema,
+  CommunityPage: communityPageSchema,
   // POST /ai/enrich-word: the Gemini analysis exactly as validated
   WordAnalysis: WordOutputSchema,
 };

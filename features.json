@@ -262,7 +262,7 @@
     "phase": "P2",
     "description": "Con colecciones de A, B y C, GET /collections/community de A devuelve solo las de B y C, de la más nueva a la más antigua.",
     "verify": "bun test tests/api/community.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F034",
@@ -270,7 +270,7 @@
     "phase": "P2",
     "description": "Cada elemento de community trae id, name, description, createdAt, authorName, wordCount y saved con valores correctos.",
     "verify": "bun test tests/api/community.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F035",
@@ -278,7 +278,7 @@
     "phase": "P2",
     "description": "q=okto encuentra «Jerga del Oktoberfest» y no «En la Oficina»; q busca también en la descripción; q con solo espacios equivale a sin q.",
     "verify": "bun test tests/api/community.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F036",
@@ -286,7 +286,7 @@
     "phase": "P2",
     "description": "Con 25 colecciones ajenas, limit=20 devuelve 20 y total 25; offset=20 devuelve 5; limit=0, limit=51 y offset=-1 responden 400.",
     "verify": "bun test tests/api/community.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F037",
@@ -350,7 +350,7 @@
     "phase": "P2",
     "description": "GET /collections/community no tapa a GET /collections/:id y «community» no se interpreta como id.",
     "verify": "bun test tests/api/community.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F045",

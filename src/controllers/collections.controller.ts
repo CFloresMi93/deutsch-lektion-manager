@@ -5,6 +5,7 @@ import type {
   associateWordsSchema,
   collectionIdParamSchema,
   collectionNameQuerySchema,
+  communityQuerySchema,
   createCollectionSchema,
   eraseWordFromCollectionSchema,
   updateCollectionSchema,
@@ -49,6 +50,17 @@ class CollectionsController {
 
     return c.json(
       { message: "Collections retrieved successfully", data: collections },
+      HTTP_STATUS.OK,
+    );
+  }
+
+  async getCommunity(c: AppContext<{ query: typeof communityQuerySchema }>) {
+    const query = c.req.valid("query");
+    const { userId } = c.get("auth");
+    const page = await collectionsService.getCommunity(userId, query);
+
+    return c.json(
+      { message: "Community collections retrieved successfully", data: page },
       HTTP_STATUS.OK,
     );
   }

@@ -423,7 +423,7 @@
       "title": "GET /collections/community con búsqueda y paginación",
       "phase": "P2",
       "category": "community",
-      "status": "todo",
+      "status": "done",
       "includes": "Ruta estática antes de /:id con q (recortada, ILIKE en nombre y descripción), limit 1-50 (20 por defecto, constantes con nombre) y offset ≥0; orden createdAt desc, id; respuesta { items, total } con authorName, wordCount y saved; contrato actualizado.",
       "doneWhen": "AC-COM-01..04 y AC-COM-12 pasan.",
       "verify": "bun test tests/api/community.test.ts; bun run contract --check; bun run typecheck",
@@ -439,7 +439,7 @@
         "F046"
       ],
       "estimateMin": 60,
-      "result": "",
+      "result": "bun test tests/api/community.test.ts → 10 OK (AC-COM-01..04, AC-COM-12 y 401); suite completa 143 OK; typecheck y contract --check OK; smoke y escenario OK.",
       "blockedReason": "",
       "evidence": []
     },
@@ -625,6 +625,12 @@
       "date": "2026-12-01",
       "task": "T019",
       "text": "El diff de --check lista cada esquema cambiado como `components.schemas.<Nombre>: differs` y cada operación que lo usa (directa o indirectamente por $ref entre esquemas) como `MÉTODO /ruta: uses changed schema <Nombre>`; el resto de `components` (securitySchemes) sigue saliendo como `components: differs`."
+    },
+    {
+      "id": "D020",
+      "date": "2026-12-01",
+      "task": "T015",
+      "text": "GET /collections/community: q se recorta y se buscan sus comodines LIKE (%, _, \\) de forma literal; limit/offset se validan con z.coerce (texto o decimales → 400 con la forma de error del validador). wordCount y saved salen de subconsultas en una sola consulta con join a users; total con un count aparte en la misma transacción. Constantes COMMUNITY_DEFAULT_LIMIT=20 y COMMUNITY_MAX_LIMIT=50 en collections.validator.ts. Nuevos esquemas con nombre CommunityCollection y CommunityPage."
     }
   ],
   "pending": [

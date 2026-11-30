@@ -5,6 +5,7 @@ import {
   associateWordsSchema,
   collectionIdParamSchema,
   collectionNameQuerySchema,
+  communityQuerySchema,
   createCollectionSchema,
   eraseWordFromCollectionSchema,
   updateCollectionSchema,
@@ -23,6 +24,12 @@ router.get(
   "/search",
   zValidator("query", collectionNameQuerySchema),
   collectionsController.getByName,
+);
+
+router.get(
+  "/community",
+  zValidator("query", communityQuerySchema),
+  collectionsController.getCommunity,
 );
 
 router.post(

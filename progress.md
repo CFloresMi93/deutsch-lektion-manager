@@ -125,3 +125,18 @@
 
 ### Notas para la siguiente iteración
 - `DELETE /collections/erase-word` no comprueba que la colección sea del usuario (el servicio borra sin `userId`); lo cubre la tarea ya planificada «Comprobación de autor en erase-word».
+
+## 2026-12-01 — Iteración 8 (build T008)
+
+### Cambios
+- `scripts/support/offline-app.ts`: carga la app con entorno falso, PGlite en memoria (`tests/support/pglite-client`), Gemini falso y `fetch` bloqueado; exporta `app` y `call()` (D011).
+- `scripts/smoke.ts` (lo usa `init.sh`): imprime `GET /health` y `GET /status` y sale con 1 si alguno no da 200.
+- `scripts/escenario.ts` y `bun run escenario`: siembra dos usuarios y 17 palabras de los seis tipos; login de ambos, crear colección, añadir palabras, leer por colecciones, comprobar que la colección no aparece como propia del otro usuario y borrar una palabra. Una línea `OK`/`FALLO` por paso; sale con 0 solo si todos pasan.
+- `package.json`: scripts `escenario` y `smoke`. `tests/scripts.test.ts` ejecuta los dos scripts como procesos aparte.
+
+### Verificación
+- `./init.sh` → SMOKE OK con /health y /status en 200. `bun run escenario` → 8 OK, salida 0. `bun run typecheck` → 0. `env -u DATABASE_URL bun test` → 90 OK. F012 y F013 pasan a `true`.
+
+### Notas para la siguiente iteración
+- `init.sh` aún no ejecuta `contract --check` porque no existe el script `contract` (llega en P1).
+- P2 (AC-COM-13) tendrá que ampliar `scripts/escenario.ts` con buscar, enlazar, ver con `owner: false` y quitar.

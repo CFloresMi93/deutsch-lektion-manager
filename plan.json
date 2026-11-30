@@ -250,7 +250,7 @@
       "title": "Smoke check sobre PGlite y escenario automático P0",
       "phase": "P0",
       "category": "infra",
-      "status": "todo",
+      "status": "done",
       "includes": "scripts/smoke.ts (app sobre PGlite, imprime /health y /status) usado por init.sh, y `bun run escenario` (scripts/escenario.ts): siembra dos usuarios con palabras de todos los tipos y recorre login, crear colección, añadir palabras, leer por colecciones y borrar una palabra, con OK/FALLO por paso.",
       "doneWhen": "./init.sh y bun run escenario salen con 0 e imprimen lo pedido.",
       "verify": "./init.sh; bun run escenario",
@@ -262,7 +262,7 @@
         "F013"
       ],
       "estimateMin": 50,
-      "result": "",
+      "result": "./init.sh → typecheck OK, GET /health 200 y GET /status 200 (base de datos up) sobre PGlite, SMOKE OK. bun run escenario → 8 pasos OK (siembra, login de dos usuarios, crear colección, añadir 6 palabras, leer por colecciones, colección ajena, borrar una palabra), sale con 0. tests/scripts.test.ts ejecuta ambos scripts; bun test → 90 OK.",
       "blockedReason": "",
       "evidence": []
     },
@@ -551,6 +551,12 @@
       "date": "2026-12-01",
       "task": "T007",
       "text": "GET /collections no lee query, parámetros ni cuerpo (el usuario sale de x-api-key), así que como /health y /pow/challenge solo tiene caso 2xx; el test lo exige explícitamente. PENDING_ROUTES se elimina y el test exige igualdad exacta con app.routes."
+    },
+    {
+      "id": "D011",
+      "date": "2026-12-01",
+      "task": "T008",
+      "text": "Los scripts sin base real (smoke y escenario) cargan la app a través de scripts/support/offline-app.ts: entorno falso, PGlite en memoria y Gemini falso con mock.module de bun:test (funciona también fuera de bun test) y fetch bloqueado del todo. Reutilizan los ayudantes de tests/support para no duplicar la base de pruebas."
     }
   ],
   "pending": [

@@ -93,7 +93,7 @@
     "phase": "P0",
     "description": "init.sh termina con 0 e imprime el resultado de /health y /status sobre PGlite.",
     "verify": "./init.sh; revisar que imprime /health y /status",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F013",
@@ -101,7 +101,7 @@
     "phase": "P0",
     "description": "`bun run escenario` termina con 0 e imprime una línea OK por paso: login, crear colección, añadir palabras, leer palabras por colecciones y borrar una palabra.",
     "verify": "bun run escenario",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F014",

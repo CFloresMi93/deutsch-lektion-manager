@@ -229,7 +229,7 @@
       "title": "Tests de API: colecciones e IA",
       "phase": "P0",
       "category": "tests",
-      "status": "todo",
+      "status": "done",
       "includes": "Un caso 2xx y un 400 de validación para cada ruta de /collections, /words/enrich y /ai/enrich-word, completando la cobertura de app.routes. Añade sus casos a tests/support/route-cases.ts y vacía PENDING_ROUTES.",
       "doneWhen": "El test de cobertura de rutas pasa con todas las rutas actuales.",
       "verify": "bun test tests/api",
@@ -241,7 +241,7 @@
         "F009"
       ],
       "estimateMin": 60,
-      "result": "",
+      "result": "bun test tests/api: 66 OK; suite completa 88 OK. El test de cobertura compara ROUTE_CASES con app.routes sin lista de pendientes: las 22 rutas tienen caso 2xx y, salvo las 3 sin entrada, caso 400.",
       "blockedReason": "",
       "evidence": []
     },
@@ -545,6 +545,12 @@
       "date": "2026-12-01",
       "task": "T006",
       "text": "AC-PRUEBAS-09 se prueba con una tabla de casos (tests/support/route-cases.ts: por ruta, una petición válida con su estado 2xx y una inválida que da 400) que ejecuta tests/api/routes.test.ts; ese test exige que los casos más PENDING_ROUTES (solo las rutas de T007) sean exactamente las rutas de app.routes. GET /health y POST /users/pow/challenge no leen ninguna entrada, así que no tienen caso 400 (N004)."
+    },
+    {
+      "id": "D010",
+      "date": "2026-12-01",
+      "task": "T007",
+      "text": "GET /collections no lee query, parámetros ni cuerpo (el usuario sale de x-api-key), así que como /health y /pow/challenge solo tiene caso 2xx; el test lo exige explícitamente. PENDING_ROUTES se elimina y el test exige igualdad exacta con app.routes."
     }
   ],
   "pending": [
@@ -587,7 +593,7 @@
     {
       "id": "N004",
       "kind": "spec-issue",
-      "text": "AC-PRUEBAS-09 pide un 400 de validación por ruta, pero GET /health y POST /users/pow/challenge no reciben ninguna entrada que validar. Solo tienen su caso 2xx; el test lo deja explícito. Si quieres que acepten y validen algo, dímelo.",
+      "text": "AC-PRUEBAS-09 pide un 400 de validación por ruta, pero GET /health y POST /users/pow/challenge no reciben ninguna entrada que validar. Solo tienen su caso 2xx; el test lo deja explícito. Si quieres que acepten y validen algo, dímelo. Lo mismo vale para GET /collections (T007).",
       "phase": "P0",
       "task": "T006",
       "keys": [],

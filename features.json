@@ -69,7 +69,7 @@
     "phase": "P0",
     "description": "Hay al menos un test de API por cada ruta actual de src/app.ts (2xx con datos válidos y un 400 de validación).",
     "verify": "bun test tests/api; un test recorre app.routes y comprueba que cada ruta tiene caso 2xx y 400 registrados",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F010",

@@ -113,3 +113,15 @@
 
 ### Notas para la siguiente iteración
 - T007: añadir los casos de `/collections/*`, `/words/enrich` y `/ai/enrich-word` a `ROUTE_CASES` y quitar cada ruta de `PENDING_ROUTES`; el test falla si sobra o falta alguna.
+
+## 2026-12-01 — Iteración 7 (build T007)
+
+### Cambios
+- `tests/support/route-cases.ts`: casos 2xx y 400 para las 8 rutas de `/collections` (cada caso crea su propia colección) y para `POST /words/enrich` y `POST /ai/enrich-word` (con el Gemini falso). Se elimina `PENDING_ROUTES`.
+- `tests/api/routes.test.ts`: la tabla de casos debe coincidir exactamente con `app.routes`. `GET /collections` no lee ninguna entrada y, como `/health` y `/users/pow/challenge`, solo tiene caso 2xx (D010; amplía N004).
+
+### Verificación
+- `bun test tests/api` → 66 OK. `env -u DATABASE_URL bun test` → 88 OK. `bun run typecheck` → 0. `./init.sh` → SMOKE OK. F009 pasa a `true`.
+
+### Notas para la siguiente iteración
+- `DELETE /collections/erase-word` no comprueba que la colección sea del usuario (el servicio borra sin `userId`); lo cubre la tarea ya planificada «Comprobación de autor en erase-word».

@@ -4,7 +4,7 @@ import { powService } from "../../src/services/pow.service";
 import { useFreshDatabase } from "../support/pglite-client";
 import { createUserWithApiKey } from "../support/auth";
 import { seedWords } from "../support/seed";
-import { PENDING_ROUTES, ROUTE_CASES, type RouteContext } from "../support/route-cases";
+import { ROUTE_CASES, type RouteContext } from "../support/route-cases";
 
 const originalDifficulty = powService.difficulty;
 let ctx: RouteContext;
@@ -29,17 +29,17 @@ afterAll(() => {
 });
 
 describe("AC-PRUEBAS-09: every route of src/app.ts has a 2xx and a 400 case", () => {
-  test("app.routes and the case table match (pending list only for T007 routes)", () => {
+  test("app.routes and the case table match exactly", () => {
     const routes = appRoutes();
     const cased = ROUTE_CASES.map((c) => key(c.method, c.path));
     expect(new Set(cased).size).toBe(cased.length);
-    expect([...cased, ...PENDING_ROUTES].sort()).toEqual(routes);
+    expect([...cased].sort()).toEqual(routes);
   });
 
   test("only routes that read no input skip the 400 case", () => {
     const skipped = ROUTE_CASES.filter((c) => c.badRequest === null);
     for (const c of skipped) expect(c.noInputReason).toBeTruthy();
-    expect(skipped.map((c) => key(c.method, c.path))).toEqual(["GET /health", "POST /users/pow/challenge"]);
+    expect(skipped.map((c) => key(c.method, c.path))).toEqual(["GET /health", "POST /users/pow/challenge", "GET /collections"]);
   });
 
   for (const c of ROUTE_CASES) {

@@ -6,6 +6,7 @@ import { expect } from "bun:test";
 import { app } from "../../src/app";
 import { createUserWithApiKey } from "./auth";
 import { createCollection } from "./seed";
+import { DEFAULT_GEMINI_OUTPUT } from "./fake-gemini";
 
 export type RouteContext = {
   headers: Record<string, string>;
@@ -189,21 +190,140 @@ export const ROUTE_CASES: RouteCase[] = [
     },
     badRequest: ({ headers }) => call("GET", "/words/by-collections?ids=", { headers }),
   },
-];
+  // ---- collections (each case works on its own collection)
+  {
+    method: "POST",
+    path: "/collections",
+    ok: {
+      status: 201,
+      send: ({ headers }) => call("POST", "/collections", { headers, body: { name: "Küche", description: "Kochen" } }),
+      check: (b) => expect(b.data).toMatchObject({ name: "Küche", description: "Kochen" }),
+    },
+    badRequest: ({ headers }) => call("POST", "/collections", { headers, body: { name: "" } }),
+  },
+  {
+    method: "GET",
+    path: "/collections",
+    ok: {
+      status: 200,
+      send: async ({ headers, userId }) => {
+        await createCollection(userId, "Mine");
+        return call("GET", "/collections", { headers });
+      },
+      check: (b) => expect(b.data.map((c: any) => c.name)).toContain("Mine"),
+    },
+    badRequest: null,
+    noInputReason: "GET /collections reads no query, params or body (the user comes from x-api-key)",
+  },
+  {
+    method: "GET",
+    path: "/collections/search",
+    ok: {
+      status: 200,
+      send: async ({ headers, userId }) => {
+        await createCollection(userId, "Reisen");
+        return call("GET", "/collections/search?name=Reisen", { headers });
+      },
+      check: (b) => expect(b.data.map((c: any) => c.name)).toContain("Reisen"),
+    },
+    badRequest: ({ headers }) => call("GET", "/collections/search?name=", { headers }),
+  },
+  {
+    method: "POST",
+    path: "/collections/:id/words",
+    ok: {
+      status: 201,
+      send: async ({ headers, userId, ids }) => {
+        const col = await createCollection(userId, "Add words");
+        return call("POST", `/collections/${col.id}/words`, {
+          headers,
+          body: { wordId: [ids.get("Haus")!, ids.get("schnell")!] },
+        });
+      },
+      check: (b) => expect(b.data).toHaveLength(2),
+    },
+    badRequest: async ({ headers, userId }) => {
+      const col = await createCollection(userId, "Add bad words");
+      return call("POST", `/collections/${col.id}/words`, { headers, body: { wordId: [] } });
+    },
+  },
+  {
+    method: "GET",
+    path: "/collections/:id",
+    ok: {
+      status: 200,
+      send: async ({ headers, userId, ids }) => {
+        const col = await createCollection(userId, "Read me", [ids.get("Milch")!]);
+        return call("GET", `/collections/${col.id}`, { headers });
+      },
+      check: (b) => expect(b.data).toMatchObject({ name: "Read me" }),
+    },
+    badRequest: ({ headers }) => call("GET", "/collections/not-a-uuid", { headers }),
+  },
+  {
+    method: "PATCH",
+    path: "/collections/:id",
+    ok: {
+      status: 200,
+      send: async ({ headers, userId }) => {
+        const col = await createCollection(userId, "Old name", [], "old");
+        return call("PATCH", `/collections/${col.id}`, { headers, body: { name: "New name", description: null } });
+      },
+      check: (b) => expect(b.data).toMatchObject({ name: "New name", description: null }),
+    },
+    badRequest: async ({ headers, userId }) => {
+      const col = await createCollection(userId, "Patch nothing");
+      return call("PATCH", `/collections/${col.id}`, { headers, body: {} });
+    },
+  },
+  {
+    method: "DELETE",
+    path: "/collections/erase-word",
+    ok: {
+      status: 200,
+      send: async ({ headers, userId, ids }) => {
+        const col = await createCollection(userId, "Erase", [ids.get("Fenster")!, ids.get("gut")!]);
+        return call("DELETE", "/collections/erase-word", {
+          headers,
+          body: { collectionId: col.id, wordId: ids.get("Fenster")! },
+        });
+      },
+    },
+    badRequest: ({ headers, ids }) =>
+      call("DELETE", "/collections/erase-word", { headers, body: { collectionId: "nope", wordId: ids.get("gut")! } }),
+  },
+  {
+    method: "DELETE",
+    path: "/collections/:id",
+    ok: {
+      status: 200,
+      send: async ({ headers, userId }) => {
+        const col = await createCollection(userId, "Delete me");
+        return call("DELETE", `/collections/${col.id}`, { headers });
+      },
+    },
+    badRequest: ({ headers }) => call("DELETE", "/collections/123", { headers }),
+  },
 
-/**
- * Routes whose cases belong to T007 (collections and AI). T007 adds their
- * cases here and empties this list; the coverage test fails if it drifts.
- */
-export const PENDING_ROUTES: string[] = [
-  "POST /collections",
-  "GET /collections",
-  "GET /collections/search",
-  "POST /collections/:id/words",
-  "GET /collections/:id",
-  "PATCH /collections/:id",
-  "DELETE /collections/erase-word",
-  "DELETE /collections/:id",
-  "POST /words/enrich",
-  "POST /ai/enrich-word",
+  // ---- AI enrichment (fake Gemini from tests/support/fake-gemini.ts)
+  {
+    method: "POST",
+    path: "/words/enrich",
+    ok: {
+      status: 200,
+      send: ({ headers }) => call("POST", "/words/enrich", { headers, body: { word: "warten" } }),
+      check: (b) => expect(b.data.words.verbs.map((w: any) => w.word)).toContain("warten"),
+    },
+    badRequest: ({ headers }) => call("POST", "/words/enrich", { headers, body: { word: 42 } }),
+  },
+  {
+    method: "POST",
+    path: "/ai/enrich-word",
+    ok: {
+      status: 200,
+      send: ({ headers }) => call("POST", "/ai/enrich-word", { headers, body: { word: "warten" } }),
+      check: (b) => expect(b.data).toEqual(DEFAULT_GEMINI_OUTPUT),
+    },
+    badRequest: ({ headers }) => call("POST", "/ai/enrich-word", { headers, body: { context: "ohne Wort" } }),
+  },
 ];

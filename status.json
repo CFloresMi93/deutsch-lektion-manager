@@ -5,13 +5,13 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-11-30T22:56:09.402Z",
-  "iteration": 17,
-  "mode": "build",
+  "iteration": 18,
+  "mode": "eval",
   "model": "opus",
   "task": null,
-  "iterationStartedAt": null,
+  "iterationStartedAt": "2026-11-30T23:41:40.363Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "He terminado T019: ahora, si cambias un esquema compartido sin regenerar el contrato, `bun run contract --check` sale con 1 y nombra las rutas que lo usan, también las que lo usan a través de otros esquemas.\nHan pasado los tests de `check.test.ts`, la suite completa, el typecheck, el smoke y el escenario. También lo probé a mano añadiendo un campo a `CollectionSummary`: el check nombra `GET /collections`. F026 vuelve a pasar.\nLo siguiente es una nueva evaluación de P1; N006 (PATCH y DELETE devuelven códigos distintos) sigue pendiente de tu decisión.",
   "head": "d3da1c744b4fab47deb6d9a1519b51dc2b2c045d",
-  "updated": "2026-11-30T23:41:36.618Z"
+  "updated": "2026-11-30T23:41:40.363Z"
 }

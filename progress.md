@@ -258,3 +258,14 @@
 
 ### Notas para la siguiente iteración
 - T019: en `diffContracts` (`src/contract/openapi.ts`), para cada esquema de `components.schemas` que difiera, buscar las operaciones que lo referencian (también a través de otros esquemas) y añadir `METHOD /path`. Probar cambiando un esquema compartido en `tests/contract/check.test.ts`.
+
+## 2026-12-01 — Iteración 17 (build T019)
+
+### Cambios
+- `diffContracts` (`src/contract/openapi.ts`): para cada esquema de `components.schemas` que difiere añade `components.schemas.<Nombre>: differs` y, por cada operación que lo usa con `$ref` (directamente o a través de otros esquemas, en cualquiera de los dos documentos), `MÉTODO /ruta: uses changed schema <Nombre>`. El resto de `components` sigue como `components: differs` (D019).
+- `tests/contract/check.test.ts`: `--check` con un `CollectionSummary` desactualizado sale con 1 y nombra `GET /collections`; `diffContracts` sigue `$ref` indirectos (`CollectionWord` → `CollectionSummary`, `Noun` → `GroupedWords`/`WordEnrichment`).
+
+### Verificación
+- `bun test tests/contract/check.test.ts` → 7 OK. `env -u DATABASE_URL bun test` → 131 OK. `bun run typecheck` → 0. `bun run contract --check` → 0. `./init.sh` → SMOKE OK. `bun run escenario` → OK.
+- A mano: campo extra en `collectionSummarySchema` sin regenerar → `--check` sale con 1 y lista `components.schemas.CollectionSummary: differs` y `GET /collections: uses changed schema CollectionSummary` (cambio deshecho).
+- F026 vuelve a `true`.

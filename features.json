@@ -205,7 +205,7 @@
     "phase": "P1",
     "description": "Si se cambia un esquema de respuesta en src/contract/ sin regenerar, `bun run contract --check` termina con 1 y nombra la ruta.",
     "verify": "bun test tests/contract/check.test.ts",
-    "passes": false,
+    "passes": true,
     "evalNote": "Eval P1 (2026-12-01): al cambiar un esquema compartido (p. ej. authorName de CollectionSummary a número), `bun run contract --check` sale con 1 pero solo dice «components: differs», sin nombrar GET /collections. El test solo cubre un esquema en línea (GET /health); 21 esquemas van a components."
   },
   {

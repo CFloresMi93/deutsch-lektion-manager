@@ -168,10 +168,55 @@ export function serializeContract(doc: unknown) {
 
 const METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace"];
 
+const SCHEMA_REF = "#/components/schemas/";
+
+/** Names of the component schemas referenced with `$ref` anywhere inside `node`. */
+function referencedSchemas(node: unknown, found = new Set<string>()): Set<string> {
+  if (Array.isArray(node)) {
+    for (const item of node) referencedSchemas(item, found);
+  } else if (node && typeof node === "object") {
+    for (const [key, value] of Object.entries(node)) {
+      if (key === "$ref" && typeof value === "string" && value.startsWith(SCHEMA_REF)) {
+        found.add(value.slice(SCHEMA_REF.length));
+      } else {
+        referencedSchemas(value, found);
+      }
+    }
+  }
+  return found;
+}
+
+/**
+ * Component schemas that differ between both documents, plus every schema that
+ * references one of them (directly or through other schemas), in either document.
+ */
+function affectedSchemas(expected: any, actual: any, same: (a: unknown, b: unknown) => boolean) {
+  const e = expected?.components?.schemas ?? {};
+  const a = actual?.components?.schemas ?? {};
+  const names = [...new Set([...Object.keys(e), ...Object.keys(a)])].sort();
+  const changed = names.filter((name) => !same(e[name], a[name]));
+
+  const affected = new Set(changed);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const name of names) {
+      if (affected.has(name)) continue;
+      const refs = [...referencedSchemas(e[name]), ...referencedSchemas(a[name])];
+      if (refs.some((ref) => affected.has(ref))) {
+        affected.add(name);
+        grew = true;
+      }
+    }
+  }
+  return { changed, affected };
+}
+
 /**
  * Compares two contract documents and lists what differs: `METHOD /path` for
- * each operation added, removed or changed, and the top-level sections
- * (`info`, `components`...) that changed.
+ * each operation added, removed or changed, each component schema that changed
+ * with the operations that use it (directly or through other schemas), and the
+ * other top-level sections (`info`...) that changed.
  */
 export function diffContracts(expected: any, actual: any): string[] {
   const differences: string[] = [];
@@ -194,10 +239,35 @@ export function diffContracts(expected: any, actual: any): string[] {
     }
   }
 
+  const { changed, affected } = affectedSchemas(expected, actual, same);
+  if (changed.length > 0) {
+    const listed = new Set(differences.map((line) => line.slice(0, line.indexOf(":"))));
+    for (const name of changed) differences.push(`components.schemas.${name}: differs`);
+    for (const path of allPaths) {
+      const e = expectedPaths[path] ?? {};
+      const a = actualPaths[path] ?? {};
+      for (const key of [...new Set([...Object.keys(e), ...Object.keys(a)])].sort()) {
+        if (!METHODS.includes(key)) continue;
+        const label = `${key.toUpperCase()} ${path}`;
+        if (listed.has(label)) continue;
+        const used = [...new Set([...referencedSchemas(e[key]), ...referencedSchemas(a[key])])]
+          .filter((name) => affected.has(name))
+          .sort();
+        if (used.length > 0) differences.push(`${label}: uses changed schema ${used.join(", ")}`);
+      }
+    }
+  }
+
   const sections = [...new Set([...Object.keys(expected ?? {}), ...Object.keys(actual ?? {})])]
     .filter((key) => key !== "paths")
     .sort();
   for (const key of sections) {
+    if (key === "components") {
+      const { schemas: _expectedSchemas, ...eRest } = expected?.components ?? {};
+      const { schemas: _actualSchemas, ...aRest } = actual?.components ?? {};
+      if (!same(eRest, aRest)) differences.push("components: differs");
+      continue;
+    }
     if (!same(expected?.[key], actual?.[key])) differences.push(`${key}: differs`);
   }
 

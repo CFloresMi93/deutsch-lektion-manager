@@ -403,7 +403,7 @@
       "title": "--check nombra las rutas cuando cambia un esquema compartido",
       "phase": "P1",
       "category": "contract",
-      "status": "todo",
+      "status": "done",
       "includes": "Cuando difiere un esquema de components.schemas, el diff de `bun run contract --check` nombra cada ruta (MÉTODO /ruta) que lo usa con $ref, directa o indirectamente (esquemas que referencian a otros). Test en tests/contract/check.test.ts que cambia un esquema compartido (p. ej. CollectionSummary) y espera GET /collections en la salida.",
       "doneWhen": "Cambiar un esquema compartido sin regenerar hace que --check salga con 1 y nombre las rutas afectadas; F026 vuelve a pasar.",
       "verify": "bun test tests/contract/check.test.ts; cambiar a mano un esquema de contractSchemas y ver la salida de bun run contract --check",
@@ -414,7 +414,7 @@
         "F026"
       ],
       "estimateMin": 30,
-      "result": "",
+      "result": "bun test tests/contract/check.test.ts → 7 OK (esquema compartido CollectionSummary cambiado → exit 1 y \"GET /collections\"; $ref indirectos vía CollectionSummary y GroupedWords). A mano: campo extra en collectionSummarySchema → --check sale con 1 y nombra components.schemas.CollectionSummary y GET /collections. Suite completa 131 OK.",
       "blockedReason": "",
       "evidence": []
     },
@@ -619,6 +619,12 @@
       "date": "2026-12-01",
       "task": "T014",
       "text": "authorName se obtiene con una consulta aparte a users (inArray de los autores) y se añade al final de cada elemento de GET /collections. No se usa la relación collections→users de Drizzle porque une por collections.id en vez de user_id; no se corrige para no tocar src/db/models en esta versión."
+    },
+    {
+      "id": "D019",
+      "date": "2026-12-01",
+      "task": "T019",
+      "text": "El diff de --check lista cada esquema cambiado como `components.schemas.<Nombre>: differs` y cada operación que lo usa (directa o indirectamente por $ref entre esquemas) como `MÉTODO /ruta: uses changed schema <Nombre>`; el resto de `components` (securitySchemes) sigue saliendo como `components: differs`."
     }
   ],
   "pending": [

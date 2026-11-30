@@ -97,3 +97,19 @@
 
 ### Notas para la siguiente iteración
 - Para registrar usuarios por la API en tests: `powService.difficulty = 2` en `beforeAll` y restaurar en `afterAll` (ver `tests/api/register.test.ts`, funciones `solve()`).
+
+## 2026-12-01 — Iteración 6 (build T006)
+
+### Cambios
+- `tests/support/route-cases.ts`: tabla con un caso por ruta de `/health`, `/status`, `/users/*` y `/words/*`: petición válida con su estado 2xx (y comprobación de datos donde aporta) y petición inválida que da 400. Incluye `call()` y `solvePow()`.
+- `tests/api/routes.test.ts` (AC-PRUEBAS-09): ejecuta todos los casos y comprueba que los casos más `PENDING_ROUTES` coinciden exactamente con `app.routes` (sin las entradas `ALL` de middleware). `PENDING_ROUTES` lista solo las 10 rutas de colecciones e IA, que cubre T007 (D009).
+
+### Verificación
+- `bun test tests/api/routes.test.ts` → 24 OK. `env -u DATABASE_URL bun test` → 69 OK. `bun run typecheck` → 0. `./init.sh` → SMOKE OK.
+- F009 sigue en `false`: se cumplirá cuando T007 cubra las rutas pendientes y vacíe `PENDING_ROUTES`.
+
+### Spec issues
+- N004: `GET /health` y `POST /users/pow/challenge` no leen ninguna entrada, así que no pueden dar un 400 de validación; tienen solo su caso 2xx y el test lo exige explícitamente.
+
+### Notas para la siguiente iteración
+- T007: añadir los casos de `/collections/*`, `/words/enrich` y `/ai/enrich-word` a `ROUTE_CASES` y quitar cada ruta de `PENDING_ROUTES`; el test falla si sobra o falta alguna.

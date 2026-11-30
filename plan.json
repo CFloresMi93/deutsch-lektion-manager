@@ -208,7 +208,7 @@
       "title": "Tests de API: usuarios, palabras, health y status",
       "phase": "P0",
       "category": "tests",
-      "status": "todo",
+      "status": "done",
       "includes": "Un caso 2xx y un 400 de validación para /health, /status, /users/* y /words/*, más un test que recorre app.routes y exige un caso por ruta.",
       "doneWhen": "Todas esas rutas tienen su 2xx y su 400 y pasan.",
       "verify": "bun test tests/api",
@@ -220,7 +220,7 @@
         "F009"
       ],
       "estimateMin": 60,
-      "result": "",
+      "result": "bun test tests/api/routes.test.ts → 24 OK: 12 rutas de /health, /status, /users y /words con su 2xx (y datos comprobados) y 10 con su 400; el test de cobertura cruza app.routes con la tabla de casos y una lista de 10 rutas pendientes de T007. Suite completa 69 OK, typecheck 0, init.sh SMOKE OK.",
       "blockedReason": "",
       "evidence": []
     },
@@ -230,7 +230,7 @@
       "phase": "P0",
       "category": "tests",
       "status": "todo",
-      "includes": "Un caso 2xx y un 400 de validación para cada ruta de /collections, /words/enrich y /ai/enrich-word, completando la cobertura de app.routes.",
+      "includes": "Un caso 2xx y un 400 de validación para cada ruta de /collections, /words/enrich y /ai/enrich-word, completando la cobertura de app.routes. Añade sus casos a tests/support/route-cases.ts y vacía PENDING_ROUTES.",
       "doneWhen": "El test de cobertura de rutas pasa con todas las rutas actuales.",
       "verify": "bun test tests/api",
       "dependsOn": [
@@ -539,6 +539,12 @@
       "date": "2026-12-01",
       "task": "T005",
       "text": "PowService expone `difficulty` y `ttlMs` en la instancia (por defecto DIFFICULTY = 5 y 5 minutos, igual que antes). Solo los tests los cambian sobre `powService` y los restauran; el código de producción nunca los toca."
+    },
+    {
+      "id": "D009",
+      "date": "2026-12-01",
+      "task": "T006",
+      "text": "AC-PRUEBAS-09 se prueba con una tabla de casos (tests/support/route-cases.ts: por ruta, una petición válida con su estado 2xx y una inválida que da 400) que ejecuta tests/api/routes.test.ts; ese test exige que los casos más PENDING_ROUTES (solo las rutas de T007) sean exactamente las rutas de app.routes. GET /health y POST /users/pow/challenge no leen ninguna entrada, así que no tienen caso 400 (N004)."
     }
   ],
   "pending": [
@@ -572,6 +578,18 @@
       "text": "GET /words/search ahora devuelve también palabras que contienen el texto en medio (antes solo las que empezaban por él), porque AC-PRUEBAS-05 lo pide; las que empiezan por él siguen saliendo primero. Compruébalo en la app y dime si preferías solo prefijo.",
       "phase": "P0",
       "task": "T004",
+      "keys": [],
+      "opened": "2026-12-01",
+      "status": "open",
+      "resolution": "",
+      "resolved": ""
+    },
+    {
+      "id": "N004",
+      "kind": "spec-issue",
+      "text": "AC-PRUEBAS-09 pide un 400 de validación por ruta, pero GET /health y POST /users/pow/challenge no reciben ninguna entrada que validar. Solo tienen su caso 2xx; el test lo deja explícito. Si quieres que acepten y validen algo, dímelo.",
+      "phase": "P0",
+      "task": "T006",
       "keys": [],
       "opened": "2026-12-01",
       "status": "open",

@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-11-30T22:56:09.402Z",
-  "iteration": 16,
-  "mode": "eval",
+  "iteration": 17,
+  "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T019",
+    "title": "--check nombra las rutas cuando cambia un esquema compartido",
+    "phase": "P1"
+  },
+  "iterationStartedAt": "2026-11-30T23:37:56.646Z",
   "lastStatus": "EVAL_FAIL",
   "lastSummary": "He evaluado P1: el typecheck, los 129 tests, `contract --check`, `init.sh` y el escenario terminan bien. Además hice 18 comprobaciones propias de propiedad de colecciones y `authorName`, y ninguna falló.\nAun así, P1 no aprueba. Si se cambia un esquema compartido (de los 21 que hay en `components`) sin regenerar, `--check` termina con 1 pero solo dice «components: differs» y no nombra la ruta afectada, que es lo que pide AC-CONTRATO-02. F026 vuelve a `false`.\nPara arreglarlo he añadido la tarea T019 en P1. El informe está en `docs/progreso/P1-20261201-0035/README.md`.",
   "head": "7a36171393b159f1f055541e3267f046ce718067",
-  "updated": "2026-11-30T23:37:51.112Z"
+  "updated": "2026-11-30T23:37:56.646Z"
 }

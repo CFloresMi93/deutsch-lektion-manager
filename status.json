@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-11-30T22:56:09.402Z",
-  "iteration": 14,
+  "iteration": 15,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T014",
+    "title": "authorName en GET /collections y cascada de enlaces",
+    "phase": "P1"
+  },
+  "iterationStartedAt": "2026-11-30T23:33:35.361Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "Terminé T013: añadí tests que comprueban que un usuario no puede modificar la colección de otro y que sí puede leerla. El código ya funcionaba así, así que no cambié nada en `src/`.\nLos 8 tests de `collections-ownership.test.ts` y la suite completa (126) pasan, igual que el typecheck, `contract --check`, el smoke y el escenario. Las funcionalidades F018–F021 quedan marcadas como superadas y el commit está subido a `dev`.\nLo siguiente son AC-COL-06..08 (`authorName` y colecciones enlazadas que se borran). Sigue abierto N006: PATCH y DELETE devuelven códigos de error distintos cuando la colección es de otro usuario.",
   "head": "8942610071a019a321d24dd277dd41d991a00ee8",
-  "updated": "2026-11-30T23:33:31.746Z"
+  "updated": "2026-11-30T23:33:35.361Z"
 }

@@ -166,7 +166,7 @@
       "title": "Semillas y utilidades de test",
       "phase": "P0",
       "category": "tests",
-      "status": "todo",
+      "status": "done",
       "includes": "tests/fixtures/ con las palabras alemanas que pide pruebas.md (sustantivos, verbos, preposiciones, adjetivos, conjunción, adverbio, con significados en español) y helpers: usuario con API key sin prueba de trabajo, sembrar palabras, crear colecciones. Tests de búsqueda «bahn» y de login + authGuard.",
       "doneWhen": "Las semillas se cuentan por tipo; /words/search?q=bahn y login/401 pasan.",
       "verify": "bun test tests/fixtures.test.ts tests/api/words.test.ts tests/api/users.test.ts",
@@ -179,7 +179,7 @@
         "F006"
       ],
       "estimateMin": 60,
-      "result": "",
+      "result": "`bun test tests/fixtures.test.ts tests/api/words.test.ts tests/api/users.test.ts` → 17 OK: las semillas se cuentan por tipo (6 sustantivos r/e/s con uno sin plural, 4 verbos, 3 preposiciones, 2 adjetivos, 1 conjunción, 1 adverbio) con sus tablas de categoría; /words/search?q=bahn devuelve Bahnhof y Straßenbahn; login devuelve una key que authGuard acepta en /collections, sin cabecera 401. Suite completa 37 OK, typecheck y ./init.sh OK.",
       "blockedReason": "",
       "evidence": []
     },
@@ -521,6 +521,18 @@
       "date": "2026-12-01",
       "task": "T003",
       "text": "En el cliente PGlite de los tests, un runInTransaction anidado (enrich → wordsService.insertRaw) se convierte en savepoint de la transacción activa: PGlite tiene una sola conexión y abrir otra transacción de primer nivel se quedaba esperando para siempre. En producción (postgres-js) la llamada anidada abre una transacción independiente en otra conexión del pool; ver N002."
+    },
+    {
+      "id": "D006",
+      "date": "2026-12-01",
+      "task": "T004",
+      "text": "Semillas en tests/fixtures/words.ts (TypeScript, se insertan con wordsService.insertRaw, como en producción, más las filas de verb_prepositions). Un sustantivo sin plural guarda plural «-» porque la columna es NOT NULL y nada fija otro valor. Helpers: tests/support/seed.ts (seedWords, createCollection) y tests/support/auth.ts (createUser con contraseña conocida, createUserWithApiKey)."
+    },
+    {
+      "id": "D007",
+      "date": "2026-12-01",
+      "task": "T004",
+      "text": "GET /words/search buscaba solo por prefijo: el patrón «contains» era igual que el de prefijo (`q%`). Pasa a `%q%` para cumplir AC-PRUEBAS-05 («palabras que contienen bahn»); el orden no cambia: primero las que empiezan por q, luego por longitud. La app recibirá también coincidencias en mitad de palabra (Straßenbahn para «bahn»)."
     }
   ],
   "pending": [
@@ -542,6 +554,18 @@
       "text": "En producción, runInTransaction anidado (POST /words/enrich: la transacción de enriquecimiento llama a wordsService.insertRaw, que abre otra) usa otra conexión y confirma por su cuenta: si luego falla la parte de preposiciones, las palabras ya insertadas se quedan. ¿Quieres que runInTransaction reutilice la transacción activa (como hacen ya los tests)? Es un cambio pequeño en src/lib/client.ts, sin migraciones.",
       "phase": "P0",
       "task": "T003",
+      "keys": [],
+      "opened": "2026-12-01",
+      "status": "open",
+      "resolution": "",
+      "resolved": ""
+    },
+    {
+      "id": "N003",
+      "kind": "check",
+      "text": "GET /words/search ahora devuelve también palabras que contienen el texto en medio (antes solo las que empezaban por él), porque AC-PRUEBAS-05 lo pide; las que empiezan por él siguen saliendo primero. Compruébalo en la app y dime si preferías solo prefijo.",
+      "phase": "P0",
+      "task": "T004",
       "keys": [],
       "opened": "2026-12-01",
       "status": "open",

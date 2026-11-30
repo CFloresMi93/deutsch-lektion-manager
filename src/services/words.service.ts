@@ -301,7 +301,7 @@ class WordsService {
     if (!cleanQuery || cleanQuery.length < 2) return [];
 
     const searchPattern = `${cleanQuery}%`;
-    const containsPattern = `${cleanQuery}%`;
+    const containsPattern = `%${cleanQuery}%`;
 
     const results = await db
       .select({

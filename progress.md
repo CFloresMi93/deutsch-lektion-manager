@@ -66,3 +66,22 @@
 ### Notas para la siguiente iteración
 - En tests, `fakeGemini.reset()` en `beforeEach` si el archivo cuenta llamadas; la respuesta por defecto es `warten` (verbo con `auf`) + `Warten` (sustantivo).
 - Las respuestas de `/words/enrich` agrupan por categoría (`data.words.verbs`, `nouns`...) y las filas no llevan `type`.
+
+## 2026-12-01 — Iteración 4 (build T004)
+
+### Cambios
+- `tests/fixtures/words.ts`: 17 palabras alemanas reales con significados en español (Bahnhof, Student, Straßenbahn, Milch sin plural «-», Haus, Fenster; sprechen, anrufen, interessieren + für, fahren con sein; für, mit, in; schnell, gut; weil; heute) y `SEED_COUNTS_BY_TYPE`.
+- `tests/support/seed.ts`: `seedWords()` (usa `wordsService.insertRaw` y añade `verb_prepositions`; devuelve ids por palabra) y `createCollection(userId, name, wordIds)`.
+- `tests/support/auth.ts`: `createUser()` con contraseña conocida (`TEST_PASSWORD`); `createUserWithApiKey()` ahora devuelve también email y contraseña.
+- `src/services/words.service.ts`: la búsqueda pasa de prefijo a «contiene» (`%q%`), manteniendo primero los prefijos (D007, N003).
+- Tests: `tests/fixtures.test.ts`, `tests/api/words.test.ts` (AC-PRUEBAS-05), `tests/api/users.test.ts` (AC-PRUEBAS-06, más 400/401 y rotación de key).
+
+### Verificación
+- Los 3 archivos de la tarea → 17 OK. `env -u DATABASE_URL bun test` → 37 OK. `bun run typecheck` → 0. `./init.sh` → SMOKE OK.
+
+### Needs Carlos
+- N003: `/words/search` ahora encuentra también coincidencias en mitad de palabra (lo pide AC-PRUEBAS-05). Comprobar en la app.
+
+### Notas para la siguiente iteración
+- `authGuard` responde con mensajes en español y sin `code`; no lo he tocado (fuera de T004).
+- Para tests con vocabulario: `beforeAll(async () => { await useFreshDatabase(); ids = await seedWords(); })`.

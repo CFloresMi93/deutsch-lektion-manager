@@ -37,7 +37,7 @@
     "phase": "P0",
     "description": "GET /words/search?q=bahn sobre las semillas devuelve las palabras que contienen «bahn» (pg_trgm funciona en PGlite).",
     "verify": "bun test tests/api/words.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F006",
@@ -45,7 +45,7 @@
     "phase": "P0",
     "description": "POST /users/login con un usuario sembrado devuelve una API key que authGuard acepta en GET /collections; sin x-api-key responde 401.",
     "verify": "bun test tests/api/users.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F007",
@@ -109,7 +109,7 @@
     "phase": "P0",
     "description": "Semillas en tests/fixtures/ con palabras alemanas reales y significados en español: 6 sustantivos de los tres géneros (uno sin plural), 4 verbos (irregular, separable, con preposición fija, con sein), 3 preposiciones (acusativo, dativo, cambio de caso), 2 adjetivos, 1 conjunción y 1 adverbio.",
     "verify": "bun test tests/fixtures.test.ts (cuenta las semillas por tipo tras sembrarlas)",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F015",

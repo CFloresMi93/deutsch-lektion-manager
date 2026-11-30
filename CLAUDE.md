@@ -35,4 +35,5 @@ REST API for Carlos's German vocabulary Unity app (`CFloresMi93/deutsch-lektion-
 - `.gitignore` line `drizzle/# Logs` does not actually ignore `drizzle/` (migrations are tracked).
 - Tests: `tests/preload.ts` mocks `src/lib/client.ts` with `tests/support/pglite-client.ts` (PGlite). Clean DB per file: `beforeAll(() => useFreshDatabase())`. Under PGlite, `db.execute()` returns `{ rows }`.
 - PoW `DIFFICULTY = 5` in `src/services/pow.service.ts` must not change; tests inject a lower one.
+- Tests: seeds in `tests/fixtures/words.ts`; `tests/support/seed.ts` `seedWords()` (ids by word) and `createCollection()`; `tests/support/auth.ts` `createUser()` (known password).
 - Tests: `@google/genai` is mocked by `tests/support/fake-gemini.ts` (`fakeGemini.calls`, `respondWith()`, `reset()`); real Gemini fetches are blocked. `tests/support/auth.ts` `createUserWithApiKey()` gives `x-api-key` headers. Nested `runInTransaction` is a savepoint under PGlite.

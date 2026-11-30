@@ -13,5 +13,5 @@
   "lastStatus": "EVAL_PASS",
   "lastSummary": "Evalué P0 y pasa entera. Las 14 funcionalidades (F001 a F014) se cumplen y ninguna ha vuelto a `false`. Hay 90 tests en verde sin `.env` y el typecheck no da errores. `./init.sh` muestra `/health` y `/status` con 200. `bun run escenario` da 8 pasos OK.\nRevisé también que los tests no puedan llegar a una base de datos real aunque el entorno apunte a una, y que haya un caso por cada ruta de la app. El informe está en `docs/progreso/P0-20261201-0014/README.md`. No lleva capturas porque es una API sin interfaz; guardé allí las salidas de los comandos.\nSiguen abiertos N001 a N004 para que los revises, pero ninguno bloquea. Lo siguiente es P1, empezando por T009 (contrato).",
   "head": "7753c901b1417798fd8a03fcbee83b683b26490f",
-  "updated": "2026-11-30T23:16:10.012Z"
+  "updated": "2026-11-30T23:16:15.251Z"
 }

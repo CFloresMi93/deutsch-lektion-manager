@@ -8,14 +8,10 @@
   "iteration": 11,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T010",
-    "title": "Contrato: palabras, colecciones e IA",
-    "phase": "P1"
-  },
-  "iterationStartedAt": "2026-11-30T23:23:46.432Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "He terminado T009: el contrato ya tiene su registro de rutas (`src/contract/`), el generador OpenAPI 3.1 y los comandos `bun run contract` y `bun run contract --check`. `contract/openapi.json` está generado con `/health`, `/status` y `/users/*`; el resto de rutas llega en T010.\nPasan las pruebas: `--check` termina con 0, los 14 tests del contrato y la suite completa (104), el typecheck y `./init.sh`. F025, F026, F030 y F031 quedan en `true`. He dejado para ti la consulta N005: un POST con JSON vacío o mal formado responde 500 en vez de 400. El contrato lo describe tal cual y no lo he cambiado sin que decidas.\nLo siguiente es T010, que añade al contrato las palabras, las colecciones y la IA, más el test que lo compara con `app.routes`.",
-  "head": "dddb262f3d2f52350e852d9d2a955e38be1d8aa7",
-  "updated": "2026-11-30T23:23:46.432Z"
+  "lastSummary": "- **`/words/enrich`:** cuando no encuentra ninguna palabra alemana responde 404 con `code: \"UNKNOWN\"`, porque el servicio no le pone código.\n- **Código mal escrito:** `WORDS_NOT_ASSCOAITED_COLLECTION` sale así en el contrato.\nLo siguiente es T011: que todos los tests de API validen sus respuestas contra el contrato.",
+  "head": "11771dc1e4c5f2b49c1de79a37a2c533df5e3f36",
+  "updated": "2026-11-30T23:28:06.049Z"
 }

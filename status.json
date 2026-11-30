@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-11-30T22:56:09.402Z",
-  "iteration": 21,
+  "iteration": 22,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T018",
+    "title": "Escenario automático con el recorrido de comunidad",
+    "phase": "P2"
+  },
+  "iterationStartedAt": "2026-11-30T23:52:05.777Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "He terminado T017: el test nuevo `tests/api/community-linked.test.ts` comprueba dos cosas. Si Bruno añade o borra palabras en su colección, Anna, que la tiene enlazada, ve los cambios sin volver a enlazarla. Y si Anna intenta editarla, las cuatro rutas de escritura le responden 404 sin cambiar nada. No hizo falta tocar el código del producto.\nTodo pasa: los 3 casos nuevos, la suite completa (156), el typecheck, la comprobación del contrato, el smoke y el escenario. F041 y F042 pasan a `true`, y el commit está subido a `dev`.\nLo siguiente es T018: añadir el recorrido de comunidad al escenario automático.",
   "head": "faba0f0f9dcb7c0a858495f33ae094fbe7ec6446",
-  "updated": "2026-11-30T23:52:02.210Z"
+  "updated": "2026-11-30T23:52:05.777Z"
 }

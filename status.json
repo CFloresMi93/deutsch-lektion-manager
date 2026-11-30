@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-11-30T22:56:09.402Z",
-  "iteration": 2,
+  "iteration": 3,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T003",
+    "title": "Gemini falso y prueba de aislamiento de red",
+    "phase": "P0"
+  },
+  "iterationStartedAt": "2026-11-30T22:59:48.165Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "- **Comprobado:** si `index.ts` arranca con una `DATABASE_URL` a un puerto cerrado, sale con 1, igual que hoy.\n- **Arreglo en `init.sh`:** antes no se paraba si fallaba el typecheck o el `contract --check`. Ahora sí.\nLo siguiente es T003: el Gemini falso y la prueba de que los tests no salen a la red.",
   "head": "bf74fbdd3e61bcd9428217aa04bf465f180bd00e",
-  "updated": "2026-11-30T22:59:44.557Z"
+  "updated": "2026-11-30T22:59:48.165Z"
 }

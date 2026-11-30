@@ -188,7 +188,7 @@
       "title": "Test del registro con prueba de trabajo",
       "phase": "P0",
       "category": "tests",
-      "status": "todo",
+      "status": "done",
       "includes": "Permite inyectar una dificultad baja en pow.service solo desde los tests (DIFFICULTY=5 no cambia) y prueba /users/pow/challenge + /users/register con solución válida e inválida.",
       "doneWhen": "Registro válido crea el usuario; el inválido responde error y no lo crea.",
       "verify": "bun test tests/api/register.test.ts; bun run typecheck",
@@ -199,7 +199,7 @@
         "F007"
       ],
       "estimateMin": 40,
-      "result": "",
+      "result": "bun test tests/api/register.test.ts → 8 OK (válido crea usuario y key; inválido, nonce desconocido, reutilizado y caducado → 401 sin crear usuario; sin campos PoW → 400). Suite completa 45 OK, typecheck 0, init.sh SMOKE OK.",
       "blockedReason": "",
       "evidence": []
     },
@@ -533,6 +533,12 @@
       "date": "2026-12-01",
       "task": "T004",
       "text": "GET /words/search buscaba solo por prefijo: el patrón «contains» era igual que el de prefijo (`q%`). Pasa a `%q%` para cumplir AC-PRUEBAS-05 («palabras que contienen bahn»); el orden no cambia: primero las que empiezan por q, luego por longitud. La app recibirá también coincidencias en mitad de palabra (Straßenbahn para «bahn»)."
+    },
+    {
+      "id": "D008",
+      "date": "2026-12-01",
+      "task": "T005",
+      "text": "PowService expone `difficulty` y `ttlMs` en la instancia (por defecto DIFFICULTY = 5 y 5 minutos, igual que antes). Solo los tests los cambian sobre `powService` y los restauran; el código de producción nunca los toca."
     }
   ],
   "pending": [

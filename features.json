@@ -53,7 +53,7 @@
     "phase": "P0",
     "description": "POST /users/register con una solución válida de la prueba de trabajo (dificultad baja inyectada) crea el usuario; con una inválida responde error y no lo crea.",
     "verify": "bun test tests/api/register.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F008",

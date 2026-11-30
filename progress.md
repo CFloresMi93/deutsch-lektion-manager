@@ -85,3 +85,15 @@
 ### Notas para la siguiente iteración
 - `authGuard` responde con mensajes en español y sin `code`; no lo he tocado (fuera de T004).
 - Para tests con vocabulario: `beforeAll(async () => { await useFreshDatabase(); ids = await seedWords(); })`.
+
+## 2026-12-01 — Iteración 5 (build T005)
+
+### Cambios
+- `src/services/pow.service.ts`: `PowService` se exporta y lleva `difficulty` y `ttlMs` en la instancia (constructor con valores por defecto `DIFFICULTY = 5` y 5 minutos). Producción no cambia de comportamiento; los tests bajan la dificultad sobre `powService` y la restauran (D008).
+- `tests/api/register.test.ts` (AC-PRUEBAS-07): reto con dificultad 2, registro válido (201, usuario + key que funciona en `/collections`), solución inválida, nonce desconocido, reto reutilizado y caducado (401 con su `code`, sin crear usuario) y cuerpo sin campos PoW (400).
+
+### Verificación
+- `bun test tests/api/register.test.ts` → 8 OK. `env -u DATABASE_URL bun test` → 45 OK. `bun run typecheck` → 0. `./init.sh` → SMOKE OK.
+
+### Notas para la siguiente iteración
+- Para registrar usuarios por la API en tests: `powService.difficulty = 2` en `beforeAll` y restaurar en `afterAll` (ver `tests/api/register.test.ts`, funciones `solve()`).

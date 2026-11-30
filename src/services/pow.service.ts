@@ -9,20 +9,35 @@ type Challenge = {
 }
 
 const CHALLENGE_TTL_MS = 5 * 60 * 1000;
-const DIFFICULTY = 5;
+export const DIFFICULTY = 5;
 
-class PowService {
+type PowOptions = {
+    difficulty?: number;
+    ttlMs?: number;
+}
+
+export class PowService {
     private challenges = new Map<string, Challenge>();
+
+    // Production always uses the defaults; tests override them on the instance.
+    difficulty: number;
+    ttlMs: number;
+
+    constructor({ difficulty = DIFFICULTY, ttlMs = CHALLENGE_TTL_MS }: PowOptions = {}) {
+        this.difficulty = difficulty;
+        this.ttlMs = ttlMs;
+    }
 
     generateChallenge() {
         this.cleanup();
 
         const nonce = randomBytes(16).toString("hex");
-        const expiresAt = Date.now() + CHALLENGE_TTL_MS;
+        const expiresAt = Date.now() + this.ttlMs;
+        const difficulty = this.difficulty;
 
-        this.challenges.set(nonce, { difficulty: DIFFICULTY, expiresAt });
+        this.challenges.set(nonce, { difficulty, expiresAt });
 
-        return { nonce, difficulty: DIFFICULTY };
+        return { nonce, difficulty };
     }
 
     verify(nonce: string, n: number) {

@@ -48,3 +48,21 @@
 ### Notas para la siguiente iteración
 - En los tests, `db.execute()` devuelve el formato de PGlite (`{ rows }`), no el array de postgres-js; los tipos siguen siendo los de postgres-js.
 - Para base limpia por archivo: `beforeAll(() => useFreshDatabase())` de `tests/support/pglite-client.ts`.
+
+## 2026-12-01 — Iteración 4 (build T003)
+
+### Cambios
+- `tests/support/fake-gemini.ts`: Gemini falso. `tests/preload.ts` sustituye `@google/genai` con `mock.module` (clase `GoogleGenAI` cuyo `models.generateContent` devuelve una respuesta fija y registra la llamada en `fakeGemini.calls`; `respondWith()` cambia la respuesta por test, `reset()` la restaura). También envuelve `fetch`: cualquier petición a `generativelanguage.googleapis.com` o `aiplatform.googleapis.com` falla y suma `fakeGemini.realRequests`. `src/services/ai.service.ts` no cambia.
+- `tests/support/auth.ts`: `createUserWithApiKey()` crea usuario + API key directamente en la base (sin prueba de trabajo). T004 puede ampliarlo.
+- `tests/support/pglite-client.ts`: `runInTransaction` anidado pasa a savepoint (se bloqueaba con la única conexión de PGlite).
+- Tests: `tests/isolation.test.ts` (AC-PRUEBAS-02) y `tests/api/ai.test.ts` (AC-PRUEBAS-08 más 400/401 y 404 sin entradas).
+
+### Verificación
+- `bun test tests/isolation.test.ts tests/api/ai.test.ts` → 10 OK. `env -u DATABASE_URL bun test` → 20 OK. `bun run typecheck` → 0. `./init.sh` → SMOKE OK.
+
+### Needs Carlos
+- N002: en producción, el `runInTransaction` anidado de `/words/enrich` abre otra transacción en otra conexión y confirma por su cuenta (no es atómico). ¿Lo cambiamos para que reutilice la transacción activa?
+
+### Notas para la siguiente iteración
+- En tests, `fakeGemini.reset()` en `beforeEach` si el archivo cuenta llamadas; la respuesta por defecto es `warten` (verbo con `auf`) + `Warten` (sustantivo).
+- Las respuestas de `/words/enrich` agrupan por categoría (`data.words.verbs`, `nouns`...) y las filas no llevan `type`.

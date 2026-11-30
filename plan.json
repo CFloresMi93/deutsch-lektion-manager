@@ -145,7 +145,7 @@
       "title": "Gemini falso y prueba de aislamiento de red",
       "phase": "P0",
       "category": "tests",
-      "status": "todo",
+      "status": "done",
       "includes": "Cliente de Gemini sustituible (punto de inyección o mock.module) con un falso que devuelve respuestas fijas y cuenta llamadas; test que hace fallar cualquier conexión a PostgreSQL o a Gemini; tests de /words/enrich y /ai/enrich-word.",
       "doneWhen": "Los tests de enriquecimiento pasan con el falso, una llamada por petición, y el test de aislamiento pasa.",
       "verify": "bun test tests/isolation.test.ts tests/api/ai.test.ts",
@@ -157,7 +157,7 @@
         "F008"
       ],
       "estimateMin": 50,
-      "result": "",
+      "result": "`bun test tests/isolation.test.ts tests/api/ai.test.ts` → 10 tests OK: /ai/enrich-word y /words/enrich responden con los datos del Gemini falso (una llamada por petición; la segunda petición de la misma palabra sale de la base sin llamar), 400/401 no llaman a Gemini, postgres-js contra DATABASE_URL falla con ECONNREFUSED, client.ts es PGlite y un fetch a la API de Gemini se bloquea y se cuenta (llamadas reales = 0). Suite completa 20 OK, typecheck y ./init.sh OK.",
       "blockedReason": "",
       "evidence": []
     },
@@ -509,6 +509,18 @@
       "date": "2026-11-30",
       "task": "T002",
       "text": "init.sh ahora falla si falla el typecheck o el contract --check: con `set -e`, `cmd && echo` no paraba el script."
+    },
+    {
+      "id": "D004",
+      "date": "2026-12-01",
+      "task": "T003",
+      "text": "Gemini se sustituye en los tests con mock.module('@google/genai') desde tests/preload.ts por tests/support/fake-gemini.ts (clase GoogleGenAI con models.generateContent falso). ai.service.ts no cambia. El falso devuelve por defecto «warten» (verbo con «auf») + «Warten» (sustantivo), registra cada llamada en fakeGemini.calls y admite respondWith() por test. Además, el preload envuelve fetch: cualquier petición a generativelanguage/aiplatform.googleapis.com falla y suma fakeGemini.realRequests."
+    },
+    {
+      "id": "D005",
+      "date": "2026-12-01",
+      "task": "T003",
+      "text": "En el cliente PGlite de los tests, un runInTransaction anidado (enrich → wordsService.insertRaw) se convierte en savepoint de la transacción activa: PGlite tiene una sola conexión y abrir otra transacción de primer nivel se quedaba esperando para siempre. En producción (postgres-js) la llamada anidada abre una transacción independiente en otra conexión del pool; ver N002."
     }
   ],
   "pending": [
@@ -520,6 +532,18 @@
       "task": "",
       "keys": [],
       "opened": "2026-11-30",
+      "status": "open",
+      "resolution": "",
+      "resolved": ""
+    },
+    {
+      "id": "N002",
+      "kind": "decision",
+      "text": "En producción, runInTransaction anidado (POST /words/enrich: la transacción de enriquecimiento llama a wordsService.insertRaw, que abre otra) usa otra conexión y confirma por su cuenta: si luego falla la parte de preposiciones, las palabras ya insertadas se quedan. ¿Quieres que runInTransaction reutilice la transacción activa (como hacen ya los tests)? Es un cambio pequeño en src/lib/client.ts, sin migraciones.",
+      "phase": "P0",
+      "task": "T003",
+      "keys": [],
+      "opened": "2026-12-01",
       "status": "open",
       "resolution": "",
       "resolved": ""

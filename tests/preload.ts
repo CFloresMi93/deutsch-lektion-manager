@@ -13,6 +13,12 @@ mock.module("../src/lib/client.ts", () => ({
   runInTransaction: pgliteClient.runInTransaction,
 }));
 
-// 3. Every process starts with a migrated database; test files that need a clean
+// 3. Swap the Gemini SDK for the fake (fixed answers, recorded calls) and make any
+//    real request to a Gemini host fail and be counted.
+const fakeGeminiModule = await import("./support/fake-gemini");
+mock.module("@google/genai", () => ({ GoogleGenAI: fakeGeminiModule.GoogleGenAI }));
+fakeGeminiModule.installGeminiNetworkGuard();
+
+// 4. Every process starts with a migrated database; test files that need a clean
 //    one call useFreshDatabase() in beforeAll/beforeEach.
 await pgliteClient.useFreshDatabase();

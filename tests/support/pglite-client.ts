@@ -78,6 +78,11 @@ export const db = new Proxy({} as TestDb, {
   },
 });
 
+// PGlite has a single connection, so a nested runInTransaction (e.g. the enrich
+// service calling wordsService.insertRaw inside its own transaction) cannot open a
+// second top-level transaction like postgres-js does on another pooled connection:
+// it would wait forever. Nested calls become a savepoint of the active transaction.
 export async function runInTransaction<T>(cb: () => Promise<T>): Promise<T> {
-  return currentDb().transaction(async (tx) => txStorage.run(tx, cb));
+  const active = txStorage.getStore() ?? currentDb();
+  return active.transaction(async (tx: any) => txStorage.run(tx, cb));
 }

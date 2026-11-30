@@ -13,7 +13,7 @@
     "phase": "P0",
     "description": "Durante `bun test` no se abre ninguna conexión TCP a PostgreSQL ni ninguna petición real a Gemini; un test lo comprueba haciendo fallar cualquier intento.",
     "verify": "bun test tests/isolation.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F003",
@@ -61,7 +61,7 @@
     "phase": "P0",
     "description": "POST /words/enrich y POST /ai/enrich-word responden con los datos del Gemini falso, que registra una llamada por petición.",
     "verify": "bun test tests/api/ai.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F009",

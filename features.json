@@ -326,7 +326,7 @@
     "phase": "P2",
     "description": "Cuando B añade una palabra a su colección, A la ve en la colección enlazada (GET /collections/:id y GET /words/by-collections) sin volver a enlazarla.",
     "verify": "bun test tests/api/community-linked.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F042",
@@ -334,7 +334,7 @@
     "phase": "P2",
     "description": "A no puede editar la colección enlazada: PATCH, DELETE /collections/:id, POST /collections/:id/words y erase-word responden 404.",
     "verify": "bun test tests/api/community-linked.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F043",

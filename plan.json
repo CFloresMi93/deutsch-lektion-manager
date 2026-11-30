@@ -473,7 +473,7 @@
       "title": "Colecciones enlazadas: lectura al día y sin edición",
       "phase": "P2",
       "category": "community",
-      "status": "todo",
+      "status": "done",
       "includes": "Tests de que A ve las palabras nuevas de B en la colección enlazada y de que no puede editarla por ninguna ruta de escritura.",
       "doneWhen": "AC-COM-09 y AC-COM-10 pasan.",
       "verify": "bun test tests/api/community-linked.test.ts",
@@ -486,7 +486,7 @@
         "F042"
       ],
       "estimateMin": 35,
-      "result": "",
+      "result": "bun test tests/api/community-linked.test.ts → 3 OK; suite completa 156 OK; typecheck 0; contract --check 0; init.sh SMOKE OK; escenario OK.",
       "blockedReason": "",
       "evidence": []
     },

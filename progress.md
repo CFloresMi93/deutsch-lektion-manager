@@ -312,3 +312,16 @@
 
 ### Notas para la siguiente iteración
 - Queda P2: AC-COM-09/10/12 y el recorrido de comunidad en el escenario (AC-COM-13), según las tareas pendientes del plan.
+
+## 2026-12-01 — Iteración 21 (build T017)
+
+### Cambios
+- `tests/api/community-linked.test.ts` (3 casos): Anna enlaza la colección de Bruno; Bruno añade palabras con `POST /collections/:id/words` y Anna las ve en `GET /collections/:id`, `GET /words/by-collections` y en el `wordCount` de `GET /collections` sin volver a enlazar (el enlace sigue siendo una fila); una palabra que Bruno borra con `erase-word` desaparece también para Anna; `PATCH`, `DELETE /collections/:id`, `POST /collections/:id/words` y `erase-word` de Anna sobre la colección enlazada responden 404 y no cambian la fila, las palabras ni el enlace.
+- Sin cambios en el código del producto: el comportamiento ya era correcto (las colecciones enlazadas se leen por referencia).
+
+### Verificación
+- `bun test tests/api/community-linked.test.ts` → 3 OK. `env -u DATABASE_URL bun test` → 156 OK. `bun run typecheck` → 0. `bun run contract --check` → 0. `./init.sh` → SMOKE OK. `bun run escenario` → OK.
+- F041 y F042 pasan a `true`.
+
+### Notas para la siguiente iteración
+- Queda T018 (recorrido de comunidad en el escenario, AC-COM-13). AC-COM-12 (F044) ya está en `true`.

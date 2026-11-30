@@ -207,13 +207,39 @@ class CollectionsService {
     return row;
   }
 
-  async eraseWordFromCollection(collectionId: string, wordId: string) {
-    return await db.delete(collectionWords).where(
-      and(
-        eq(collectionWords.collectionId, collectionId),
-        eq(collectionWords.wordId, wordId)
-      ))
-      .returning()
+  async eraseWordFromCollection(userId: string, collectionId: string, wordId: string) {
+    // Ownership check first so one user can't remove words from another
+    // user's collection. Same 404 as DELETE /collections/:id for a foreign
+    // or missing collection.
+    const collection = await db.query.collections.findFirst({
+      where: and(eq(collections.id, collectionId), eq(collections.userId, userId)),
+    });
+
+    if (!collection)
+      throw new CollectionError(
+        "Collection cannot be removed",
+        HTTP_STATUS.NOT_FOUND,
+        "COLLECTION_NOT_REMOVE",
+      );
+
+    const rows = await db
+      .delete(collectionWords)
+      .where(
+        and(
+          eq(collectionWords.collectionId, collectionId),
+          eq(collectionWords.wordId, wordId),
+        ),
+      )
+      .returning();
+
+    if (rows.length === 0)
+      throw new CollectionError(
+        "Word not found in collection",
+        HTTP_STATUS.NOT_FOUND,
+        "WORD_NOT_IN_COLLECTION",
+      );
+
+    return rows;
   }
 
   async addToMyFavourites(userId: string, collectionId: string) {

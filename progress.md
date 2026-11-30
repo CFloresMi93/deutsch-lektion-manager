@@ -200,3 +200,20 @@
 
 ### Notas para la siguiente iteración
 - T012: los nuevos tests de `collections-ownership.test.ts` deben usar `apiRequest()`; el 404 de erase-word tiene que declararse en `src/contract/routes.ts` o el helper hará fallar el test.
+
+## 2026-12-01 — Iteración 13 (build T012)
+
+### Cambios
+- `collectionsService.eraseWordFromCollection(userId, collectionId, wordId)`: comprueba primero que la colección es del usuario (404 `COLLECTION_NOT_REMOVE`, igual que `DELETE /collections/:id`) y responde 404 `WORD_NOT_IN_COLLECTION` si no borra ninguna fila (D017). El controlador pasa el `userId` de `x-api-key`.
+- Contrato: `DELETE /collections/erase-word` declara el 404 con los dos códigos; `contract/openapi.json` regenerado.
+- `tests/api/collections-ownership.test.ts`: AC-COL-01 (ajena y colección inexistente, mismo cuerpo que el DELETE), AC-COL-02 y AC-COL-03, con `apiRequest()`.
+
+### Verificación
+- `bun test tests/api/collections-ownership.test.ts` → 4 OK. `env -u DATABASE_URL bun test` → 122 OK. `bun run typecheck` → 0. `bun run contract --check` → 0. `./init.sh` → SMOKE OK. `bun run escenario` → OK.
+- F015, F016 y F017 pasan a `true`.
+
+### Spec issues
+- N006: PATCH y DELETE usan códigos distintos para la colección ajena; erase-word usa el de DELETE.
+
+### Notas para la siguiente iteración
+- T013: añadir a `collections-ownership.test.ts` los tests de AC-COL-04/05 (PATCH responde `COLLECTION_NOT_UPDATED`, DELETE `COLLECTION_NOT_REMOVE`, POST words `COLLECTION_NOT_FOUND`).

@@ -134,10 +134,15 @@ class CollectionsController {
       json: typeof eraseWordFromCollectionSchema
     }>
   ) {
-    const {collectionId, wordId} = c.req.valid("json")
+    const { collectionId, wordId } = c.req.valid("json");
+    const { userId } = c.get("auth");
 
     try {
-      const rows = await collectionsService.eraseWordFromCollection(collectionId, wordId)
+      const rows = await collectionsService.eraseWordFromCollection(
+        userId,
+        collectionId,
+        wordId,
+      );
       return c.json(
         {message: "Word deleted successfully", data: rows},
         HTTP_STATUS.OK

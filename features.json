@@ -117,7 +117,7 @@
     "phase": "P1",
     "description": "B llama a DELETE /collections/erase-word con una colección de A y una palabra que contiene: 404 y la palabra sigue.",
     "verify": "bun test tests/api/collections-ownership.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F016",
@@ -125,7 +125,7 @@
     "phase": "P1",
     "description": "El autor A llama a DELETE /collections/erase-word con su colección y una palabra que contiene: 200, la palabra ya no está y las demás siguen.",
     "verify": "bun test tests/api/collections-ownership.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F017",
@@ -133,7 +133,7 @@
     "phase": "P1",
     "description": "El autor A llama a DELETE /collections/erase-word con una palabra que no está en su colección: 404.",
     "verify": "bun test tests/api/collections-ownership.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F018",

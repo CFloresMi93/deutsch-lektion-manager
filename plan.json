@@ -336,7 +336,7 @@
       "title": "Comprobación de autor en erase-word",
       "phase": "P1",
       "category": "collections",
-      "status": "todo",
+      "status": "done",
       "includes": "DELETE /collections/erase-word comprueba el autor antes de borrar (404 con el mismo code y mensaje que PATCH/DELETE) y responde 404 si la palabra no está; contrato actualizado.",
       "doneWhen": "AC-COL-01..03 pasan con tests.",
       "verify": "bun test tests/api/collections-ownership.test.ts; bun run contract --check; bun run typecheck",
@@ -349,7 +349,7 @@
         "F017"
       ],
       "estimateMin": 45,
-      "result": "",
+      "result": "erase-word comprueba el autor: 404 COLLECTION_NOT_REMOVE (igual que DELETE /collections/:id) en colección ajena o inexistente y 404 WORD_NOT_IN_COLLECTION si la palabra no está. tests/api/collections-ownership.test.ts 4 OK; suite completa 122 OK; typecheck, contract --check, init.sh y escenario OK.",
       "blockedReason": "",
       "evidence": []
     },
@@ -587,6 +587,12 @@
       "date": "2026-12-01",
       "task": "T011",
       "text": "La validación contra el contrato vive en tests/support/contract-request.ts (`apiRequest()`, envoltorio de app.request): busca la ruta del contrato por método y path (las rutas estáticas ganan a las de `:id`, como en los routers) y lanza error si la ruta, el código o el cuerpo no encajan. Los tests de API usan siempre `apiRequest()` en vez de `app.request()`."
+    },
+    {
+      "id": "D017",
+      "date": "2026-12-01",
+      "task": "T012",
+      "text": "PATCH y DELETE /collections/:id no usan el mismo code ni mensaje (COLLECTION_NOT_UPDATED «Collection cannot be updated» y COLLECTION_NOT_REMOVE «Collection cannot be removed»). Como erase-word es un DELETE, usa los de DELETE /collections/:id. La palabra ausente responde 404 con el código nuevo WORD_NOT_IN_COLLECTION («Word not found in collection»). El 200 sigue devolviendo un array (ahora siempre con la fila borrada) para no cambiar el cuerpo."
     }
   ],
   "pending": [
@@ -644,6 +650,18 @@
       "text": "Un POST con `content-type: application/json` y cuerpo vacío o JSON mal formado responde 500 INTERNAL_ERROR en vez de 400 (lo lanza el validador y lo recoge app.onError). El contrato lo describe como el 500 genérico. ¿Lo dejamos así o se corrige para que sea 400?",
       "phase": "P1",
       "task": "T009",
+      "keys": [],
+      "opened": "2026-12-01",
+      "status": "open",
+      "resolution": "",
+      "resolved": ""
+    },
+    {
+      "id": "N006",
+      "kind": "spec-issue",
+      "text": "colecciones.md pide para erase-word «el mismo code y mensaje que hoy usan PATCH y DELETE», pero son distintos (COLLECTION_NOT_UPDATED / COLLECTION_NOT_REMOVE). He usado el de DELETE (COLLECTION_NOT_REMOVE, «Collection cannot be removed»); POST /collections/:id/words sigue con COLLECTION_NOT_FOUND. Si prefieres un único código para todas las escrituras, dímelo.",
+      "phase": "P1",
+      "task": "T012",
       "keys": [],
       "opened": "2026-12-01",
       "status": "open",

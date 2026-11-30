@@ -315,7 +315,7 @@ export const contractRoutes: ContractRoute[] = [
   defineRoute({
     method: "DELETE",
     path: "/collections/erase-word",
-    summary: "Remove a word from a collection (the removed rows; empty if none)",
+    summary: "Remove a word from an own collection (the removed row)",
     tag: "collections",
     auth: true,
     request: { json: eraseWordFromCollectionSchema },
@@ -323,6 +323,11 @@ export const contractRoutes: ContractRoute[] = [
       200: {
         description: "Word removed",
         schema: successBody(z.array(collectionWordRowSchema)),
+      },
+      404: {
+        description:
+          "Collection not found or owned by another user (COLLECTION_NOT_REMOVE), or the word is not in the collection (WORD_NOT_IN_COLLECTION)",
+        schema: errorBody(["COLLECTION_NOT_REMOVE", "WORD_NOT_IN_COLLECTION"]),
       },
       ...internalError,
     },

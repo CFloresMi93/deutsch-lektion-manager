@@ -1706,6 +1706,33 @@
             },
             "description": "Missing, invalid or expired API key"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "COLLECTION_NOT_REMOVE",
+                        "WORD_NOT_IN_COLLECTION"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Collection not found or owned by another user (COLLECTION_NOT_REMOVE), or the word is not in the collection (WORD_NOT_IN_COLLECTION)"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -1738,7 +1765,7 @@
             "ApiKeyAuth": []
           }
         ],
-        "summary": "Remove a word from a collection (the removed rows; empty if none)",
+        "summary": "Remove a word from an own collection (the removed row)",
         "tags": [
           "collections"
         ]

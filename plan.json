@@ -294,7 +294,7 @@
       "title": "Contrato: palabras, colecciones e IA",
       "phase": "P1",
       "category": "contract",
-      "status": "todo",
+      "status": "done",
       "includes": "Completa src/contract/ con todas las rutas de /words, /collections y /ai con sus respuestas reales (incluida la forma agrupada de /words/by-collections), seguridad x-api-key en las protegidas, y test de igualdad con app.routes.",
       "doneWhen": "El contrato cubre exactamente app.routes y declara la seguridad correcta.",
       "verify": "bun run contract --check; bun test tests/contract",
@@ -307,7 +307,7 @@
         "F032"
       ],
       "estimateMin": 60,
-      "result": "",
+      "result": "`bun run contract --check` → 0; `bun test tests/contract` → 21 OK (rutas = app.routes, seguridad medida contra authGuard, forma agrupada de /words/by-collections validada con una respuesta real sobre PGlite); suite completa 111 OK; typecheck 0; ./init.sh → SMOKE OK; escenario OK. Comprobado además (test temporal) que los casos 2xx y 400 de las 22 rutas encajan en sus esquemas.",
       "blockedReason": "",
       "evidence": []
     },
@@ -575,6 +575,12 @@
       "date": "2026-12-01",
       "task": "T009",
       "text": "`--check` compara el texto generado con el archivo y, si difiere, lista `MÉTODO /ruta` de cada operación distinta y las secciones (info, components) cambiadas. `--file <ruta>` existe solo para que los tests comprueben un archivo desfasado sin tocar contract/openapi.json. Esquema de seguridad `ApiKeyAuth` (cabecera x-api-key), solo en las operaciones protegidas."
+    },
+    {
+      "id": "D015",
+      "date": "2026-12-01",
+      "task": "T010",
+      "text": "Los esquemas de respuesta con nombre (User, Noun, Verb, GroupedWords, CollectionDetail, WordAnalysis…) se registran en `contractSchemas` y el generador los saca a `components.schemas` con `$ref`, para que la app de Unity tenga un tipo por forma y el archivo no repita la forma agrupada en cada ruta. El 404 de `/words/enrich` (sin palabra alemana) sale con `code: \"UNKNOWN\"` porque el servicio no pone código; se documenta tal cual."
     }
   ],
   "pending": [

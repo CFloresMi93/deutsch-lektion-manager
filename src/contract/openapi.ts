@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { version } from "../../package.json";
 import type { ContractRoute } from "./routes";
+import { contractSchemas } from "./schemas";
 
 export const CONTRACT_TITLE = "Deutsch Lektion Manager API";
 export const API_KEY_SCHEME = "ApiKeyAuth";
@@ -10,10 +11,51 @@ export const API_KEY_SCHEME = "ApiKeyAuth";
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type JsonObject = { [key: string]: Json };
 
-function jsonSchema(schema: z.ZodType, io: "input" | "output"): JsonObject {
-  const out = z.toJSONSchema(schema, { io, unrepresentable: "any" }) as JsonObject;
+const COMPONENT_PREFIX = "#/components/schemas/";
+
+/** Points every local `#/$defs/X` reference to `#/components/schemas/X`. */
+function rewriteRefs(node: Json): Json {
+  if (Array.isArray(node)) return node.map(rewriteRefs);
+  if (node && typeof node === "object") {
+    return Object.fromEntries(
+      Object.entries(node).map(([key, value]) =>
+        key === "$ref" && typeof value === "string" && value.startsWith("#/$defs/")
+          ? [key, COMPONENT_PREFIX + value.slice("#/$defs/".length)]
+          : [key, rewriteRefs(value)],
+      ),
+    );
+  }
+  return node;
+}
+
+/**
+ * JSON Schema of a Zod schema. Output schemas registered in `contractSchemas`
+ * go to `components` (shared across routes) and are referenced with `$ref`.
+ */
+function jsonSchema(
+  schema: z.ZodType,
+  io: "input" | "output",
+  components?: { [name: string]: Json },
+): JsonObject {
+  const out = z.toJSONSchema(schema, {
+    io,
+    unrepresentable: "any",
+    ...(components ? { metadata: contractSchemas } : {}),
+  }) as JsonObject;
   delete out.$schema;
-  return out;
+
+  const defs = out.$defs as JsonObject | undefined;
+  delete out.$defs;
+  if (!components || !defs) return out;
+
+  for (const [name, def] of Object.entries(defs)) {
+    const value = rewriteRefs(def);
+    if (name in components && serializeContract(components[name]) !== serializeContract(value)) {
+      throw new Error(`Contract schema ${name} differs between routes`);
+    }
+    components[name] = value;
+  }
+  return rewriteRefs(out) as JsonObject;
 }
 
 /** `/collections/:id` -> `/collections/{id}` */
@@ -48,7 +90,7 @@ function parameters(shape: z.ZodObject, location: "query" | "path"): Json[] {
   }));
 }
 
-function operation(route: ContractRoute): JsonObject {
+function operation(route: ContractRoute, components: { [name: string]: Json }): JsonObject {
   const op: JsonObject = {
     operationId: operationId(route),
     summary: route.summary,
@@ -73,7 +115,7 @@ function operation(route: ContractRoute): JsonObject {
   for (const [status, response] of Object.entries(route.responses)) {
     responses[status] = {
       description: response.description,
-      content: { "application/json": { schema: jsonSchema(response.schema, "output") } },
+      content: { "application/json": { schema: jsonSchema(response.schema, "output", components) } },
     };
   }
   op.responses = responses;
@@ -84,13 +126,14 @@ function operation(route: ContractRoute): JsonObject {
 /** The whole OpenAPI 3.1 document for the given routes. */
 export function buildOpenApi(routes: ContractRoute[], apiVersion: string = version): JsonObject {
   const paths: { [path: string]: JsonObject } = {};
+  const schemas: { [name: string]: Json } = {};
 
   for (const route of routes) {
     const path = toOpenApiPath(route.path);
     const item = (paths[path] ??= {});
     const method = route.method.toLowerCase();
     if (item[method]) throw new Error(`Duplicate contract route: ${route.method} ${route.path}`);
-    item[method] = operation(route);
+    item[method] = operation(route, schemas);
   }
 
   return {
@@ -98,6 +141,7 @@ export function buildOpenApi(routes: ContractRoute[], apiVersion: string = versi
     info: { title: CONTRACT_TITLE, version: apiVersion },
     paths,
     components: {
+      schemas,
       securitySchemes: {
         [API_KEY_SCHEME]: { type: "apiKey", in: "header", name: "x-api-key" },
       },

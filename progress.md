@@ -170,3 +170,19 @@
 
 ### Notas para la siguiente iteración
 - T010: añadir a `contractRoutes` las rutas de `/words`, `/collections` y `/ai` (parámetros de ruta en `request.params`), el test de igualdad con `app.routes` y regenerar con `bun run contract`.
+
+## 2026-12-01 — Iteración 11 (build T010)
+
+### Cambios
+- `src/contract/schemas.ts`: esquemas de palabras (sustantivo, verbo con `verbPrepositions`, adjetivo, preposición, conjunción, palabra simple), forma agrupada `GroupedWords` con sus 10 grupos, filas de `words`, resultado de búsqueda, `WordEnrichment` (`source` + `words`), colecciones (fila, detalle con `owner`, resumen con `wordCount`, fila `collection_words`). Registro `contractSchemas` con nombres (D013).
+- `src/contract/openapi.ts`: los esquemas con nombre van a `components.schemas` y se referencian con `$ref` (error si dos rutas generan versiones distintas del mismo nombre).
+- `src/contract/routes.ts`: las 16 rutas de `/collections`, `/words` y `/ai`, todas con `x-api-key`, con sus errores reales (404 de colección ajena, 409 `DUPLICATE_RECORD`, 503, 500). `contract/openapi.json` regenerado.
+- Tests: `tests/contract/routes.test.ts` (F027), `security.test.ts` (F029; la seguridad se mide pidiendo cada ruta sin clave y viendo el 401 de authGuard; sustituye al bloque AC-05 de `openapi.test.ts`), `grouped-words.test.ts` (F032).
+
+### Verificación
+- `bun run contract --check` → 0. `bun test tests/contract` → 21 OK. `env -u DATABASE_URL bun test` → 111 OK. `bun run typecheck` → 0. `./init.sh` → SMOKE OK. `bun run escenario` → OK.
+- Test temporal (no commiteado): los casos 2xx y 400 de las 22 rutas de `route-cases.ts` encajan en el esquema del contrato de su código.
+- F027, F029 y F032 pasan a `true`.
+
+### Notas para la siguiente iteración
+- T011: el helper puede buscar la ruta en `contractRoutes` por método + ruta Hono y validar con `route.responses[status].schema`; si el código no está declarado, debe fallar. Los casos de `route-cases.ts` ya encajan todos.

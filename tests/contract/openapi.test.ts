@@ -1,9 +1,8 @@
 // AC-CONTRATO-06: contract/openapi.json is a structurally valid OpenAPI 3.1
-// document whose every $ref resolves; AC-CONTRATO-05 for the routes declared.
+// document whose every $ref resolves (AC-CONTRATO-05 is in security.test.ts).
 import { describe, expect, test } from "bun:test";
 import { version } from "../../package.json";
-import { contractRoutes } from "../../src/contract/routes";
-import { API_KEY_SCHEME, CONTRACT_TITLE, toOpenApiPath } from "../../src/contract/openapi";
+import { API_KEY_SCHEME, CONTRACT_TITLE } from "../../src/contract/openapi";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
 const doc: any = await Bun.file(`${ROOT}contract/openapi.json`).json();
@@ -109,22 +108,5 @@ describe("AC-CONTRATO-06: OpenAPI 3.1 structure", () => {
 
   test("no JSON Schema $schema keys leak into the operations", () => {
     expect(JSON.stringify(doc.paths)).not.toContain('"$schema"');
-  });
-});
-
-describe("AC-CONTRATO-05: x-api-key only on authGuard routes", () => {
-  test("routes in the registry declare security exactly when they are protected", () => {
-    for (const route of contractRoutes) {
-      const op = doc.paths[toOpenApiPath(route.path)][route.method.toLowerCase()];
-      if (route.auth) expect(op.security).toEqual([{ [API_KEY_SCHEME]: [] }]);
-      else expect(op.security).toBeUndefined();
-    }
-  });
-
-  test("login, register and pow challenge are public; /users/me is protected", () => {
-    expect(doc.paths["/users/login"].post.security).toBeUndefined();
-    expect(doc.paths["/users/register"].post.security).toBeUndefined();
-    expect(doc.paths["/users/pow/challenge"].post.security).toBeUndefined();
-    expect(doc.paths["/users/me"].patch.security).toEqual([{ [API_KEY_SCHEME]: [] }]);
   });
 });

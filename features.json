@@ -213,7 +213,7 @@
     "phase": "P1",
     "description": "Los pares método+ruta del contrato son exactamente los de app.routes (incluidas /health y /status).",
     "verify": "bun test tests/contract/routes.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F028",
@@ -229,7 +229,7 @@
     "phase": "P1",
     "description": "Las rutas con authGuard declaran la seguridad x-api-key; /users/login, /users/register y /users/pow/challenge no.",
     "verify": "bun test tests/contract/security.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F030",
@@ -253,7 +253,7 @@
     "phase": "P1",
     "description": "GET /words/by-collections está descrito con su forma agrupada por tipo (nouns, verbs con verbPrepositions, adjectives, adverbs, prepositions, conjunctions, pronouns, articles, prefixes, unknown) y los campos de cada tipo.",
     "verify": "Evaluación: leer contract/openapi.json y comparar con una respuesta real de app.request sobre PGlite",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F033",

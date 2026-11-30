@@ -40,3 +40,4 @@ REST API for Carlos's German vocabulary Unity app (`CFloresMi93/deutsch-lektion-
 - Tests: PoW difficulty is injected with `powService.difficulty = 2` (restore in `afterAll`); `tests/api/register.test.ts` has a `solve()` helper.
 - Scripts without a real DB import `scripts/support/offline-app.ts` (fake env, PGlite, fake Gemini, fetch blocked); `mock.module` from `bun:test` also works under plain `bun run`.
 - Contract: routes go in `src/contract/routes.ts` through `defineRoute()` (adds validator 400 and authGuard 401/400 itself); response schemas in `src/contract/schemas.ts` are strict objects matching today's JSON. `scripts/contract.ts --check --file <path>` checks another file (tests).
+- Contract: response schemas registered in `contractSchemas` (bottom of `src/contract/schemas.ts`) become `components.schemas` + `$ref`; register any new shared shape there.

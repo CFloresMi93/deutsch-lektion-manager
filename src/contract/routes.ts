@@ -3,6 +3,15 @@
 // Used by the OpenAPI generator (scripts/contract.ts) and by the tests; the
 // server never serves it.
 import { z } from "zod";
+import { WordInputSchema, WordOutputSchema } from "../validators/ai.validators";
+import {
+  associateWordsSchema,
+  collectionIdParamSchema,
+  collectionNameQuerySchema,
+  createCollectionSchema,
+  eraseWordFromCollectionSchema,
+  updateCollectionSchema,
+} from "../validators/collections.validator";
 import { statusQuerySchema } from "../validators/status.validator";
 import {
   createUserSchema,
@@ -10,8 +19,20 @@ import {
   updateUserSchema,
 } from "../validators/users.validator";
 import {
+  getByCollectionIdsSchema,
+  insertWordsSchema,
+  wordExactQuerySchema,
+  wordIdsQuerySchema,
+  wordSearchQuerySchema,
+} from "../validators/words.validator";
+import {
   authResultSchema,
+  collectionDetailSchema,
+  collectionRowSchema,
+  collectionSummarySchema,
+  collectionWordRowSchema,
   errorBody,
+  groupedWordsSchema,
   healthBody,
   messageBody,
   powChallengeSchema,
@@ -19,6 +40,9 @@ import {
   successBody,
   userSchema,
   validationErrorBody,
+  wordEnrichmentSchema,
+  wordRowSchema,
+  wordSearchResultSchema,
 } from "./schemas";
 
 export type HttpMethod = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
@@ -44,6 +68,14 @@ export interface ContractRoute {
   /** Every status code the route can answer, with its body. */
   responses: Record<number, ContractResponse>;
 }
+
+/** Unique constraint violation (handleControllerError, Postgres 23505). */
+const duplicateRecord: Record<number, ContractResponse> = {
+  409: {
+    description: "A record with these values already exists",
+    schema: errorBody(["DUPLICATE_RECORD"]),
+  },
+};
 
 const internalError: Record<number, ContractResponse> = {
   500: {
@@ -176,6 +208,250 @@ export const contractRoutes: ContractRoute[] = [
       200: { description: "User updated", schema: successBody(userSchema) },
       409: { description: "Email already registered", schema: errorBody(["DUPLICATE_RECORD"]) },
       503: { description: "User cannot be updated", schema: errorBody(["USER_NOT_UPDATED"]) },
+      ...internalError,
+    },
+  }),
+  //#endregion
+
+  //#region collections (all protected)
+  defineRoute({
+    method: "POST",
+    path: "/collections",
+    summary: "Create a collection owned by the authenticated user",
+    tag: "collections",
+    auth: true,
+    request: { json: createCollectionSchema },
+    responses: {
+      201: { description: "Collection created", schema: successBody(collectionDetailSchema) },
+      503: {
+        description: "Collection cannot be stored",
+        schema: errorBody(["COLLECTION_NOT_INSERTED"]),
+      },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "GET",
+    path: "/collections",
+    summary: "Own collections (owner: true) and saved ones (owner: false)",
+    tag: "collections",
+    auth: true,
+    responses: {
+      200: {
+        description: "Collections retrieved",
+        schema: successBody(z.array(collectionSummarySchema)),
+      },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "GET",
+    path: "/collections/search",
+    summary: "Search collections of every user by name (contains, case-insensitive)",
+    tag: "collections",
+    auth: true,
+    request: { query: collectionNameQuerySchema },
+    responses: {
+      200: {
+        description: "Collections retrieved",
+        schema: successBody(z.array(collectionRowSchema)),
+      },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "POST",
+    path: "/collections/:id/words",
+    summary: "Add one or more words to an own collection",
+    tag: "collections",
+    auth: true,
+    request: { params: collectionIdParamSchema, json: associateWordsSchema },
+    responses: {
+      201: {
+        description: "Words added",
+        schema: successBody(z.array(collectionWordRowSchema)),
+      },
+      404: {
+        description: "Collection not found, or owned by another user",
+        schema: errorBody(["COLLECTION_NOT_FOUND"]),
+      },
+      ...duplicateRecord,
+      503: {
+        description: "Words cannot be added",
+        schema: errorBody(["WORDS_NOT_ASSCOAITED_COLLECTION"]),
+      },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "GET",
+    path: "/collections/:id",
+    summary: "One collection with its words; owner tells if it is the user's",
+    tag: "collections",
+    auth: true,
+    request: { params: collectionIdParamSchema },
+    responses: {
+      200: { description: "Collection retrieved", schema: successBody(collectionDetailSchema) },
+      404: { description: "Collection not found", schema: errorBody(["COLLECTION_NOT_FOUND"]) },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "PATCH",
+    path: "/collections/:id",
+    summary: "Rename or change the description of an own collection",
+    tag: "collections",
+    auth: true,
+    request: { params: collectionIdParamSchema, json: updateCollectionSchema },
+    responses: {
+      200: { description: "Collection updated", schema: successBody(collectionDetailSchema) },
+      404: {
+        description: "Collection not found, or owned by another user",
+        schema: errorBody(["COLLECTION_NOT_UPDATED", "COLLECTION_NOT_FOUND"]),
+      },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "DELETE",
+    path: "/collections/erase-word",
+    summary: "Remove a word from a collection (the removed rows; empty if none)",
+    tag: "collections",
+    auth: true,
+    request: { json: eraseWordFromCollectionSchema },
+    responses: {
+      200: {
+        description: "Word removed",
+        schema: successBody(z.array(collectionWordRowSchema)),
+      },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "DELETE",
+    path: "/collections/:id",
+    summary: "Delete an own collection",
+    tag: "collections",
+    auth: true,
+    request: { params: collectionIdParamSchema },
+    responses: {
+      200: { description: "Collection deleted", schema: successBody(collectionRowSchema) },
+      404: {
+        description: "Collection not found, or owned by another user",
+        schema: errorBody(["COLLECTION_NOT_REMOVE"]),
+      },
+      ...internalError,
+    },
+  }),
+  //#endregion
+
+  //#region words (all protected)
+  defineRoute({
+    method: "POST",
+    path: "/words",
+    summary: "Insert words (existing word + type pairs are skipped); complete words grouped by type",
+    tag: "words",
+    auth: true,
+    request: { json: insertWordsSchema },
+    responses: {
+      201: { description: "Words created", schema: successBody(groupedWordsSchema) },
+      ...duplicateRecord,
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "POST",
+    path: "/words/raw",
+    summary: "Insert words (existing word + type pairs are skipped); plain word rows",
+    tag: "words",
+    auth: true,
+    request: { json: insertWordsSchema },
+    responses: {
+      201: { description: "Words created", schema: successBody(z.array(wordRowSchema)) },
+      ...duplicateRecord,
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "GET",
+    path: "/words/by-ids",
+    summary: "Complete words by id (comma-separated), grouped by type",
+    tag: "words",
+    auth: true,
+    request: { query: wordIdsQuerySchema },
+    responses: {
+      200: { description: "Words retrieved", schema: successBody(groupedWordsSchema) },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "GET",
+    path: "/words/search",
+    summary: "Words containing the query, by relevance (empty under 2 characters)",
+    tag: "words",
+    auth: true,
+    request: { query: wordSearchQuerySchema },
+    responses: {
+      200: {
+        description: "Search results",
+        schema: successBody(z.array(wordSearchResultSchema)),
+      },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "GET",
+    path: "/words/exact",
+    summary: "Complete words whose German form or a meaning equals the query, grouped by type",
+    tag: "words",
+    auth: true,
+    request: { query: wordExactQuerySchema },
+    responses: {
+      200: { description: "Words retrieved", schema: successBody(groupedWordsSchema) },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "GET",
+    path: "/words/by-collections",
+    summary: "Complete words of the given collections (comma-separated ids), grouped by type",
+    tag: "words",
+    auth: true,
+    request: { query: getByCollectionIdsSchema },
+    responses: {
+      200: { description: "Words retrieved", schema: successBody(groupedWordsSchema) },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "POST",
+    path: "/words/enrich",
+    summary: "Resolve a word from the database, or create it with Gemini when missing",
+    tag: "words",
+    auth: true,
+    request: { json: WordInputSchema },
+    responses: {
+      200: { description: "Word resolved", schema: successBody(wordEnrichmentSchema) },
+      404: {
+        description: "The AI found no real German word for the input",
+        schema: errorBody(["UNKNOWN"]),
+      },
+      ...duplicateRecord,
+      ...internalError,
+    },
+  }),
+  //#endregion
+
+  //#region ai
+  defineRoute({
+    method: "POST",
+    path: "/ai/enrich-word",
+    summary: "Analyse a word with Gemini without storing anything",
+    tag: "ai",
+    auth: true,
+    request: { json: WordInputSchema },
+    responses: {
+      200: { description: "Word enriched", schema: successBody(WordOutputSchema) },
       ...internalError,
     },
   }),

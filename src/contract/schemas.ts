@@ -2,6 +2,7 @@
 // dates are ISO strings). They describe the real responses; never change a
 // response to fit a schema here.
 import { z } from "zod";
+import { WordOutputSchema } from "../validators/ai.validators";
 
 /** `{ message, data }`: every successful response except `GET /health`. */
 export const successBody = <T extends z.ZodType>(data: T) =>
@@ -64,3 +65,204 @@ export const powChallengeSchema = z.strictObject({
   nonce: z.string(),
   difficulty: z.number().int(),
 });
+
+//#region words
+
+const wordTypeSchema = z.enum([
+  "noun",
+  "verb",
+  "adjective",
+  "adverb",
+  "preposition",
+  "prefix",
+  "pronoun",
+  "article",
+  "conjunction",
+  "unknown",
+]);
+const governedCaseSchema = z.enum(["accusative", "dative", "genitive", "two-way"]);
+
+/** Fields every complete word shares (words.service buildResponse). */
+const baseWordFields = {
+  id: z.uuid(),
+  word: z.string(),
+  // ordered by `meanings.order`
+  meanings: z.array(z.string()),
+};
+
+/** Word with no category data: adverbs, pronouns, articles, prefixes, unknown. */
+export const plainWordSchema = z.strictObject(baseWordFields);
+
+export const nounSchema = z.strictObject({
+  ...baseWordFields,
+  gender: z.enum(["r", "e", "s"]),
+  plural: z.string(),
+  isNDeclension: z.boolean().nullable(),
+});
+
+export const verbPrepositionSchema = z.strictObject({
+  verbId: z.uuid(),
+  prepositionId: z.uuid(),
+  // the preposition's own word ("mit")
+  word: z.string(),
+  // absent when the preposition has no `prepositions` category row
+  governedCase: governedCaseSchema.optional(),
+  fixedCase: z.enum(["accusative", "dative", "genitive"]),
+  // meaning of the verb + preposition construction
+  meaning: z.string(),
+  // the preposition's own most frequent meaning ("con"), if any
+  originalMeaning: z.string().nullable(),
+});
+
+export const verbSchema = z.strictObject({
+  ...baseWordFields,
+  verbType: z.enum(["regular", "irregular", "modal"]),
+  isSeparable: z.boolean().nullable(),
+  prefix: z.string().nullable(),
+  present3sg: z.string(),
+  preterite3sg: z.string(),
+  perfectParticiple: z.string(),
+  auxiliary: z.enum(["haben", "sein", "both"]),
+  reflexive: z.boolean().nullable(),
+  verbPrepositions: z.array(verbPrepositionSchema),
+});
+
+export const adjectiveSchema = z.strictObject({
+  ...baseWordFields,
+  comparative: z.string(),
+  superlative: z.string(),
+  isIrregular: z.boolean().nullable(),
+});
+
+export const prepositionSchema = z.strictObject({
+  ...baseWordFields,
+  governedCase: governedCaseSchema,
+});
+
+export const conjunctionSchema = z.strictObject({
+  ...baseWordFields,
+  effectOnSyntax: z.enum(["position_0", "position_1", "position_2"]),
+});
+
+/**
+ * Complete words grouped by type (words.service buildResponse): every key is
+ * always present, possibly with an empty list.
+ */
+export const groupedWordsSchema = z.strictObject({
+  nouns: z.array(nounSchema),
+  verbs: z.array(verbSchema),
+  adjectives: z.array(adjectiveSchema),
+  adverbs: z.array(plainWordSchema),
+  prepositions: z.array(prepositionSchema),
+  conjunctions: z.array(conjunctionSchema),
+  pronouns: z.array(plainWordSchema),
+  articles: z.array(plainWordSchema),
+  prefixes: z.array(plainWordSchema),
+  unknown: z.array(plainWordSchema),
+});
+
+/** A `words` table row (POST /words/raw). */
+export const wordRowSchema = z.strictObject({
+  id: z.uuid(),
+  word: z.string(),
+  type: wordTypeSchema,
+});
+
+/** GET /words/search item. */
+export const wordSearchResultSchema = z.strictObject({
+  id: z.uuid(),
+  word: z.string(),
+  type: wordTypeSchema,
+  // 3 = starts with the query, 1 = contains it
+  relevance: z.number().int(),
+  meanings: z.array(z.string()),
+});
+
+/** POST /words/enrich: words already stored, or just created from the AI. */
+export const wordEnrichmentSchema = z.strictObject({
+  source: z.enum(["database", "ai"]),
+  words: groupedWordsSchema,
+});
+
+//#endregion
+
+//#region collections
+
+/** A `collections` table row. */
+export const collectionRowSchema = z.strictObject({
+  id: z.uuid(),
+  userId: z.uuid(),
+  name: z.string(),
+  description: z.string().nullable(),
+  createdAt: isoDateTime,
+});
+
+/** A `collection_words` row. */
+export const collectionWordRowSchema = z.strictObject({
+  collectionId: z.uuid(),
+  wordId: z.uuid(),
+});
+
+/** One collection with its words (collections.service getById). */
+export const collectionDetailSchema = z.strictObject({
+  id: z.uuid(),
+  userId: z.uuid(),
+  name: z.string(),
+  description: z.string().nullable(),
+  words: z.array(plainWordSchema),
+  createdAt: isoDateTime,
+  // true when the authenticated user created it
+  owner: z.boolean(),
+});
+
+/** GET /collections item: own collections (owner true) and saved ones (owner false). */
+export const collectionSummarySchema = z.strictObject({
+  id: z.uuid(),
+  userId: z.uuid(),
+  name: z.string(),
+  description: z.string().nullable(),
+  createdAt: isoDateTime,
+  collectionWords: z.array(collectionWordRowSchema),
+  wordCount: z.number().int(),
+  owner: z.boolean(),
+});
+
+//#endregion
+
+//#region named schemas
+
+/**
+ * Response schemas with a name: the generator moves them to
+ * `components.schemas` and points to them with `$ref`, so clients get one
+ * named type per shape.
+ */
+export const contractSchemas = z.registry<{ id: string }>();
+
+const named: Record<string, z.ZodType> = {
+  User: userSchema,
+  ApiKey: apiKeySchema,
+  AuthResult: authResultSchema,
+  Status: statusSchema,
+  PowChallenge: powChallengeSchema,
+  Noun: nounSchema,
+  Verb: verbSchema,
+  VerbPreposition: verbPrepositionSchema,
+  Adjective: adjectiveSchema,
+  Preposition: prepositionSchema,
+  Conjunction: conjunctionSchema,
+  PlainWord: plainWordSchema,
+  GroupedWords: groupedWordsSchema,
+  WordRow: wordRowSchema,
+  WordSearchResult: wordSearchResultSchema,
+  WordEnrichment: wordEnrichmentSchema,
+  Collection: collectionRowSchema,
+  CollectionWord: collectionWordRowSchema,
+  CollectionDetail: collectionDetailSchema,
+  CollectionSummary: collectionSummarySchema,
+  // POST /ai/enrich-word: the Gemini analysis exactly as validated
+  WordAnalysis: WordOutputSchema,
+};
+
+for (const [id, schema] of Object.entries(named)) contractSchemas.add(schema, { id });
+
+//#endregion

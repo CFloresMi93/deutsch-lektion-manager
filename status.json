@@ -8,14 +8,10 @@
   "iteration": 13,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T012",
-    "title": "Comprobación de autor en erase-word",
-    "phase": "P1"
-  },
-  "iterationStartedAt": "2026-11-30T23:30:15.128Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "He terminado T011: ahora todos los tests de API comprueban su respuesta contra el contrato. Lo hace un nuevo helper, `apiRequest()` en `tests/support/contract-request.ts`. Un test nuevo, `tests/api/contract-validation.test.ts`, demuestra que fallan una respuesta con un campo de más o un tipo erróneo, un código de estado no declarado y una ruta que no está en el contrato.\nPasan los 118 tests, sin errores de typecheck, con el contrato al día, el smoke check en OK y el escenario en OK. F028 queda en `true` y el commit está subido a `dev`.\nLo siguiente es T012: comprobar el autor en `erase-word`. Su respuesta 404 tendrá que declararse antes en el contrato, porque si no el helper hará fallar el test.",
-  "head": "289f34f1149d75e8def6ca72e6287cc6e0cbe72e",
-  "updated": "2026-11-30T23:30:15.128Z"
+  "lastSummary": "T012 terminada: ahora `DELETE /collections/erase-word` comprueba que la colección es tuya antes de borrar. Si es de otro usuario o no existe, responde 404 con el mismo código y mensaje que `DELETE /collections/:id` (`COLLECTION_NOT_REMOVE`). Si la palabra no está en tu colección, responde 404 con un código nuevo, `WORD_NOT_IN_COLLECTION`. El contrato está actualizado.\nPasan los 4 tests nuevos y los 122 de la suite completa, y también typecheck, `contract --check`, la comprobación de arranque (smoke) y el escenario automático. F015, F016 y F017 quedan en `true`.\nTienes que decidir una cosa (N006): la spec pide «el mismo code que PATCH y DELETE», pero cada uno usa uno distinto. Para `erase-word` he usado el de DELETE. Lo siguiente es T013, los tests de propiedad en el resto de escrituras.",
+  "head": "0e2fb6112037639b239b4d06be6929d29275828b",
+  "updated": "2026-11-30T23:31:57.689Z"
 }

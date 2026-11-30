@@ -5,7 +5,8 @@ import {
   collectionWords,
   userCollectionSaved,
 } from "../db/models/collections";
-import { eq, and, ilike } from "drizzle-orm";
+import { users } from "../db/models/users";
+import { eq, and, ilike, inArray } from "drizzle-orm";
 
 class CollectionError extends AppError {}
 
@@ -99,16 +100,30 @@ class CollectionsService {
         },
       });
 
+      // Author names in one query (the collections -> users relation joins on
+      // the wrong column, so it is not used here).
+      const authorIds = [
+        ...new Set([userId, ...favCollectionsObject.map((item) => item.collections.userId)]),
+      ];
+      const authors = await db
+        .select({ id: users.id, name: users.name })
+        .from(users)
+        .where(inArray(users.id, authorIds));
+      const authorNames = new Map(authors.map((a) => [a.id, a.name]));
+      const authorName = (id: string) => authorNames.get(id) ?? "";
+
       return [
         ...userCollectionsData.map((c) => ({
           ...c,
           wordCount: c.collectionWords.length,
           owner: true,
+          authorName: authorName(c.userId),
         })),
         ...favCollectionsObject.map((item) => ({
           ...item.collections,
           wordCount: item.collections.collectionWords.length,
           owner: false,
+          authorName: authorName(item.collections.userId),
         })),
       ];
     });

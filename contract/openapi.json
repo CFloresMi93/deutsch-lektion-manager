@@ -175,6 +175,9 @@
       "CollectionSummary": {
         "additionalProperties": false,
         "properties": {
+          "authorName": {
+            "type": "string"
+          },
           "collectionWords": {
             "items": {
               "$ref": "#/components/schemas/CollectionWord"
@@ -226,7 +229,8 @@
           "createdAt",
           "collectionWords",
           "wordCount",
-          "owner"
+          "owner",
+          "authorName"
         ],
         "type": "object"
       },

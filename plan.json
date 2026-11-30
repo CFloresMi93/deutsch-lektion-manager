@@ -381,7 +381,7 @@
       "title": "authorName en GET /collections y cascada de enlaces",
       "phase": "P1",
       "category": "collections",
-      "status": "todo",
+      "status": "done",
       "includes": "Añade authorName a cada colección de GET /collections sin cambiar los demás campos, actualiza el contrato y prueba la desaparición del enlace al borrar la colección.",
       "doneWhen": "AC-COL-06..08 pasan y el contrato está al día.",
       "verify": "bun test tests/api/collections.test.ts; bun run contract --check",
@@ -394,7 +394,7 @@
         "F024"
       ],
       "estimateMin": 45,
-      "result": "",
+      "result": "bun test tests/api/collections.test.ts → 3 OK (AC-COL-06..08); suite completa 129 OK; typecheck, contract --check, smoke y escenario OK.",
       "blockedReason": "",
       "evidence": []
     },
@@ -593,6 +593,12 @@
       "date": "2026-12-01",
       "task": "T012",
       "text": "PATCH y DELETE /collections/:id no usan el mismo code ni mensaje (COLLECTION_NOT_UPDATED «Collection cannot be updated» y COLLECTION_NOT_REMOVE «Collection cannot be removed»). Como erase-word es un DELETE, usa los de DELETE /collections/:id. La palabra ausente responde 404 con el código nuevo WORD_NOT_IN_COLLECTION («Word not found in collection»). El 200 sigue devolviendo un array (ahora siempre con la fila borrada) para no cambiar el cuerpo."
+    },
+    {
+      "id": "D018",
+      "date": "2026-12-01",
+      "task": "T014",
+      "text": "authorName se obtiene con una consulta aparte a users (inArray de los autores) y se añade al final de cada elemento de GET /collections. No se usa la relación collections→users de Drizzle porque une por collections.id en vez de user_id; no se corrige para no tocar src/db/models en esta versión."
     }
   ],
   "pending": [

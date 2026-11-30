@@ -225,6 +225,8 @@ export const collectionSummarySchema = z.strictObject({
   collectionWords: z.array(collectionWordRowSchema),
   wordCount: z.number().int(),
   owner: z.boolean(),
+  // `name` of the collection's author (the user's own name on owner: true)
+  authorName: z.string(),
 });
 
 //#endregion

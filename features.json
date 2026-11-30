@@ -173,7 +173,7 @@
     "phase": "P1",
     "description": "GET /collections devuelve authorName en cada colección: el nombre propio en las suyas y el del autor en las enlazadas.",
     "verify": "bun test tests/api/collections.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F023",
@@ -181,7 +181,7 @@
     "phase": "P1",
     "description": "Si A borra una colección que B tenía enlazada, deja de salir en GET /collections de B y la fila de user_collections_saved desaparece.",
     "verify": "bun test tests/api/collections.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F024",
@@ -189,7 +189,7 @@
     "phase": "P1",
     "description": "El resto de campos de GET /collections no cambia: las claves de cada elemento son las de antes más authorName.",
     "verify": "bun test tests/api/collections.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F025",

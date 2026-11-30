@@ -230,3 +230,17 @@
 
 ### Notas para la siguiente iteración
 - AC-COL-06..08 (`authorName` en `GET /collections`, enlazadas borradas) son la siguiente tarea de colecciones; N006 (códigos distintos entre PATCH y DELETE) sigue abierto.
+
+## 2026-12-01 — Iteración 15 (build T014)
+
+### Cambios
+- `collectionsService.getByUserId`: cada colección de `GET /collections` lleva `authorName` (el `name` del autor), sacado con una consulta aparte a `users` para todos los autores a la vez (D018). Los demás campos no cambian.
+- Contrato: `collectionSummarySchema` añade `authorName`; `contract/openapi.json` regenerado.
+- `tests/api/collections.test.ts`: AC-COL-06 (nombre propio en las suyas, del autor en las enlazadas), AC-COL-07 (al borrar A su colección, desaparece de `GET /collections` de B y la fila de `user_collections_saved` ya no existe, por la cascada existente) y AC-COL-08 (claves de cada elemento = las de antes + `authorName`). El enlace se crea con `collectionsService.addToMyFavourites` (no hay ruta para enlazar).
+
+### Verificación
+- `bun test tests/api/collections.test.ts` → 3 OK. `env -u DATABASE_URL bun test` → 129 OK. `bun run typecheck` → 0. `bun run contract --check` → 0. `./init.sh` → SMOKE OK. `bun run escenario` → OK.
+- F022, F023 y F024 pasan a `true`.
+
+### Notas para la siguiente iteración
+- La relación Drizzle `collectionsRelations.users` une `collections.id` con `users.id` (debería ser `user_id`): no usarla. N006 sigue abierto.

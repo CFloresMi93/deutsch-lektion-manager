@@ -358,7 +358,7 @@
       "title": "Tests de propiedad en escrituras y lectura ajena",
       "phase": "P1",
       "category": "collections",
-      "status": "todo",
+      "status": "done",
       "includes": "Tests de que B recibe 404 sin cambios en PATCH, DELETE /collections/:id y POST /collections/:id/words sobre la colección de A, y de que B lee la colección (owner: false) y sus palabras; arregla lo que falle.",
       "doneWhen": "AC-COL-04 y AC-COL-05 pasan.",
       "verify": "bun test tests/api/collections-ownership.test.ts",
@@ -372,7 +372,7 @@
         "F021"
       ],
       "estimateMin": 40,
-      "result": "",
+      "result": "Tests nuevos en tests/api/collections-ownership.test.ts: B recibe 404 (COLLECTION_NOT_UPDATED, COLLECTION_NOT_REMOVE, COLLECTION_NOT_FOUND) en PATCH, DELETE y POST words sobre la colección de A sin cambios en la fila ni en sus palabras; B lee la colección (owner: false) y sus palabras agrupadas. El código ya cumplía, no hizo falta arreglar nada. 8 OK en el archivo; suite completa 126 OK; typecheck, contract --check, init.sh y escenario OK.",
       "blockedReason": "",
       "evidence": []
     },

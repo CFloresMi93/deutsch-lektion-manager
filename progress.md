@@ -217,3 +217,16 @@
 
 ### Notas para la siguiente iteración
 - T013: añadir a `collections-ownership.test.ts` los tests de AC-COL-04/05 (PATCH responde `COLLECTION_NOT_UPDATED`, DELETE `COLLECTION_NOT_REMOVE`, POST words `COLLECTION_NOT_FOUND`).
+
+## 2026-12-01 — Iteración 14 (build T013)
+
+### Cambios
+- `tests/api/collections-ownership.test.ts`: un test por ruta de AC-COL-04 (PATCH → 404 `COLLECTION_NOT_UPDATED`, DELETE → 404 `COLLECTION_NOT_REMOVE`, POST `/:id/words` → 404 `COLLECTION_NOT_FOUND`), comprobando que la fila de la colección y sus palabras no cambian; y AC-COL-05: B lee `GET /collections/:id` con `owner: false` (el autor ve `owner: true`) y `GET /words/by-collections?ids=<id>` con sus palabras agrupadas. Todo con `apiRequest()`.
+- El código ya cumplía estos criterios: no se ha tocado `src/`.
+
+### Verificación
+- `bun test tests/api/collections-ownership.test.ts` → 8 OK. `env -u DATABASE_URL bun test` → 126 OK. `bun run typecheck` → 0. `bun run contract --check` → 0. `./init.sh` → SMOKE OK. `bun run escenario` → OK.
+- F018, F019, F020 y F021 pasan a `true`.
+
+### Notas para la siguiente iteración
+- AC-COL-06..08 (`authorName` en `GET /collections`, enlazadas borradas) son la siguiente tarea de colecciones; N006 (códigos distintos entre PATCH y DELETE) sigue abierto.

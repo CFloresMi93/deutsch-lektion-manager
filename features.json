@@ -141,7 +141,7 @@
     "phase": "P1",
     "description": "B recibe 404 y la colección de A no cambia con PATCH /collections/:id.",
     "verify": "bun test tests/api/collections-ownership.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F019",
@@ -149,7 +149,7 @@
     "phase": "P1",
     "description": "B recibe 404 y la colección de A no cambia con DELETE /collections/:id.",
     "verify": "bun test tests/api/collections-ownership.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F020",
@@ -157,7 +157,7 @@
     "phase": "P1",
     "description": "B recibe 404 y la colección de A no cambia con POST /collections/:id/words.",
     "verify": "bun test tests/api/collections-ownership.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F021",
@@ -165,7 +165,7 @@
     "phase": "P1",
     "description": "B puede leer la colección de A con GET /collections/:id (owner: false) y sus palabras con GET /words/by-collections?ids=<id>.",
     "verify": "bun test tests/api/collections-ownership.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F022",

@@ -8,14 +8,10 @@
   "iteration": 6,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T006",
-    "title": "Tests de API: usuarios, palabras, health y status",
-    "phase": "P0"
-  },
-  "iterationStartedAt": "2026-11-30T23:06:50.610Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "- Una solución inválida, un nonce desconocido, un reto reutilizado o uno caducado responden 401 y no crean el usuario.\n- Una petición sin los campos de la prueba de trabajo responde 400.\nSiguiente: la próxima tarea de P0 del plan.",
-  "head": "32cca0a2bcd19adc3ac80f517b85a6accf264ce0",
-  "updated": "2026-11-30T23:06:50.610Z"
+  "lastSummary": "T006 terminada. He añadido una tabla con un caso por ruta en `tests/support/route-cases.ts` y el test `tests/api/routes.test.ts`, que la cruza con `app.routes`. Cubre `/health`, `/status`, `/users/*` y `/words/*`: cada ruta tiene su respuesta 2xx y, si recibe datos, su 400 de validación.\nPasan los 24 tests de rutas y los 69 de la suite completa. El typecheck termina en 0 y `init.sh` da SMOKE OK. F009 sigue en `false` hasta que T007 cubra colecciones e IA, cuyas rutas están en `PENDING_ROUTES`. He abierto N004: `/health` y `/users/pow/challenge` no reciben ningún dato, así que no pueden dar un 400 de validación.\nLo siguiente es T007.",
+  "head": "0294c28ccbdb4750cc9af04efe2edf5a025b1313",
+  "updated": "2026-11-30T23:09:18.126Z"
 }

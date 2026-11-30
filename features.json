@@ -85,7 +85,7 @@
     "phase": "P0",
     "description": "`bun run typecheck` termina con 0.",
     "verify": "bun run typecheck",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F012",

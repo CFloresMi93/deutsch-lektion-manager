@@ -19,3 +19,17 @@
 ### Notas para la siguiente iteración
 - Hay que poner `ENV=PROD` (o `DEV`) al importar la app: con el `LOC` por defecto, el logger usa `pino-pretty`, que no está instalado, y falla.
 - Empezar por T001 (typecheck y dependencias de desarrollo aprobadas).
+
+## 2026-11-30 — Iteración 2 (build T001)
+
+### Cambios
+- `package.json`: script `typecheck` (`tsc --noEmit`); `typescript` ^5.9.3 pasa de peerDependency a devDependency; añadido `@electric-sql/pglite` ^0.6.1 (devDependency aprobada). `bun.lock` actualizado.
+- No hubo errores de tipos que corregir: el código ya compila con el `tsconfig.json` estricto actual.
+
+### Verificación
+- `bun run typecheck` → exit 0. `./init.sh` → OK typecheck, `GET /health -> 200`, SMOKE OK.
+- PGlite en memoria importa y responde a `select 1`.
+- `bun test`: aún no hay archivos de test (los añaden las siguientes tareas de P0).
+
+### Notas para la siguiente iteración
+- `bun test` sin archivos de test sale con error; no es un fallo hasta que exista la primera suite.

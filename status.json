@@ -8,14 +8,10 @@
   "iteration": 20,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T016",
-    "title": "Enlazar y quitar colecciones (POST/DELETE /collections/:id/save)",
-    "phase": "P2"
-  },
-  "iterationStartedAt": "2026-11-30T23:47:31.319Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "Pasan los 10 tests nuevos de comunidad y la suite completa (143). El typecheck, el `contract --check`, el smoke y el escenario también salen bien. F033–F036 y F044 pasan a `true`. F046 sigue en `false` porque pide las tres rutas en el contrato y aún faltan las de enlazar y quitar.\nDos detalles: los 400 por `limit` u `offset` fuera de rango salen con la forma de error del validador (`success: false`), como el resto de validaciones, no con `{ message, code }`. Además, `%` y `_` en `q` se buscan como texto normal, no como comodines (decisión D020).\nLo siguiente es `POST` y `DELETE /collections/:id/save`.",
-  "head": "b73eff3dc47f678e523d1c7f36315d3354705164",
-  "updated": "2026-11-30T23:47:31.319Z"
+  "lastSummary": "- **Cambio en el contrato:** la función que declara las rutas sustituía el error 400 propio de una ruta por el error de validación genérico. Ahora declara los dos, y así `OWN_COLLECTION` aparece en el contrato.\nPasan los 153 tests, el typecheck, la comprobación del contrato, el smoke y el escenario. Las seis features de la tarea (F037–F040, F043 y F046) quedan en `true`, y el commit está subido a `dev`.\nQueda el resto de P2: AC-COM-09, 10 y 12, y añadir el recorrido de comunidad al escenario (AC-COM-13).",
+  "head": "967218a2a3b48012f55f87affecd170e94cfca8a",
+  "updated": "2026-11-30T23:50:24.711Z"
 }

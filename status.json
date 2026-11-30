@@ -5,13 +5,13 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-11-30T22:56:09.402Z",
-  "iteration": 8,
-  "mode": "build",
+  "iteration": 9,
+  "mode": "eval",
   "model": "opus",
   "task": null,
-  "iterationStartedAt": null,
+  "iterationStartedAt": "2026-11-30T23:14:36.590Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "He terminado T008. `./init.sh` ahora arranca la app sobre una base de datos PGlite en memoria, imprime `/health` y `/status` (los dos responden 200) y sale con 0. `bun run escenario` ejecuta 8 pasos sin red y todos dan OK: sembrar dos usuarios y palabras de los seis tipos, login de ambos, crear colección, añadir palabras, leerlas por colecciones, comprobar que la colección no aparece como propia del otro usuario y borrar una palabra.\nHe añadido `tests/scripts.test.ts`, que ejecuta los dos scripts. Pasan los 90 tests y el typecheck, y F012 y F013 quedan en `true`. El commit está subido a `dev`.\n`init.sh` todavía no comprueba el contrato porque el comando `contract` no existe hasta P1. En P2 habrá que ampliar el escenario con el recorrido de comunidad.",
   "head": "55091c6046bbf7ef53502313bcaa3538fc3b7fc5",
-  "updated": "2026-11-30T23:14:33.135Z"
+  "updated": "2026-11-30T23:14:36.590Z"
 }

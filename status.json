@@ -8,14 +8,10 @@
   "iteration": 7,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T007",
-    "title": "Tests de API: colecciones e IA",
-    "phase": "P0"
-  },
-  "iterationStartedAt": "2026-11-30T23:09:21.616Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "T006 terminada. He añadido una tabla con un caso por ruta en `tests/support/route-cases.ts` y el test `tests/api/routes.test.ts`, que la cruza con `app.routes`. Cubre `/health`, `/status`, `/users/*` y `/words/*`: cada ruta tiene su respuesta 2xx y, si recibe datos, su 400 de validación.\nPasan los 24 tests de rutas y los 69 de la suite completa. El typecheck termina en 0 y `init.sh` da SMOKE OK. F009 sigue en `false` hasta que T007 cubra colecciones e IA, cuyas rutas están en `PENDING_ROUTES`. He abierto N004: `/health` y `/users/pow/challenge` no reciben ningún dato, así que no pueden dar un 400 de validación.\nLo siguiente es T007.",
-  "head": "0294c28ccbdb4750cc9af04efe2edf5a025b1313",
-  "updated": "2026-11-30T23:09:21.616Z"
+  "lastSummary": "T007 terminada: añadí casos de test para las 8 rutas de `/collections`, `/words/enrich` y `/ai/enrich-word`. El test de cobertura ahora exige que las rutas probadas coincidan exactamente con `app.routes`, sin lista de pendientes, así que F009 pasa a `true`.\nPasan los 88 tests y también el typecheck y el smoke. `GET /collections` no lee ninguna entrada, así que solo tiene caso 2xx (decisión D010, añadida a N004). Además, `erase-word` no comprueba de quién es la colección; eso lo cubre la tarea ya planificada «Comprobación de autor en erase-word». Commit `672b117` subido a `dev`.",
+  "head": "672b117839dc5030a955fa3d461f539e6c466e5c",
+  "updated": "2026-11-30T23:12:18.979Z"
 }

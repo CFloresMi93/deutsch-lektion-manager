@@ -337,3 +337,16 @@
 
 ### Notas para la siguiente iteración
 - Todas las tareas de P2 están hechas: toca la evaluación de P2.
+
+## 2026-12-01 — Iteración 23 (eval P2)
+
+### Verificación
+- `bun run typecheck` → 0. `env -u DATABASE_URL bun test` → 156 OK. `bun run contract --check` → 0. `./init.sh` → SMOKE OK. `bun run escenario` → ESCENARIO OK.
+- Sondeo manual con `scripts/support/offline-app.ts` (comodines en `q`, límites raros, guardar la propia, quitar dos veces, autor que borra la colección, sin key): todo según `specs/comunidad.md`.
+
+### Resultado: EVAL_PASS
+- F033–F046 siguen en `true`. Informe: `docs/progreso/P2-20261201-0100/README.md`.
+- Siguen abiertos N001–N006; P2 no tiene features `byCarlos`.
+
+### Notas para la siguiente iteración
+- Un script ad hoc que importe `offline-app.ts` necesita `process.exit()` al final (PGlite mantiene el proceso vivo).

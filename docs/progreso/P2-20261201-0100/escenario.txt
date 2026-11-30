@@ -1,0 +1,14 @@
+$ bun run scripts/escenario.ts
+OK    sembrar dos usuarios y palabras de todos los tipos (17 palabras, tipos: noun, verb, preposition, adjective, conjunction, adverb)
+OK    login de anna
+OK    login de ben
+OK    crear colección (id 01a22ee4-3f40-7fff-9afd-94b079ec5c7f)
+OK    añadir palabras (6 palabras)
+OK    leer palabras por colecciones (Bahnhof, Straßenbahn, fahren, heute, mit, schnell)
+OK    la colección de un usuario no aparece como propia del otro
+OK    borrar una palabra (quedan 5)
+OK    comunidad: buscar la colección de otro usuario («Verkehr» de Anna, 5 palabras, total 1)
+OK    comunidad: enlazar la colección
+OK    comunidad: verla en GET /collections con owner: false (owner: false, autor Anna, saved: true)
+OK    comunidad: quitar el enlace (la colección de Anna sigue con 5 palabras)
+ESCENARIO OK

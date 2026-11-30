@@ -8,14 +8,10 @@
   "iteration": 3,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T003",
-    "title": "Gemini falso y prueba de aislamiento de red",
-    "phase": "P0"
-  },
-  "iterationStartedAt": "2026-11-30T22:59:48.165Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "- **Comprobado:** si `index.ts` arranca con una `DATABASE_URL` a un puerto cerrado, sale con 1, igual que hoy.\n- **Arreglo en `init.sh`:** antes no se paraba si fallaba el typecheck o el `contract --check`. Ahora sí.\nLo siguiente es T003: el Gemini falso y la prueba de que los tests no salen a la red.",
-  "head": "bf74fbdd3e61bcd9428217aa04bf465f180bd00e",
-  "updated": "2026-11-30T22:59:48.165Z"
+  "lastSummary": "Pasan los 20 tests de la suite, el typecheck e `init.sh`. Las funcionalidades F002 y F008 quedan cumplidas.\nTe dejo una pregunta abierta (N002): en producción, `/words/enrich` abre una transacción dentro de otra y la de dentro confirma por su cuenta. Si después falla el paso de las preposiciones, las palabras ya guardadas se quedan en la base. ¿La cambio para que use la transacción que ya está abierta?\nLo siguiente es T004: semillas y utilidades de test.",
+  "head": "b5cc8b73e72c4d036e8443d975acec89053c7256",
+  "updated": "2026-11-30T23:02:57.251Z"
 }

@@ -1,0 +1,36 @@
+# Deutsch Lektion Manager (backend)
+
+REST API for Carlos's German vocabulary Unity app (`CFloresMi93/deutsch-lektion-manager-unity`): users, words with grammar data, collections, community and Gemini-based enrichment. Specs in `specs/` (source of truth, never edit). Built by the bucle loop: `plan.json`, `features.json`, `progress.md`, `FEEDBACK.md`.
+
+## Layout
+- `index.ts`: startup (migrations + `Bun.serve`). Do not change.
+- `src/app.ts`: Hono app and routers. `src/routers/` -> `src/controllers/` (validate + respond) -> `src/services/` (DB access; no SQL in controllers).
+- `src/validators/` (Zod 4 input schemas, `env.ts`), `src/middlewares/auth.middleware.ts` (`authGuard`, header `x-api-key`), `src/lib/` (`client.ts` db + `runInTransaction`, `appError.ts`, `logger.ts`), `src/db/models/` (Drizzle schema).
+- `drizzle/`: SQL migrations. No new migrations or schema changes in this version (stop and write "Needs Carlos").
+- `src/contract/` (P1): route registry + Zod response schemas; `contract/openapi.json`: generated contract, never served over HTTP.
+- `tests/` (P0): `bun test` suites, `tests/preload.ts` (via `bunfig.toml`), `tests/fixtures/`.
+- `scripts/`: `migrate.ts` (Carlos only, real DB), `smoke.ts` and `escenario.ts` (P0).
+
+## Commands
+- Install: `bun install`
+- Typecheck: `bun run typecheck` (added in T001)
+- Tests: `bun test`
+- Contract: `bun run contract` (regenerate), `bun run contract --check` (exit 1 if stale)
+- Smoke check: `./init.sh`
+- Automatic scenario: `bun run escenario` (PGlite in memory, no network, OK/FALLO per step)
+- Run against a real DB: not in the loop. Carlos runs `bun run dev:server` with his own env file.
+
+## Conventions
+- Responses `{ message, data }` on success, `{ message, code }` on error (`AppError`, `HTTP_STATUS`). API messages in English.
+- Someone else's collection answers 404 on any write (same code/message as PATCH/DELETE today).
+- Static routes before `/:id` in routers.
+- Every route or response change updates `src/contract/` and regenerates `contract/openapi.json` in the same commit.
+- Skills: `hono-app-context` for routers/controllers/services/errors; `apikey-auth` for anything touching `authGuard`, `api_keys` or login.
+- Approved new deps (dev only): `@electric-sql/pglite`, `typescript`. Nothing else. Contract uses `z.toJSONSchema`, no OpenAPI libs.
+
+## Learnings
+- Never read `.env` / `dev.env`. Tests and scripts set fake env: `ENV=PROD`, `DATABASE_URL=postgres://test@127.0.0.1:1/test`, `GEMINI_API_KEY=test`.
+- `ENV` defaults to `LOC`, which makes `src/lib/logger.ts` use the `pino-pretty` transport, which is not installed: importing the app crashes. Always set `ENV` (PROD or DEV) outside Carlos's machine.
+- `postgres()` in `src/lib/client.ts` connects lazily, so importing `src/app.ts` alone opens no connection; `/health` works without a DB.
+- `.gitignore` line `drizzle/# Logs` does not actually ignore `drizzle/` (migrations are tracked).
+- PoW `DIFFICULTY = 5` in `src/services/pow.service.ts` must not change; tests inject a lower one.

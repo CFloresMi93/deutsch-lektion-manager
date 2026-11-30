@@ -1,0 +1,370 @@
+[
+  {
+    "id": "F001",
+    "spec": "pruebas.md#AC-PRUEBAS-01",
+    "phase": "P0",
+    "description": "Sin DATABASE_URL definida y sin .env en la carpeta, `bun test` termina con 0.",
+    "verify": "env -u DATABASE_URL bun test (sin .env) sale con 0",
+    "passes": false
+  },
+  {
+    "id": "F002",
+    "spec": "pruebas.md#AC-PRUEBAS-02",
+    "phase": "P0",
+    "description": "Durante `bun test` no se abre ninguna conexión TCP a PostgreSQL ni ninguna petición real a Gemini; un test lo comprueba haciendo fallar cualquier intento.",
+    "verify": "bun test tests/isolation.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F003",
+    "spec": "pruebas.md#AC-PRUEBAS-03",
+    "phase": "P0",
+    "description": "Las migraciones de drizzle/ se aplican completas en PGlite y existen las tablas users, collections, collection_words, user_collections_saved, words, meanings, nouns, verbs, verb_prepositions, adjectives, prepositions y conjunctions.",
+    "verify": "bun test tests/db.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F004",
+    "spec": "pruebas.md#AC-PRUEBAS-04",
+    "phase": "P0",
+    "description": "Una fila insertada en words sin id recibe un UUID válido por defecto (uuidv7 de los tests si PGlite no la trae).",
+    "verify": "bun test tests/db.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F005",
+    "spec": "pruebas.md#AC-PRUEBAS-05",
+    "phase": "P0",
+    "description": "GET /words/search?q=bahn sobre las semillas devuelve las palabras que contienen «bahn» (pg_trgm funciona en PGlite).",
+    "verify": "bun test tests/api/words.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F006",
+    "spec": "pruebas.md#AC-PRUEBAS-06",
+    "phase": "P0",
+    "description": "POST /users/login con un usuario sembrado devuelve una API key que authGuard acepta en GET /collections; sin x-api-key responde 401.",
+    "verify": "bun test tests/api/users.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F007",
+    "spec": "pruebas.md#AC-PRUEBAS-07",
+    "phase": "P0",
+    "description": "POST /users/register con una solución válida de la prueba de trabajo (dificultad baja inyectada) crea el usuario; con una inválida responde error y no lo crea.",
+    "verify": "bun test tests/api/register.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F008",
+    "spec": "pruebas.md#AC-PRUEBAS-08",
+    "phase": "P0",
+    "description": "POST /words/enrich y POST /ai/enrich-word responden con los datos del Gemini falso, que registra una llamada por petición.",
+    "verify": "bun test tests/api/ai.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F009",
+    "spec": "pruebas.md#AC-PRUEBAS-09",
+    "phase": "P0",
+    "description": "Hay al menos un test de API por cada ruta actual de src/app.ts (2xx con datos válidos y un 400 de validación).",
+    "verify": "bun test tests/api; un test recorre app.routes y comprueba que cada ruta tiene caso 2xx y 400 registrados",
+    "passes": false
+  },
+  {
+    "id": "F010",
+    "spec": "pruebas.md#AC-PRUEBAS-10",
+    "phase": "P0",
+    "description": "index.ts y src/lib/client.ts siguen usando postgres-js con DATABASE_URL fuera de los tests: arrancar con un DATABASE_URL inválido falla igual que hoy.",
+    "verify": "bun test tests/production-client.test.ts (lanza index.ts en subproceso con DATABASE_URL inválida y espera salida 1)",
+    "passes": false
+  },
+  {
+    "id": "F011",
+    "spec": "pruebas.md#AC-PRUEBAS-11",
+    "phase": "P0",
+    "description": "`bun run typecheck` termina con 0.",
+    "verify": "bun run typecheck",
+    "passes": false
+  },
+  {
+    "id": "F012",
+    "spec": "pruebas.md#AC-PRUEBAS-12",
+    "phase": "P0",
+    "description": "init.sh termina con 0 e imprime el resultado de /health y /status sobre PGlite.",
+    "verify": "./init.sh; revisar que imprime /health y /status",
+    "passes": false
+  },
+  {
+    "id": "F013",
+    "spec": "pruebas.md#AC-PRUEBAS-13",
+    "phase": "P0",
+    "description": "`bun run escenario` termina con 0 e imprime una línea OK por paso: login, crear colección, añadir palabras, leer palabras por colecciones y borrar una palabra.",
+    "verify": "bun run escenario",
+    "passes": false
+  },
+  {
+    "id": "F014",
+    "spec": "pruebas.md#Datos",
+    "phase": "P0",
+    "description": "Semillas en tests/fixtures/ con palabras alemanas reales y significados en español: 6 sustantivos de los tres géneros (uno sin plural), 4 verbos (irregular, separable, con preposición fija, con sein), 3 preposiciones (acusativo, dativo, cambio de caso), 2 adjetivos, 1 conjunción y 1 adverbio.",
+    "verify": "bun test tests/fixtures.test.ts (cuenta las semillas por tipo tras sembrarlas)",
+    "passes": false
+  },
+  {
+    "id": "F015",
+    "spec": "colecciones.md#AC-COL-01",
+    "phase": "P1",
+    "description": "B llama a DELETE /collections/erase-word con una colección de A y una palabra que contiene: 404 y la palabra sigue.",
+    "verify": "bun test tests/api/collections-ownership.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F016",
+    "spec": "colecciones.md#AC-COL-02",
+    "phase": "P1",
+    "description": "El autor A llama a DELETE /collections/erase-word con su colección y una palabra que contiene: 200, la palabra ya no está y las demás siguen.",
+    "verify": "bun test tests/api/collections-ownership.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F017",
+    "spec": "colecciones.md#AC-COL-03",
+    "phase": "P1",
+    "description": "El autor A llama a DELETE /collections/erase-word con una palabra que no está en su colección: 404.",
+    "verify": "bun test tests/api/collections-ownership.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F018",
+    "spec": "colecciones.md#AC-COL-04",
+    "phase": "P1",
+    "description": "B recibe 404 y la colección de A no cambia con PATCH /collections/:id.",
+    "verify": "bun test tests/api/collections-ownership.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F019",
+    "spec": "colecciones.md#AC-COL-04",
+    "phase": "P1",
+    "description": "B recibe 404 y la colección de A no cambia con DELETE /collections/:id.",
+    "verify": "bun test tests/api/collections-ownership.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F020",
+    "spec": "colecciones.md#AC-COL-04",
+    "phase": "P1",
+    "description": "B recibe 404 y la colección de A no cambia con POST /collections/:id/words.",
+    "verify": "bun test tests/api/collections-ownership.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F021",
+    "spec": "colecciones.md#AC-COL-05",
+    "phase": "P1",
+    "description": "B puede leer la colección de A con GET /collections/:id (owner: false) y sus palabras con GET /words/by-collections?ids=<id>.",
+    "verify": "bun test tests/api/collections-ownership.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F022",
+    "spec": "colecciones.md#AC-COL-06",
+    "phase": "P1",
+    "description": "GET /collections devuelve authorName en cada colección: el nombre propio en las suyas y el del autor en las enlazadas.",
+    "verify": "bun test tests/api/collections.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F023",
+    "spec": "colecciones.md#AC-COL-07",
+    "phase": "P1",
+    "description": "Si A borra una colección que B tenía enlazada, deja de salir en GET /collections de B y la fila de user_collections_saved desaparece.",
+    "verify": "bun test tests/api/collections.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F024",
+    "spec": "colecciones.md#AC-COL-08",
+    "phase": "P1",
+    "description": "El resto de campos de GET /collections no cambia: las claves de cada elemento son las de antes más authorName.",
+    "verify": "bun test tests/api/collections.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F025",
+    "spec": "contrato.md#AC-CONTRATO-01",
+    "phase": "P1",
+    "description": "`bun run contract --check` termina con 0 en el repo tras cada tarea.",
+    "verify": "bun run contract --check",
+    "passes": false
+  },
+  {
+    "id": "F026",
+    "spec": "contrato.md#AC-CONTRATO-02",
+    "phase": "P1",
+    "description": "Si se cambia un esquema de respuesta en src/contract/ sin regenerar, `bun run contract --check` termina con 1 y nombra la ruta.",
+    "verify": "bun test tests/contract/check.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F027",
+    "spec": "contrato.md#AC-CONTRATO-03",
+    "phase": "P1",
+    "description": "Los pares método+ruta del contrato son exactamente los de app.routes (incluidas /health y /status).",
+    "verify": "bun test tests/contract/routes.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F028",
+    "spec": "contrato.md#AC-CONTRATO-04",
+    "phase": "P1",
+    "description": "En cada test de API el cuerpo de la respuesta se valida contra el esquema del contrato para su ruta y código; si no encaja, el test falla.",
+    "verify": "bun test tests/api (helper común de validación); un test demuestra que una respuesta inválida falla",
+    "passes": false
+  },
+  {
+    "id": "F029",
+    "spec": "contrato.md#AC-CONTRATO-05",
+    "phase": "P1",
+    "description": "Las rutas con authGuard declaran la seguridad x-api-key; /users/login, /users/register y /users/pow/challenge no.",
+    "verify": "bun test tests/contract/security.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F030",
+    "spec": "contrato.md#AC-CONTRATO-06",
+    "phase": "P1",
+    "description": "El contrato es OpenAPI 3.1 válido: estructura mínima (openapi, info, paths, components) y todos los $ref resuelven; info.title e info.version correctos.",
+    "verify": "bun test tests/contract/openapi.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F031",
+    "spec": "contrato.md#AC-CONTRATO-07",
+    "phase": "P1",
+    "description": "GET /openapi.json y GET /contract responden 404 en la app.",
+    "verify": "bun test tests/contract/not-served.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F032",
+    "spec": "contrato.md#AC-CONTRATO-08",
+    "phase": "P1",
+    "description": "GET /words/by-collections está descrito con su forma agrupada por tipo (nouns, verbs con verbPrepositions, adjectives, adverbs, prepositions, conjunctions, pronouns, articles, prefixes, unknown) y los campos de cada tipo.",
+    "verify": "Evaluación: leer contract/openapi.json y comparar con una respuesta real de app.request sobre PGlite",
+    "passes": false
+  },
+  {
+    "id": "F033",
+    "spec": "comunidad.md#AC-COM-01",
+    "phase": "P2",
+    "description": "Con colecciones de A, B y C, GET /collections/community de A devuelve solo las de B y C, de la más nueva a la más antigua.",
+    "verify": "bun test tests/api/community.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F034",
+    "spec": "comunidad.md#AC-COM-02",
+    "phase": "P2",
+    "description": "Cada elemento de community trae id, name, description, createdAt, authorName, wordCount y saved con valores correctos.",
+    "verify": "bun test tests/api/community.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F035",
+    "spec": "comunidad.md#AC-COM-03",
+    "phase": "P2",
+    "description": "q=okto encuentra «Jerga del Oktoberfest» y no «En la Oficina»; q busca también en la descripción; q con solo espacios equivale a sin q.",
+    "verify": "bun test tests/api/community.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F036",
+    "spec": "comunidad.md#AC-COM-04",
+    "phase": "P2",
+    "description": "Con 25 colecciones ajenas, limit=20 devuelve 20 y total 25; offset=20 devuelve 5; limit=0, limit=51 y offset=-1 responden 400.",
+    "verify": "bun test tests/api/community.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F037",
+    "spec": "comunidad.md#AC-COM-05",
+    "phase": "P2",
+    "description": "Tras POST /collections/:id/save de una colección de B, GET /collections de A la incluye con owner: false y authorName de B, y community la marca saved: true.",
+    "verify": "bun test tests/api/community-save.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F038",
+    "spec": "comunidad.md#AC-COM-06",
+    "phase": "P2",
+    "description": "Repetir POST /collections/:id/save responde 200 y user_collections_saved sigue con una sola fila para ese par.",
+    "verify": "bun test tests/api/community-save.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F039",
+    "spec": "comunidad.md#AC-COM-07",
+    "phase": "P2",
+    "description": "POST /collections/:id/save con colección propia: 400 OWN_COLLECTION; id inexistente: 404; id no UUID: 400.",
+    "verify": "bun test tests/api/community-save.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F040",
+    "spec": "comunidad.md#AC-COM-08",
+    "phase": "P2",
+    "description": "DELETE /collections/:id/save quita el enlace (sale de GET /collections, vuelve saved: false), la colección de B sigue intacta con sus palabras y repetirlo responde 404.",
+    "verify": "bun test tests/api/community-save.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F041",
+    "spec": "comunidad.md#AC-COM-09",
+    "phase": "P2",
+    "description": "Cuando B añade una palabra a su colección, A la ve en la colección enlazada (GET /collections/:id y GET /words/by-collections) sin volver a enlazarla.",
+    "verify": "bun test tests/api/community-linked.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F042",
+    "spec": "comunidad.md#AC-COM-10",
+    "phase": "P2",
+    "description": "A no puede editar la colección enlazada: PATCH, DELETE /collections/:id, POST /collections/:id/words y erase-word responden 404.",
+    "verify": "bun test tests/api/community-linked.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F043",
+    "spec": "comunidad.md#AC-COM-11",
+    "phase": "P2",
+    "description": "Sin x-api-key, GET /collections/community, POST y DELETE /collections/:id/save responden 401.",
+    "verify": "bun test tests/api/community-save.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F044",
+    "spec": "comunidad.md#AC-COM-12",
+    "phase": "P2",
+    "description": "GET /collections/community no tapa a GET /collections/:id y «community» no se interpreta como id.",
+    "verify": "bun test tests/api/community.test.ts",
+    "passes": false
+  },
+  {
+    "id": "F045",
+    "spec": "comunidad.md#AC-COM-13",
+    "phase": "P2",
+    "description": "El escenario automático hace el recorrido de la demo de P2 (buscar, enlazar, ver con owner: false, quitar) y lo imprime paso a paso.",
+    "verify": "Evaluación: bun run escenario; revisar las líneas OK de los pasos de comunidad",
+    "passes": false
+  },
+  {
+    "id": "F046",
+    "spec": "comunidad.md#Interfaz",
+    "phase": "P2",
+    "description": "Las tres rutas de comunidad están descritas en contract/openapi.json con sus respuestas.",
+    "verify": "bun run contract --check; bun test tests/contract",
+    "passes": false
+  }
+]

@@ -1,0 +1,509 @@
+{
+  "schema": "bucle-plan/1",
+  "project": "Deutsch Lektion Manager (backend)",
+  "version": "0.1",
+  "phases": [
+    {
+      "id": "P0",
+      "name": "Cimientos",
+      "goal": "Tests con PGlite en memoria y Gemini falso, typecheck, smoke check y escenario automático sobre los endpoints existentes.",
+      "demo": "`bun test` y `bun run escenario` pasan en el servidor sin .env ni red y cubren login, colecciones y palabras."
+    },
+    {
+      "id": "P1",
+      "name": "Seguridad y contrato",
+      "goal": "Ninguna escritura de colecciones funciona sobre una colección ajena y contract/openapi.json describe todos los endpoints con sus respuestas.",
+      "demo": "erase-word sobre una colección ajena responde 404 sin borrar nada; `bun run contract --check` pasa y el contrato lista todas las rutas."
+    },
+    {
+      "id": "P2",
+      "name": "Comunidad",
+      "goal": "Listar y buscar colecciones de otros usuarios, enlazarlas y quitarlas, con el contrato al día.",
+      "demo": "El escenario automático encuentra la colección de otro usuario, la enlaza, la ve con owner: false y la quita."
+    }
+  ],
+  "categories": [
+    {
+      "id": "core",
+      "name": "Tecnología base"
+    },
+    {
+      "id": "tests",
+      "name": "Pruebas"
+    },
+    {
+      "id": "infra",
+      "name": "Smoke y escenario"
+    },
+    {
+      "id": "contract",
+      "name": "Contrato de la API"
+    },
+    {
+      "id": "collections",
+      "name": "Colecciones"
+    },
+    {
+      "id": "community",
+      "name": "Comunidad"
+    }
+  ],
+  "areas": [
+    {
+      "name": "Tests",
+      "paths": [
+        "tests/**",
+        "bunfig.toml"
+      ]
+    },
+    {
+      "name": "Servidor",
+      "paths": [
+        "src/**",
+        "index.ts"
+      ]
+    },
+    {
+      "name": "Contrato",
+      "paths": [
+        "src/contract/**",
+        "contract/**"
+      ]
+    },
+    {
+      "name": "Base de datos",
+      "paths": [
+        "drizzle/**",
+        "drizzle.config.ts",
+        "src/db/**"
+      ]
+    },
+    {
+      "name": "Infraestructura",
+      "paths": [
+        "init.sh",
+        "scripts/**",
+        "package.json",
+        "bun.lock",
+        "tsconfig.json"
+      ]
+    },
+    {
+      "name": "Documentación",
+      "paths": [
+        "docs/**",
+        "README.md",
+        "CLAUDE.md",
+        "progress.md"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Script de typecheck y dependencias de desarrollo",
+      "phase": "P0",
+      "category": "core",
+      "status": "todo",
+      "includes": "Añade `typecheck` (tsc --noEmit) a package.json, pasa typescript a devDependency y añade @electric-sql/pglite como devDependency (aprobadas). Corrige los errores de tipos que salgan sin cambiar comportamiento.",
+      "doneWhen": "`bun run typecheck` sale con 0.",
+      "verify": "bun run typecheck; ./init.sh",
+      "dependsOn": [],
+      "features": [
+        "F011"
+      ],
+      "estimateMin": 40,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    },
+    {
+      "id": "T002",
+      "title": "Base de datos PGlite en los tests",
+      "phase": "P0",
+      "category": "tests",
+      "status": "todo",
+      "includes": "bunfig.toml con preload tests/preload.ts: variables falsas (ENV=PROD, DATABASE_URL a puerto cerrado, GEMINI_API_KEY=test), db y runInTransaction de src/lib/client.ts sobre PGlite en memoria, migraciones de drizzle/ con pg_trgm y uuidv7() solo en tests/. Producción sigue con postgres-js.",
+      "doneWhen": "bun test pasa sin .env; las tablas existen; words recibe UUID por defecto; index.ts con DATABASE_URL inválida falla como hoy.",
+      "verify": "env -u DATABASE_URL bun test; bun run typecheck",
+      "dependsOn": [
+        "T001"
+      ],
+      "features": [
+        "F001",
+        "F003",
+        "F004",
+        "F010"
+      ],
+      "estimateMin": 60,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    },
+    {
+      "id": "T003",
+      "title": "Gemini falso y prueba de aislamiento de red",
+      "phase": "P0",
+      "category": "tests",
+      "status": "todo",
+      "includes": "Cliente de Gemini sustituible (punto de inyección o mock.module) con un falso que devuelve respuestas fijas y cuenta llamadas; test que hace fallar cualquier conexión a PostgreSQL o a Gemini; tests de /words/enrich y /ai/enrich-word.",
+      "doneWhen": "Los tests de enriquecimiento pasan con el falso, una llamada por petición, y el test de aislamiento pasa.",
+      "verify": "bun test tests/isolation.test.ts tests/api/ai.test.ts",
+      "dependsOn": [
+        "T002"
+      ],
+      "features": [
+        "F002",
+        "F008"
+      ],
+      "estimateMin": 50,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    },
+    {
+      "id": "T004",
+      "title": "Semillas y utilidades de test",
+      "phase": "P0",
+      "category": "tests",
+      "status": "todo",
+      "includes": "tests/fixtures/ con las palabras alemanas que pide pruebas.md (sustantivos, verbos, preposiciones, adjetivos, conjunción, adverbio, con significados en español) y helpers: usuario con API key sin prueba de trabajo, sembrar palabras, crear colecciones. Tests de búsqueda «bahn» y de login + authGuard.",
+      "doneWhen": "Las semillas se cuentan por tipo; /words/search?q=bahn y login/401 pasan.",
+      "verify": "bun test tests/fixtures.test.ts tests/api/words.test.ts tests/api/users.test.ts",
+      "dependsOn": [
+        "T002"
+      ],
+      "features": [
+        "F014",
+        "F005",
+        "F006"
+      ],
+      "estimateMin": 60,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    },
+    {
+      "id": "T005",
+      "title": "Test del registro con prueba de trabajo",
+      "phase": "P0",
+      "category": "tests",
+      "status": "todo",
+      "includes": "Permite inyectar una dificultad baja en pow.service solo desde los tests (DIFFICULTY=5 no cambia) y prueba /users/pow/challenge + /users/register con solución válida e inválida.",
+      "doneWhen": "Registro válido crea el usuario; el inválido responde error y no lo crea.",
+      "verify": "bun test tests/api/register.test.ts; bun run typecheck",
+      "dependsOn": [
+        "T004"
+      ],
+      "features": [
+        "F007"
+      ],
+      "estimateMin": 40,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    },
+    {
+      "id": "T006",
+      "title": "Tests de API: usuarios, palabras, health y status",
+      "phase": "P0",
+      "category": "tests",
+      "status": "todo",
+      "includes": "Un caso 2xx y un 400 de validación para /health, /status, /users/* y /words/*, más un test que recorre app.routes y exige un caso por ruta.",
+      "doneWhen": "Todas esas rutas tienen su 2xx y su 400 y pasan.",
+      "verify": "bun test tests/api",
+      "dependsOn": [
+        "T004",
+        "T005"
+      ],
+      "features": [
+        "F009"
+      ],
+      "estimateMin": 60,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    },
+    {
+      "id": "T007",
+      "title": "Tests de API: colecciones e IA",
+      "phase": "P0",
+      "category": "tests",
+      "status": "todo",
+      "includes": "Un caso 2xx y un 400 de validación para cada ruta de /collections, /words/enrich y /ai/enrich-word, completando la cobertura de app.routes.",
+      "doneWhen": "El test de cobertura de rutas pasa con todas las rutas actuales.",
+      "verify": "bun test tests/api",
+      "dependsOn": [
+        "T006",
+        "T003"
+      ],
+      "features": [
+        "F009"
+      ],
+      "estimateMin": 60,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    },
+    {
+      "id": "T008",
+      "title": "Smoke check sobre PGlite y escenario automático P0",
+      "phase": "P0",
+      "category": "infra",
+      "status": "todo",
+      "includes": "scripts/smoke.ts (app sobre PGlite, imprime /health y /status) usado por init.sh, y `bun run escenario` (scripts/escenario.ts): siembra dos usuarios con palabras de todos los tipos y recorre login, crear colección, añadir palabras, leer por colecciones y borrar una palabra, con OK/FALLO por paso.",
+      "doneWhen": "./init.sh y bun run escenario salen con 0 e imprimen lo pedido.",
+      "verify": "./init.sh; bun run escenario",
+      "dependsOn": [
+        "T004"
+      ],
+      "features": [
+        "F012",
+        "F013"
+      ],
+      "estimateMin": 50,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    },
+    {
+      "id": "T009",
+      "title": "Contrato: generador, comprobación y rutas públicas",
+      "phase": "P1",
+      "category": "contract",
+      "status": "todo",
+      "includes": "src/contract/ con el registro de rutas y esquemas Zod de respuesta, generador OpenAPI 3.1 con z.toJSONSchema (claves estables, sangría 2), `bun run contract` y `--check` (sale 1 y nombra la ruta), primeras rutas /health, /status y /users/*; tests de validez, de --check fallando y de que /openapi.json y /contract dan 404. init.sh ya lo ejecuta.",
+      "doneWhen": "contract/openapi.json existe, --check pasa y los tests del contrato pasan.",
+      "verify": "bun run contract --check; bun test tests/contract; ./init.sh",
+      "dependsOn": [
+        "T007"
+      ],
+      "features": [
+        "F025",
+        "F026",
+        "F030",
+        "F031"
+      ],
+      "estimateMin": 60,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    },
+    {
+      "id": "T010",
+      "title": "Contrato: palabras, colecciones e IA",
+      "phase": "P1",
+      "category": "contract",
+      "status": "todo",
+      "includes": "Completa src/contract/ con todas las rutas de /words, /collections y /ai con sus respuestas reales (incluida la forma agrupada de /words/by-collections), seguridad x-api-key en las protegidas, y test de igualdad con app.routes.",
+      "doneWhen": "El contrato cubre exactamente app.routes y declara la seguridad correcta.",
+      "verify": "bun run contract --check; bun test tests/contract",
+      "dependsOn": [
+        "T009"
+      ],
+      "features": [
+        "F027",
+        "F029",
+        "F032"
+      ],
+      "estimateMin": 60,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    },
+    {
+      "id": "T011",
+      "title": "Validación de respuestas contra el contrato en los tests",
+      "phase": "P1",
+      "category": "tests",
+      "status": "todo",
+      "includes": "Helper común de los tests de API que valida cada cuerpo con el esquema del contrato para su ruta y código; se aplica a todos los tests de API y un test demuestra que una respuesta que no encaja falla.",
+      "doneWhen": "Todos los tests de API validan contra el contrato y pasan.",
+      "verify": "bun test",
+      "dependsOn": [
+        "T010"
+      ],
+      "features": [
+        "F028"
+      ],
+      "estimateMin": 50,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    },
+    {
+      "id": "T012",
+      "title": "Comprobación de autor en erase-word",
+      "phase": "P1",
+      "category": "collections",
+      "status": "todo",
+      "includes": "DELETE /collections/erase-word comprueba el autor antes de borrar (404 con el mismo code y mensaje que PATCH/DELETE) y responde 404 si la palabra no está; contrato actualizado.",
+      "doneWhen": "AC-COL-01..03 pasan con tests.",
+      "verify": "bun test tests/api/collections-ownership.test.ts; bun run contract --check; bun run typecheck",
+      "dependsOn": [
+        "T011"
+      ],
+      "features": [
+        "F015",
+        "F016",
+        "F017"
+      ],
+      "estimateMin": 45,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    },
+    {
+      "id": "T013",
+      "title": "Tests de propiedad en escrituras y lectura ajena",
+      "phase": "P1",
+      "category": "collections",
+      "status": "todo",
+      "includes": "Tests de que B recibe 404 sin cambios en PATCH, DELETE /collections/:id y POST /collections/:id/words sobre la colección de A, y de que B lee la colección (owner: false) y sus palabras; arregla lo que falle.",
+      "doneWhen": "AC-COL-04 y AC-COL-05 pasan.",
+      "verify": "bun test tests/api/collections-ownership.test.ts",
+      "dependsOn": [
+        "T012"
+      ],
+      "features": [
+        "F018",
+        "F019",
+        "F020",
+        "F021"
+      ],
+      "estimateMin": 40,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    },
+    {
+      "id": "T014",
+      "title": "authorName en GET /collections y cascada de enlaces",
+      "phase": "P1",
+      "category": "collections",
+      "status": "todo",
+      "includes": "Añade authorName a cada colección de GET /collections sin cambiar los demás campos, actualiza el contrato y prueba la desaparición del enlace al borrar la colección.",
+      "doneWhen": "AC-COL-06..08 pasan y el contrato está al día.",
+      "verify": "bun test tests/api/collections.test.ts; bun run contract --check",
+      "dependsOn": [
+        "T011"
+      ],
+      "features": [
+        "F022",
+        "F023",
+        "F024"
+      ],
+      "estimateMin": 45,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    },
+    {
+      "id": "T015",
+      "title": "GET /collections/community con búsqueda y paginación",
+      "phase": "P2",
+      "category": "community",
+      "status": "todo",
+      "includes": "Ruta estática antes de /:id con q (recortada, ILIKE en nombre y descripción), limit 1-50 (20 por defecto, constantes con nombre) y offset ≥0; orden createdAt desc, id; respuesta { items, total } con authorName, wordCount y saved; contrato actualizado.",
+      "doneWhen": "AC-COM-01..04 y AC-COM-12 pasan.",
+      "verify": "bun test tests/api/community.test.ts; bun run contract --check; bun run typecheck",
+      "dependsOn": [
+        "T014"
+      ],
+      "features": [
+        "F033",
+        "F034",
+        "F035",
+        "F036",
+        "F044",
+        "F046"
+      ],
+      "estimateMin": 60,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    },
+    {
+      "id": "T016",
+      "title": "Enlazar y quitar colecciones (POST/DELETE /collections/:id/save)",
+      "phase": "P2",
+      "category": "community",
+      "status": "todo",
+      "includes": "POST /collections/:id/save idempotente con addToMyFavourites (400 OWN_COLLECTION, 404 si no existe) y DELETE /collections/:id/save (404 si no estaba); 401 sin clave en las tres rutas; contrato actualizado.",
+      "doneWhen": "AC-COM-05..08 y AC-COM-11 pasan.",
+      "verify": "bun test tests/api/community-save.test.ts; bun run contract --check",
+      "dependsOn": [
+        "T015"
+      ],
+      "features": [
+        "F037",
+        "F038",
+        "F039",
+        "F040",
+        "F043",
+        "F046"
+      ],
+      "estimateMin": 60,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    },
+    {
+      "id": "T017",
+      "title": "Colecciones enlazadas: lectura al día y sin edición",
+      "phase": "P2",
+      "category": "community",
+      "status": "todo",
+      "includes": "Tests de que A ve las palabras nuevas de B en la colección enlazada y de que no puede editarla por ninguna ruta de escritura.",
+      "doneWhen": "AC-COM-09 y AC-COM-10 pasan.",
+      "verify": "bun test tests/api/community-linked.test.ts",
+      "dependsOn": [
+        "T016",
+        "T013"
+      ],
+      "features": [
+        "F041",
+        "F042"
+      ],
+      "estimateMin": 35,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    },
+    {
+      "id": "T018",
+      "title": "Escenario automático con el recorrido de comunidad",
+      "phase": "P2",
+      "category": "infra",
+      "status": "todo",
+      "includes": "Amplía `bun run escenario` con la demo de P2: buscar la colección de otro usuario, enlazarla, verla en GET /collections con owner: false y quitarla, con una línea OK por paso.",
+      "doneWhen": "bun run escenario sale con 0 e imprime los pasos de comunidad.",
+      "verify": "bun run escenario; ./init.sh",
+      "dependsOn": [
+        "T016"
+      ],
+      "features": [
+        "F045"
+      ],
+      "estimateMin": 30,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    }
+  ],
+  "decisions": [],
+  "pending": [
+    {
+      "id": "N001",
+      "kind": "spec-issue",
+      "text": "01-architecture.md dice que .gitignore ignora drizzle/, pero la línea es «drizzle/# Logs» (pegada a un comentario) y no ignora nada: las migraciones sí están en git. Lo dejo como está porque no hacen falta migraciones nuevas; si quieres ignorar drizzle/ de verdad, dímelo.",
+      "phase": "P0",
+      "task": "",
+      "keys": [],
+      "opened": "2026-11-30",
+      "status": "open",
+      "resolution": "",
+      "resolved": ""
+    }
+  ]
+}

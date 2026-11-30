@@ -158,3 +158,5 @@ dist
 
 # Postman collection
 deutsch-lektion-manager-postman-collection.json
+# bucle: never commit env files
+.env*

@@ -13,5 +13,5 @@
   "lastStatus": "EVAL_PASS",
   "lastSummary": "He evaluado P1 y aprueba: el fallo de la evaluación anterior (que `contract --check` no nombrara la ruta al cambiar un esquema compartido) está corregido. Lo probé también con un esquema anidado y con el de `/status`, y en los dos casos nombra las rutas afectadas.\nPasan el typecheck, los 131 tests, `bun run contract --check`, el smoke y el escenario. Un script mío (ya borrado) sobre la base de datos en memoria hizo 15 comprobaciones de propiedad de colecciones, `authorName` y contrato, sin fallos. No hay capturas: es una API sin interfaz y Playwright no conectó, así que lo probé todo con peticiones en memoria. El informe está en `docs/progreso/P1-20261201-0050/README.md` y el commit está subido a `dev`.\nSiguen abiertas para ti las decisiones N001–N006; lo siguiente es P2 (comunidad).",
   "head": "bc2b4aac9d9de677abc23f456919f933fa381919",
-  "updated": "2026-11-30T23:43:35.461Z"
+  "updated": "2026-11-30T23:43:40.188Z"
 }

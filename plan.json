@@ -271,7 +271,7 @@
       "title": "Contrato: generador, comprobación y rutas públicas",
       "phase": "P1",
       "category": "contract",
-      "status": "todo",
+      "status": "done",
       "includes": "src/contract/ con el registro de rutas y esquemas Zod de respuesta, generador OpenAPI 3.1 con z.toJSONSchema (claves estables, sangría 2), `bun run contract` y `--check` (sale 1 y nombra la ruta), primeras rutas /health, /status y /users/*; tests de validez, de --check fallando y de que /openapi.json y /contract dan 404. init.sh ya lo ejecuta.",
       "doneWhen": "contract/openapi.json existe, --check pasa y los tests del contrato pasan.",
       "verify": "bun run contract --check; bun test tests/contract; ./init.sh",
@@ -285,7 +285,7 @@
         "F031"
       ],
       "estimateMin": 60,
-      "result": "",
+      "result": "`bun run contract --check` → 0; `bun test tests/contract` → 14 OK (estructura OpenAPI 3.1 y $ref, --check sale con 1 y nombra GET /health, /openapi.json y /contract dan 404); suite completa 104 OK; typecheck 0; ./init.sh → SMOKE OK con el contrato al día.",
       "blockedReason": "",
       "evidence": []
     },
@@ -557,6 +557,24 @@
       "date": "2026-12-01",
       "task": "T008",
       "text": "Los scripts sin base real (smoke y escenario) cargan la app a través de scripts/support/offline-app.ts: entorno falso, PGlite en memoria y Gemini falso con mock.module de bun:test (funciona también fuera de bun test) y fetch bloqueado del todo. Reutilizan los ayudantes de tests/support para no duplicar la base de pruebas."
+    },
+    {
+      "id": "D012",
+      "date": "2026-12-01",
+      "task": "T009",
+      "text": "El contrato describe el 400 de validación tal como lo envía hoy @hono/zod-validator: `{ success: false, error: { name: \"ZodError\", message } }` (sin `message` arriba), y los errores de authGuard como `{ message }`. En rutas protegidas con entrada, el 400 es la unión de ambos. `defineRoute()` añade solos el 400 de validación y el 401/400 de authGuard."
+    },
+    {
+      "id": "D013",
+      "date": "2026-12-01",
+      "task": "T009",
+      "text": "Los errores `{ message, code }` declaran `code` como enum con los códigos que la ruta puede dar (p. ej. INVALID_CREDENTIALS), para que la app de Unity los conozca. Los esquemas de respuesta son objetos estrictos (additionalProperties: false) y las fechas son cadenas ISO."
+    },
+    {
+      "id": "D014",
+      "date": "2026-12-01",
+      "task": "T009",
+      "text": "`--check` compara el texto generado con el archivo y, si difiere, lista `MÉTODO /ruta` de cada operación distinta y las secciones (info, components) cambiadas. `--file <ruta>` existe solo para que los tests comprueben un archivo desfasado sin tocar contract/openapi.json. Esquema de seguridad `ApiKeyAuth` (cabecera x-api-key), solo en las operaciones protegidas."
     }
   ],
   "pending": [
@@ -602,6 +620,18 @@
       "text": "AC-PRUEBAS-09 pide un 400 de validación por ruta, pero GET /health y POST /users/pow/challenge no reciben ninguna entrada que validar. Solo tienen su caso 2xx; el test lo deja explícito. Si quieres que acepten y validen algo, dímelo. Lo mismo vale para GET /collections (T007).",
       "phase": "P0",
       "task": "T006",
+      "keys": [],
+      "opened": "2026-12-01",
+      "status": "open",
+      "resolution": "",
+      "resolved": ""
+    },
+    {
+      "id": "N005",
+      "kind": "check",
+      "text": "Un POST con `content-type: application/json` y cuerpo vacío o JSON mal formado responde 500 INTERNAL_ERROR en vez de 400 (lo lanza el validador y lo recoge app.onError). El contrato lo describe como el 500 genérico. ¿Lo dejamos así o se corrige para que sea 400?",
+      "phase": "P1",
+      "task": "T009",
       "keys": [],
       "opened": "2026-12-01",
       "status": "open",

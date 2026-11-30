@@ -150,3 +150,23 @@
 
 ### Notas para la siguiente iteración
 - Siguiente: P1 (T009 contrato). N001–N004 siguen abiertos para Carlos.
+
+## 2026-12-01 — Iteración 10 (build T009)
+
+### Cambios
+- `src/contract/schemas.ts`: esquemas Zod de los cuerpos reales (`{ message, data }`, `{ message, code }` con enum de códigos, `{ message }` de authGuard, 400 de zValidator, usuario, API key, estado, reto PoW).
+- `src/contract/routes.ts`: registro `contractRoutes` con `defineRoute()` (añade el 400 de validación y el 401/400 de authGuard); de momento `/health`, `/status` y `/users/*`.
+- `src/contract/openapi.ts`: `buildOpenApi()` (OpenAPI 3.1 con `z.toJSONSchema`, parámetros de query/path, `requestBody`, seguridad `ApiKeyAuth`), `serializeContract()` (claves ordenadas, sangría 2) y `diffContracts()`.
+- `scripts/contract.ts` + `bun run contract` / `--check` (sale con 1 y lista `MÉTODO /ruta`). `contract/openapi.json` generado. `init.sh` ya lo ejecutaba en cuanto existiera el script.
+- Tests `tests/contract/`: `openapi.test.ts` (estructura 3.1, `$ref`, título y versión, seguridad de las rutas declaradas), `check.test.ts` (0 en el repo, 1 nombrando `GET /health` con un archivo desfasado, archivo ausente, salida estable), `not-served.test.ts` (404 en `/openapi.json` y `/contract`).
+
+### Verificación
+- `bun run contract --check` → 0. `bun test tests/contract` → 14 OK. `env -u DATABASE_URL bun test` → 104 OK. `bun run typecheck` → 0. `./init.sh` → SMOKE OK.
+- Comprobado a mano (test temporal, no commiteado) que las respuestas reales de las 6 rutas (2xx, 400, 401, 409) encajan en sus esquemas.
+- F025, F026, F030 y F031 pasan a `true`.
+
+### Needs Carlos
+- N005: un POST con JSON vacío o mal formado responde 500 en vez de 400. El contrato lo describe como el 500 genérico; no se cambia sin tu decisión.
+
+### Notas para la siguiente iteración
+- T010: añadir a `contractRoutes` las rutas de `/words`, `/collections` y `/ai` (parámetros de ruta en `request.params`), el test de igualdad con `app.routes` y regenerar con `bun run contract`.

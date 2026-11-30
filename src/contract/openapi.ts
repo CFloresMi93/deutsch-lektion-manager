@@ -1,0 +1,161 @@
+// OpenAPI 3.1 generator for the contract (specs/contrato.md). Pure functions:
+// no file access, no app import, so tests can build and compare in memory.
+import { z } from "zod";
+import { version } from "../../package.json";
+import type { ContractRoute } from "./routes";
+
+export const CONTRACT_TITLE = "Deutsch Lektion Manager API";
+export const API_KEY_SCHEME = "ApiKeyAuth";
+
+type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+type JsonObject = { [key: string]: Json };
+
+function jsonSchema(schema: z.ZodType, io: "input" | "output"): JsonObject {
+  const out = z.toJSONSchema(schema, { io, unrepresentable: "any" }) as JsonObject;
+  delete out.$schema;
+  return out;
+}
+
+/** `/collections/:id` -> `/collections/{id}` */
+export function toOpenApiPath(path: string) {
+  return path.replace(/:([A-Za-z0-9_]+)/g, "{$1}");
+}
+
+/** `PATCH /users/me` -> `patchUsersMe`; params become `ById`. */
+function operationId(route: ContractRoute) {
+  const parts = route.path
+    .split("/")
+    .filter(Boolean)
+    .flatMap((segment) =>
+      segment.startsWith(":") ? ["by", segment.slice(1)] : segment.split(/[-_]/),
+    );
+  return (
+    route.method.toLowerCase() +
+    parts.map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join("")
+  );
+}
+
+function parameters(shape: z.ZodObject, location: "query" | "path"): Json[] {
+  const objectSchema = jsonSchema(shape, "input");
+  const required = new Set((objectSchema.required as string[] | undefined) ?? []);
+  const properties = (objectSchema.properties as JsonObject | undefined) ?? {};
+
+  return Object.entries(properties).map(([name, schema]) => ({
+    name,
+    in: location,
+    required: location === "path" || required.has(name),
+    schema,
+  }));
+}
+
+function operation(route: ContractRoute): JsonObject {
+  const op: JsonObject = {
+    operationId: operationId(route),
+    summary: route.summary,
+    tags: [route.tag],
+  };
+
+  const params: Json[] = [];
+  if (route.request?.params) params.push(...parameters(route.request.params, "path"));
+  if (route.request?.query) params.push(...parameters(route.request.query, "query"));
+  if (params.length > 0) op.parameters = params;
+
+  if (route.request?.json) {
+    op.requestBody = {
+      required: true,
+      content: { "application/json": { schema: jsonSchema(route.request.json, "input") } },
+    };
+  }
+
+  if (route.auth) op.security = [{ [API_KEY_SCHEME]: [] }];
+
+  const responses: JsonObject = {};
+  for (const [status, response] of Object.entries(route.responses)) {
+    responses[status] = {
+      description: response.description,
+      content: { "application/json": { schema: jsonSchema(response.schema, "output") } },
+    };
+  }
+  op.responses = responses;
+
+  return op;
+}
+
+/** The whole OpenAPI 3.1 document for the given routes. */
+export function buildOpenApi(routes: ContractRoute[], apiVersion: string = version): JsonObject {
+  const paths: { [path: string]: JsonObject } = {};
+
+  for (const route of routes) {
+    const path = toOpenApiPath(route.path);
+    const item = (paths[path] ??= {});
+    const method = route.method.toLowerCase();
+    if (item[method]) throw new Error(`Duplicate contract route: ${route.method} ${route.path}`);
+    item[method] = operation(route);
+  }
+
+  return {
+    openapi: "3.1.0",
+    info: { title: CONTRACT_TITLE, version: apiVersion },
+    paths,
+    components: {
+      securitySchemes: {
+        [API_KEY_SCHEME]: { type: "apiKey", in: "header", name: "x-api-key" },
+      },
+    },
+  };
+}
+
+function sortKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortKeys);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.keys(value)
+        .sort()
+        .map((key) => [key, sortKeys((value as Record<string, unknown>)[key])]),
+    );
+  }
+  return value;
+}
+
+/** Stable text form: keys sorted, 2-space indent, trailing newline. */
+export function serializeContract(doc: unknown) {
+  return JSON.stringify(sortKeys(doc), null, 2) + "\n";
+}
+
+const METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace"];
+
+/**
+ * Compares two contract documents and lists what differs: `METHOD /path` for
+ * each operation added, removed or changed, and the top-level sections
+ * (`info`, `components`...) that changed.
+ */
+export function diffContracts(expected: any, actual: any): string[] {
+  const differences: string[] = [];
+  const same = (a: unknown, b: unknown) => serializeContract(a ?? null) === serializeContract(b ?? null);
+
+  const expectedPaths = expected?.paths ?? {};
+  const actualPaths = actual?.paths ?? {};
+  const allPaths = [...new Set([...Object.keys(expectedPaths), ...Object.keys(actualPaths)])].sort();
+
+  for (const path of allPaths) {
+    const e = expectedPaths[path] ?? {};
+    const a = actualPaths[path] ?? {};
+    const keys = [...new Set([...Object.keys(e), ...Object.keys(a)])].sort();
+    for (const key of keys) {
+      if (same(e[key], a[key])) continue;
+      const label = METHODS.includes(key) ? `${key.toUpperCase()} ${path}` : `${path} (${key})`;
+      if (!(key in a)) differences.push(`${label}: missing in contract/openapi.json`);
+      else if (!(key in e)) differences.push(`${label}: not in src/contract`);
+      else differences.push(`${label}: differs`);
+    }
+  }
+
+  const sections = [...new Set([...Object.keys(expected ?? {}), ...Object.keys(actual ?? {})])]
+    .filter((key) => key !== "paths")
+    .sort();
+  for (const key of sections) {
+    if (!same(expected?.[key], actual?.[key])) differences.push(`${key}: differs`);
+  }
+
+  return differences;
+}

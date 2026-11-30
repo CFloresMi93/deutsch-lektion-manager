@@ -11,7 +11,8 @@
     "db:migrate_server": "bun --env-file=dev.env run scripts/migrate.ts",
     "typecheck": "tsc --noEmit",
     "escenario": "bun run scripts/escenario.ts",
-    "smoke": "bun run scripts/smoke.ts"
+    "smoke": "bun run scripts/smoke.ts",
+    "contract": "bun run scripts/contract.ts"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",

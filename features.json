@@ -197,7 +197,7 @@
     "phase": "P1",
     "description": "`bun run contract --check` termina con 0 en el repo tras cada tarea.",
     "verify": "bun run contract --check",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F026",
@@ -205,7 +205,7 @@
     "phase": "P1",
     "description": "Si se cambia un esquema de respuesta en src/contract/ sin regenerar, `bun run contract --check` termina con 1 y nombra la ruta.",
     "verify": "bun test tests/contract/check.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F027",
@@ -237,7 +237,7 @@
     "phase": "P1",
     "description": "El contrato es OpenAPI 3.1 válido: estructura mínima (openapi, info, paths, components) y todos los $ref resuelven; info.title e info.version correctos.",
     "verify": "bun test tests/contract/openapi.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F031",
@@ -245,7 +245,7 @@
     "phase": "P1",
     "description": "GET /openapi.json y GET /contract responden 404 en la app.",
     "verify": "bun test tests/contract/not-served.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F032",

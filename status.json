@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-11-30T22:56:09.402Z",
-  "iteration": 1,
+  "iteration": 2,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T002",
+    "title": "Base de datos PGlite en los tests",
+    "phase": "P0"
+  },
+  "iterationStartedAt": "2026-11-30T22:57:13.526Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "T001 está hecha: he añadido `bun run typecheck` (`tsc --noEmit`), he pasado `typescript` a dependencia de desarrollo y he incorporado `@electric-sql/pglite`. El código ya compilaba sin errores, así que no he tocado nada más.\nEl typecheck sale con 0 y `./init.sh` pasa, con `/health` respondiendo 200. `bun test` aún no corre nada porque no hay ningún archivo de test. F011 queda en verde, y el commit `3afb425` está subido a `dev`.\nLo siguiente es el resto de tareas de P0 (tests sobre PGlite y el script de smoke).",
   "head": "3afb425f5d7ad66e5c81c06369345e0fb347b626",
-  "updated": "2026-11-30T22:57:09.840Z"
+  "updated": "2026-11-30T22:57:13.526Z"
 }

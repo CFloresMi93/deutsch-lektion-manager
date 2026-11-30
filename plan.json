@@ -399,6 +399,26 @@
       "evidence": []
     },
     {
+      "id": "T019",
+      "title": "--check nombra las rutas cuando cambia un esquema compartido",
+      "phase": "P1",
+      "category": "contract",
+      "status": "todo",
+      "includes": "Cuando difiere un esquema de components.schemas, el diff de `bun run contract --check` nombra cada ruta (MÉTODO /ruta) que lo usa con $ref, directa o indirectamente (esquemas que referencian a otros). Test en tests/contract/check.test.ts que cambia un esquema compartido (p. ej. CollectionSummary) y espera GET /collections en la salida.",
+      "doneWhen": "Cambiar un esquema compartido sin regenerar hace que --check salga con 1 y nombre las rutas afectadas; F026 vuelve a pasar.",
+      "verify": "bun test tests/contract/check.test.ts; cambiar a mano un esquema de contractSchemas y ver la salida de bun run contract --check",
+      "dependsOn": [
+        "T014"
+      ],
+      "features": [
+        "F026"
+      ],
+      "estimateMin": 30,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    },
+    {
       "id": "T015",
       "title": "GET /collections/community con búsqueda y paginación",
       "phase": "P2",

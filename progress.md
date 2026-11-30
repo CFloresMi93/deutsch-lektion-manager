@@ -244,3 +244,17 @@
 
 ### Notas para la siguiente iteración
 - La relación Drizzle `collectionsRelations.users` une `collections.id` con `users.id` (debería ser `user_id`): no usarla. N006 sigue abierto.
+
+## 2026-12-01 — Iteración 16 (eval P1)
+
+### Verificación
+- `bun run typecheck` → 0. `env -u DATABASE_URL bun test` → 129 OK. `bun run contract --check` → 0. `./init.sh` → SMOKE OK. `bun run escenario` → OK.
+- Script propio (borrado tras usarlo) con `app.request()` sobre PGlite y `assertMatchesContract` en cada respuesta: erase-word ajena/inexistente/no UUID/doble/sin clave, PATCH/POST words ajenos, lectura ajena, `authorName`, cascada de enlaces, `/openapi.json` y `/contract` → 18 OK, 0 fallos.
+- `$ref` del contrato: 21, todos resuelven. Forma agrupada de `by-collections` (F032) correcta.
+
+### Resultado: EVAL_FAIL
+- F026 → `false`: cambiar un esquema de `contractSchemas` sin regenerar hace salir `--check` con 1, pero la salida solo dice `components: differs` y no nombra la ruta. Nueva tarea T019 (P1).
+- Informe: `docs/progreso/P1-20261201-0035/README.md`.
+
+### Notas para la siguiente iteración
+- T019: en `diffContracts` (`src/contract/openapi.ts`), para cada esquema de `components.schemas` que difiera, buscar las operaciones que lo referencian (también a través de otros esquemas) y añadir `METHOD /path`. Probar cambiando un esquema compartido en `tests/contract/check.test.ts`.

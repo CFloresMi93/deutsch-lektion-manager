@@ -33,3 +33,18 @@
 
 ### Notas para la siguiente iteración
 - `bun test` sin archivos de test sale con error; no es un fallo hasta que exista la primera suite.
+
+## 2026-11-30 — Iteración 3 (build T002)
+
+### Cambios
+- `bunfig.toml` con preload `tests/preload.ts`: fuerza `ENV=PROD`, `DATABASE_URL` a un puerto cerrado y `GEMINI_API_KEY=test` (pisa lo que Bun cargue de un `.env`) y sustituye `src/lib/client.ts` con `mock.module` por `tests/support/pglite-client.ts`.
+- `tests/support/pglite-client.ts`: `db` (proxy con `AsyncLocalStorage`, igual que producción) y `runInTransaction` sobre PGlite en memoria con `pg_trgm`; migraciones de `drizzle/` aplicadas a una plantilla y `useFreshDatabase()` clona la plantilla para tener una base limpia. `uuidv7()` de reserva solo si PGlite no la trae (la 0.6.1 sí la trae).
+- Tests: `tests/db.test.ts` (tablas, migraciones, UUID, pg_trgm, rollback, `/status` sobre PGlite) y `tests/production-client.test.ts` (lanza `index.ts` en subproceso).
+- `init.sh`: ahora falla de verdad si falla el typecheck o el `contract --check`.
+
+### Verificación
+- `env -u DATABASE_URL bun test` → 10 pass. `bun run typecheck` → 0. `./init.sh` → SMOKE OK.
+
+### Notas para la siguiente iteración
+- En los tests, `db.execute()` devuelve el formato de PGlite (`{ rows }`), no el array de postgres-js; los tipos siguen siendo los de postgres-js.
+- Para base limpia por archivo: `beforeAll(() => useFreshDatabase())` de `tests/support/pglite-client.ts`.

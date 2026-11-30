@@ -122,7 +122,7 @@
       "title": "Base de datos PGlite en los tests",
       "phase": "P0",
       "category": "tests",
-      "status": "todo",
+      "status": "done",
       "includes": "bunfig.toml con preload tests/preload.ts: variables falsas (ENV=PROD, DATABASE_URL a puerto cerrado, GEMINI_API_KEY=test), db y runInTransaction de src/lib/client.ts sobre PGlite en memoria, migraciones de drizzle/ con pg_trgm y uuidv7() solo en tests/. Producción sigue con postgres-js.",
       "doneWhen": "bun test pasa sin .env; las tablas existen; words recibe UUID por defecto; index.ts con DATABASE_URL inválida falla como hoy.",
       "verify": "env -u DATABASE_URL bun test; bun run typecheck",
@@ -136,7 +136,7 @@
         "F010"
       ],
       "estimateMin": 60,
-      "result": "",
+      "result": "`env -u DATABASE_URL bun test` → 10 tests OK (tablas y 8 migraciones aplicadas en PGlite, UUID por defecto en words, pg_trgm, rollback de runInTransaction, /status sobre PGlite, index.ts con DATABASE_URL a puerto cerrado sale con 1 y ECONNREFUSED). `bun run typecheck` y ./init.sh OK.",
       "blockedReason": "",
       "evidence": []
     },
@@ -497,6 +497,18 @@
       "date": "2026-11-30",
       "task": "T001",
       "text": "typescript pasa de peerDependency a devDependency (^5.9.3, la versión ya instalada) y se elimina el bloque peerDependencies; @electric-sql/pglite ^0.6.1 como devDependency. El código ya tipaba sin errores con el tsconfig actual, así que no se ha tocado código."
+    },
+    {
+      "id": "D002",
+      "date": "2026-11-30",
+      "task": "T002",
+      "text": "src/lib/client.ts se sustituye en los tests con mock.module de Bun desde tests/preload.ts por tests/support/pglite-client.ts (mismas exportaciones db y runInTransaction); producción no cambia. El preload crea una vez una base PGlite migrada como plantilla y cada base nueva es un clone() de ella; los archivos de test que necesiten base limpia llaman a useFreshDatabase(). PGlite 0.6.1 (PostgreSQL 19) ya trae uuidv7(); la función SQL de reserva solo se crea si falta."
+    },
+    {
+      "id": "D003",
+      "date": "2026-11-30",
+      "task": "T002",
+      "text": "init.sh ahora falla si falla el typecheck o el contract --check: con `set -e`, `cmd && echo` no paraba el script."
     }
   ],
   "pending": [

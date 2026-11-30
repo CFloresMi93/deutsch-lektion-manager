@@ -33,4 +33,5 @@ REST API for Carlos's German vocabulary Unity app (`CFloresMi93/deutsch-lektion-
 - `ENV` defaults to `LOC`, which makes `src/lib/logger.ts` use the `pino-pretty` transport, which is not installed: importing the app crashes. Always set `ENV` (PROD or DEV) outside Carlos's machine.
 - `postgres()` in `src/lib/client.ts` connects lazily, so importing `src/app.ts` alone opens no connection; `/health` works without a DB.
 - `.gitignore` line `drizzle/# Logs` does not actually ignore `drizzle/` (migrations are tracked).
+- Tests: `tests/preload.ts` mocks `src/lib/client.ts` with `tests/support/pglite-client.ts` (PGlite). Clean DB per file: `beforeAll(() => useFreshDatabase())`. Under PGlite, `db.execute()` returns `{ rows }`.
 - PoW `DIFFICULTY = 5` in `src/services/pow.service.ts` must not change; tests inject a lower one.

@@ -12,11 +12,13 @@ bun install --frozen-lockfile >/dev/null 2>&1 || bun install >/dev/null
 echo "OK deps installed"
 
 if grep -q '"typecheck"' package.json; then
-  bun run typecheck >/dev/null && echo "OK typecheck"
+  bun run typecheck >/dev/null || { echo "FAIL: typecheck"; exit 1; }
+  echo "OK typecheck"
 fi
 
 if grep -q '"contract"' package.json; then
-  bun run contract --check && echo "OK contract up to date"
+  bun run contract --check || { echo "FAIL: contract out of date"; exit 1; }
+  echo "OK contract up to date"
 fi
 
 export ENV=PROD

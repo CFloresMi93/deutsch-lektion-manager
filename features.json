@@ -5,7 +5,7 @@
     "phase": "P0",
     "description": "Sin DATABASE_URL definida y sin .env en la carpeta, `bun test` termina con 0.",
     "verify": "env -u DATABASE_URL bun test (sin .env) sale con 0",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F002",
@@ -21,7 +21,7 @@
     "phase": "P0",
     "description": "Las migraciones de drizzle/ se aplican completas en PGlite y existen las tablas users, collections, collection_words, user_collections_saved, words, meanings, nouns, verbs, verb_prepositions, adjectives, prepositions y conjunctions.",
     "verify": "bun test tests/db.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F004",
@@ -29,7 +29,7 @@
     "phase": "P0",
     "description": "Una fila insertada en words sin id recibe un UUID válido por defecto (uuidv7 de los tests si PGlite no la trae).",
     "verify": "bun test tests/db.test.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F005",
@@ -77,7 +77,7 @@
     "phase": "P0",
     "description": "index.ts y src/lib/client.ts siguen usando postgres-js con DATABASE_URL fuera de los tests: arrancar con un DATABASE_URL inválido falla igual que hoy.",
     "verify": "bun test tests/production-client.test.ts (lanza index.ts en subproceso con DATABASE_URL inválida y espera salida 1)",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F011",

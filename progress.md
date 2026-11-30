@@ -269,3 +269,17 @@
 - `bun test tests/contract/check.test.ts` → 7 OK. `env -u DATABASE_URL bun test` → 131 OK. `bun run typecheck` → 0. `bun run contract --check` → 0. `./init.sh` → SMOKE OK. `bun run escenario` → OK.
 - A mano: campo extra en `collectionSummarySchema` sin regenerar → `--check` sale con 1 y lista `components.schemas.CollectionSummary: differs` y `GET /collections: uses changed schema CollectionSummary` (cambio deshecho).
 - F026 vuelve a `true`.
+
+## 2026-12-01 — Iteración 18 (eval P1)
+
+### Verificación
+- `bun run typecheck` → 0. `env -u DATABASE_URL bun test` → 131 OK. `bun run contract --check` → 0. `./init.sh` → SMOKE OK. `bun run escenario` → OK.
+- `--check` a mano: cambio anidado en `VerbPreposition` y cambio en `Status` sin regenerar → sale con 1 y nombra las rutas afectadas (cambios deshechos).
+- Script propio (borrado) sobre PGlite con `assertMatchesContract`: propiedad en erase-word/PATCH/DELETE/POST words, `authorName`, 404 de `/openapi.json` y `/contract`, pares del contrato = `app.routes`, `info` → 15 OK, 0 fallos.
+
+### Resultado: EVAL_PASS
+- Todas las features de P1 siguen en `true`. Informe: `docs/progreso/P1-20261201-0050/README.md`.
+- Siguen abiertos N001–N006; P1 no tiene features `byCarlos`.
+
+### Notas para la siguiente iteración
+- Siguiente fase: P2 (comunidad).

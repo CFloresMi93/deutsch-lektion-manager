@@ -358,7 +358,7 @@
     "phase": "P2",
     "description": "El escenario automático hace el recorrido de la demo de P2 (buscar, enlazar, ver con owner: false, quitar) y lo imprime paso a paso.",
     "verify": "Evaluación: bun run escenario; revisar las líneas OK de los pasos de comunidad",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F046",

@@ -325,3 +325,15 @@
 
 ### Notas para la siguiente iteración
 - Queda T018 (recorrido de comunidad en el escenario, AC-COM-13). AC-COM-12 (F044) ya está en `true`.
+
+## 2026-12-01 — Iteración 22 (build T018)
+
+### Cambios
+- `scripts/escenario.ts`: cuatro pasos nuevos de comunidad tras el recorrido de colecciones. Ben busca con `GET /collections/community?q=verk` la colección «Verkehr» de Anna (`saved: false`), la enlaza con `POST /collections/:id/save`, la ve en `GET /collections` con `owner: false` (y `saved: true` en community) y la quita con `DELETE /collections/:id/save`; se comprueba que deja de salir para Ben y que la de Anna sigue con sus palabras.
+
+### Verificación
+- `bun run escenario` → 12 líneas OK y `ESCENARIO OK` (salida 0). `env -u DATABASE_URL bun test` → 156 OK. `bun run typecheck` → 0. `./init.sh` → SMOKE OK.
+- F045 pasa a `true`.
+
+### Notas para la siguiente iteración
+- Todas las tareas de P2 están hechas: toca la evaluación de P2.

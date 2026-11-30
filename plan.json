@@ -495,7 +495,7 @@
       "title": "Escenario automático con el recorrido de comunidad",
       "phase": "P2",
       "category": "infra",
-      "status": "todo",
+      "status": "done",
       "includes": "Amplía `bun run escenario` con la demo de P2: buscar la colección de otro usuario, enlazarla, verla en GET /collections con owner: false y quitarla, con una línea OK por paso.",
       "doneWhen": "bun run escenario sale con 0 e imprime los pasos de comunidad.",
       "verify": "bun run escenario; ./init.sh",
@@ -506,7 +506,7 @@
         "F045"
       ],
       "estimateMin": 30,
-      "result": "",
+      "result": "bun run escenario → ESCENARIO OK con 4 pasos de comunidad (buscar con q=verk, enlazar, ver con owner: false y saved: true, quitar sin tocar la colección de Anna); suite 156 OK; typecheck 0; init.sh SMOKE OK.",
       "blockedReason": "",
       "evidence": []
     }

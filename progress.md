@@ -140,3 +140,13 @@
 ### Notas para la siguiente iteración
 - `init.sh` aún no ejecuta `contract --check` porque no existe el script `contract` (llega en P1).
 - P2 (AC-COM-13) tendrá que ampliar `scripts/escenario.ts` con buscar, enlazar, ver con `owner: false` y quitar.
+
+## 2026-12-01 — Iteración 9 (eval P0)
+
+### Verificación
+- `env -u DATABASE_URL bun test` → 90 OK. `bun run typecheck` → 0. `./init.sh` → SMOKE OK. `bun run escenario` → 8 OK.
+- Revisados los tests de F001–F014: aserciones reales, tabla de rutas igual a `app.routes`, red bloqueada incluso con `DATABASE_URL` externa en el entorno.
+- Resultado: EVAL_PASS. Informe en `docs/progreso/P0-20261201-0014/README.md`.
+
+### Notas para la siguiente iteración
+- Siguiente: P1 (T009 contrato). N001–N004 siguen abiertos para Carlos.

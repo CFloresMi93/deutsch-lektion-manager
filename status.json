@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-01T09:41:40.665Z",
-  "iteration": 1,
+  "iteration": 2,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T022",
+    "title": "Arreglar la línea rota de drizzle/ en .gitignore",
+    "phase": "P2"
+  },
+  "iterationStartedAt": "2026-12-01T09:43:43.196Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "He terminado T021: un cuerpo JSON vacío o mal formado ya responde 400 con el mismo cuerpo que los demás errores de validación, y no 500. El cambio está en un solo sitio, `app.onError`. También he actualizado la descripción del 400 en el contrato y regenerado `contract/openapi.json`.\nEl test nuevo cubre las 11 rutas que reciben JSON: antes fallaba y ahora pasa. Están en verde la suite completa (186 tests), el typecheck, la comprobación del contrato, el smoke y el escenario. El commit está subido a `dev`.\nFalta T022 (la línea de `.gitignore`) y después la evaluación de P2. N007 sigue abierto: si quieres un `code` en los 400 de validación, dímelo.",
   "head": "3a19221dd9b7665ba75ef5a0def3861c9e26d753",
-  "updated": "2026-12-01T09:43:39.314Z"
+  "updated": "2026-12-01T09:43:43.196Z"
 }

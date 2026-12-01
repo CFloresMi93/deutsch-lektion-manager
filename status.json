@@ -5,13 +5,13 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-01T09:41:40.665Z",
-  "iteration": 2,
-  "mode": "build",
+  "iteration": 3,
+  "mode": "eval",
   "model": "opus",
   "task": null,
-  "iterationStartedAt": null,
+  "iterationStartedAt": "2026-12-01T09:44:45.854Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "Hecho T022: la línea rota `drizzle/# Logs` del `.gitignore` ahora es solo `# Logs` y he quitado de `CLAUDE.md` la nota sobre esa línea. Las migraciones de `drizzle/` siguen en git.\nLo he comprobado: el `.gitignore` ya no menciona `drizzle/`, git no ignora los `.sql` de esa carpeta, el typecheck da 0, pasan los 186 tests y el smoke check da SMOKE OK. F049 pasa a `true` y el cambio está subido a `dev`.\nLo siguiente es evaluar P2, que ya no tiene tareas pendientes. Sigue abierta tu decisión N007.",
   "head": "035cd84313118cd15a8b48f4febfc3e32d64733f",
-  "updated": "2026-12-01T09:44:41.948Z"
+  "updated": "2026-12-01T09:44:45.854Z"
 }

@@ -527,6 +527,42 @@
       "result": "Runner compartido en src/lib/transaction.ts (createTransactionRunner) usado por client.ts y pglite-client.ts. tests/lib/transaction.test.ts (4 OK) y tests/api/enrich-rollback.test.ts (2 OK: fallo en preposiciones → 500 y ninguna palabra guardada). Suite 162 OK, typecheck 0, contract --check 0, SMOKE OK, ESCENARIO OK.",
       "blockedReason": "",
       "evidence": []
+    },
+    {
+      "id": "T021",
+      "title": "Cuerpo JSON vacío o mal formado responde 400",
+      "phase": "P2",
+      "category": "core",
+      "status": "todo",
+      "includes": "Hacer que un cuerpo JSON vacío o mal formado en las rutas con zValidator('json', …) responda 400 con el mismo cuerpo que los demás errores de validación (validationErrorBody: success false, error ZodError) en vez del 500 de app.onError; lo más sencillo es una solución central (p. ej. un validador json compartido en src/validators o un caso en app.onError para el error de parseo), sin tocar cada controller. Actualizar src/contract (el 400 de validación ya lo declara defineRoute; quitar cualquier mención al 500 por JSON mal formado) y regenerar contract/openapi.json.",
+      "doneWhen": "Cuerpo vacío y JSON mal formado responden 400 validationErrorBody en todas las rutas con validador json; ningún otro comportamiento cambia; la suite completa pasa.",
+      "verify": "Test primero: tests/api/malformed-json.test.ts recorre las rutas con validador json (cuerpo vacío y '{mal') con apiRequest() → 400; luego env -u DATABASE_URL bun test; bun run typecheck; bun run contract && bun run contract --check; ./init.sh; bun run escenario.",
+      "dependsOn": [],
+      "features": [
+        "F048"
+      ],
+      "estimateMin": 40,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
+    },
+    {
+      "id": "T022",
+      "title": "Arreglar la línea rota de drizzle/ en .gitignore",
+      "phase": "P2",
+      "category": "core",
+      "status": "todo",
+      "includes": "En .gitignore, sustituir la línea «drizzle/# Logs» por «# Logs» (sin entrada drizzle/). Quitar de CLAUDE.md el aprendizaje sobre esa línea. Sin tocar drizzle/ ni el esquema.",
+      "doneWhen": "El .gitignore ya no menciona drizzle/ y el comentario # Logs está en su línea; las migraciones siguen versionadas.",
+      "verify": "grep -n drizzle .gitignore (vacío); git check-ignore -v drizzle/nueva.sql (no ignorado); git ls-files drizzle | head; ./init.sh.",
+      "dependsOn": [],
+      "features": [
+        "F049"
+      ],
+      "estimateMin": 10,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
     }
   ],
   "decisions": [
@@ -667,6 +703,12 @@
       "date": "2026-12-01",
       "task": "T020",
       "text": "createTransactionRunner(getRoot, storage) recibe una función que devuelve la base raíz (no la base en sí) porque en los tests la base PGlite cambia en cada archivo. Dentro de una transacción usa tx.transaction(), que en postgres-js es un savepoint nativo (client.savepoint) y en PGlite un SAVEPOINT de Drizzle. El proxy db de cada cliente se queda como estaba."
+    },
+    {
+      "id": "D024",
+      "date": "2026-12-01",
+      "task": "T021",
+      "text": "N005 pide el 400 «con el mismo formato y code que los demás errores de validación», pero los errores del validador no llevan code: su cuerpo es el de @hono/zod-validator (validationErrorBody). El JSON vacío o mal formado responderá con ese mismo cuerpo. T021 y T022 van en P2 porque el roadmap no tiene más fases."
     }
   ],
   "pending": [
@@ -678,9 +720,9 @@
       "task": "",
       "keys": [],
       "opened": "2026-11-30",
-      "status": "open",
-      "resolution": "",
-      "resolved": ""
+      "status": "resolved",
+      "resolution": "Carlos: las migraciones van en git; se quita la entrada rota drizzle/ del .gitignore (T022) y la spec ya está corregida.",
+      "resolved": "2026-12-01"
     },
     {
       "id": "N002",
@@ -702,9 +744,9 @@
       "task": "T004",
       "keys": [],
       "opened": "2026-12-01",
-      "status": "open",
-      "resolution": "",
-      "resolved": ""
+      "status": "resolved",
+      "resolution": "Carlos: se queda así (contiene el texto, primero las que empiezan por él).",
+      "resolved": "2026-12-01"
     },
     {
       "id": "N004",
@@ -714,9 +756,9 @@
       "task": "T006",
       "keys": [],
       "opened": "2026-12-01",
-      "status": "open",
-      "resolution": "",
-      "resolved": ""
+      "status": "resolved",
+      "resolution": "Carlos: correcto; las rutas sin entrada que validar solo tienen su caso 2xx.",
+      "resolved": "2026-12-01"
     },
     {
       "id": "N005",
@@ -726,9 +768,9 @@
       "task": "T009",
       "keys": [],
       "opened": "2026-12-01",
-      "status": "open",
-      "resolution": "",
-      "resolved": ""
+      "status": "resolved",
+      "resolution": "Carlos: cuerpo JSON vacío o mal formado → 400 como los demás errores de validación (T021, F048).",
+      "resolved": "2026-12-01"
     },
     {
       "id": "N006",
@@ -736,6 +778,18 @@
       "text": "colecciones.md pide para erase-word «el mismo code y mensaje que hoy usan PATCH y DELETE», pero son distintos (COLLECTION_NOT_UPDATED / COLLECTION_NOT_REMOVE). He usado el de DELETE (COLLECTION_NOT_REMOVE, «Collection cannot be removed»); POST /collections/:id/words sigue con COLLECTION_NOT_FOUND. Si prefieres un único código para todas las escrituras, dímelo.",
       "phase": "P1",
       "task": "T012",
+      "keys": [],
+      "opened": "2026-12-01",
+      "status": "resolved",
+      "resolution": "Carlos: cada ruta conserva su código actual.",
+      "resolved": "2026-12-01"
+    },
+    {
+      "id": "N007",
+      "kind": "spec-issue",
+      "text": "En N005 pides el 400 «con el mismo formato y code que los demás errores de validación», pero esos errores (los de @hono/zod-validator) no llevan code: su cuerpo es { success: false, error: { name: \"ZodError\", message } }. Usaré ese mismo cuerpo para el JSON vacío o mal formado. Si quieres además un code (y para todos los 400 de validación), dímelo.",
+      "phase": "P2",
+      "task": "T021",
       "keys": [],
       "opened": "2026-12-01",
       "status": "open",

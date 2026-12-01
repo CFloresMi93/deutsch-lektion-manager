@@ -388,3 +388,24 @@
 
 ### Needs Carlos
 - Siguen abiertos N001, N003, N004, N005 y N006.
+
+## 2026-12-01 — Iteración 27 (plan)
+
+### Cambios
+- `FEEDBACK.md` procesado:
+  - «[N001] Las migraciones de drizzle/ deben estar en git…» → N001 cerrado; F049 y T022 (quitar la línea rota `drizzle/# Logs` del `.gitignore`, dejar `# Logs` solo).
+  - «[N003] Dejarlo así…» → N003 cerrado, sin trabajo.
+  - «[N004] Correcto como está…» → N004 cerrado, sin trabajo.
+  - «[N005] Sí: un cuerpo JSON vacío o mal formado debe responder 400…» → N005 cerrado; F048 y T021 (400 central, contrato y tests).
+  - «[N006] Dejarlo como está…» → N006 cerrado, sin trabajo.
+- Cambio en `specs/01-architecture.md`: la nota sobre `.gitignore` ahora dice que las migraciones van en git; ningún criterio de aceptación nuevo ni cambiado. Todos los AC de las specs tienen feature.
+- D024: T021 y T022 en P2 (el roadmap no tiene más fases).
+
+### Spec issues
+- N005 pide el mismo «code» que los demás errores de validación, pero esos no llevan code (cuerpo de @hono/zod-validator). Lectura elegida: mismo cuerpo `validationErrorBody`. Abierto como N007.
+
+### Needs Carlos
+- N007 (ver arriba).
+
+### Notas para la siguiente iteración
+- Build T022 (rápida) y T021 (test primero: `tests/api/malformed-json.test.ts`); después, evaluación de P2.

@@ -376,5 +376,23 @@
     "description": "Un runInTransaction anidado (por ejemplo POST /words/enrich, que llama a wordsService.insertRaw dentro de su transacción) reutiliza la transacción activa como savepoint: si falla un paso posterior, también se deshacen las palabras insertadas por la transacción interna.",
     "verify": "bun test tests/lib/transaction.test.ts; env -u DATABASE_URL bun test; bun run typecheck",
     "passes": true
+  },
+  {
+    "id": "F048",
+    "spec": "FEEDBACK.md [N005]",
+    "phase": "P2",
+    "source": "feedback",
+    "description": "Un POST/PATCH/DELETE con content-type application/json y cuerpo vacío o JSON mal formado responde 400 con el mismo formato que los demás errores de validación (el cuerpo de @hono/zod-validator, validationErrorBody), no 500; el contrato y los tests lo recogen.",
+    "verify": "Test de API con cuerpo vacío y con JSON mal formado en al menos una ruta con validador json → 400 validationErrorBody vía apiRequest(); env -u DATABASE_URL bun test; bun run typecheck; bun run contract --check",
+    "passes": false
+  },
+  {
+    "id": "F049",
+    "spec": "FEEDBACK.md [N001]",
+    "phase": "P2",
+    "source": "feedback",
+    "description": "El .gitignore no tiene la entrada rota «drizzle/# Logs»: el comentario «# Logs» queda en su propia línea y drizzle/ no se ignora; las migraciones siguen en git.",
+    "verify": "grep -n 'drizzle' .gitignore no devuelve nada; grep -n '^# Logs$' .gitignore encuentra la línea; git check-ignore drizzle/0000_x.sql no lo ignora; git ls-files drizzle sigue listando las migraciones",
+    "passes": false
   }
 ]

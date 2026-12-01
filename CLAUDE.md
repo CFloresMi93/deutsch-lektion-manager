@@ -32,7 +32,6 @@ REST API for Carlos's German vocabulary Unity app (`CFloresMi93/deutsch-lektion-
 - Never read `.env` / `dev.env`. Tests and scripts set fake env: `ENV=PROD`, `DATABASE_URL=postgres://test@127.0.0.1:1/test`, `GEMINI_API_KEY=test`.
 - `ENV` defaults to `LOC`, which makes `src/lib/logger.ts` use the `pino-pretty` transport, which is not installed: importing the app crashes. Always set `ENV` (PROD or DEV) outside Carlos's machine.
 - `postgres()` in `src/lib/client.ts` connects lazily, so importing `src/app.ts` alone opens no connection; `/health` works without a DB.
-- `.gitignore` line `drizzle/# Logs` does not actually ignore `drizzle/` (migrations are tracked).
 - Tests: `tests/preload.ts` mocks `src/lib/client.ts` with `tests/support/pglite-client.ts` (PGlite). Clean DB per file: `beforeAll(() => useFreshDatabase())`. Under PGlite, `db.execute()` returns `{ rows }`.
 - PoW `DIFFICULTY = 5` in `src/services/pow.service.ts` must not change; tests inject a lower one.
 - Tests: seeds in `tests/fixtures/words.ts`; `tests/support/seed.ts` `seedWords()` (ids by word) and `createCollection()`; `tests/support/auth.ts` `createUser()` (known password).

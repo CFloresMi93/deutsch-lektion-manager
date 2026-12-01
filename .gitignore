@@ -39,7 +39,7 @@ docker-compose.yml
 
 pgData/
 bbdd.docker-compose.yml
-drizzle/# Logs
+# Logs
 logs
 *.log
 npm-debug.log*

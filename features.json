@@ -393,6 +393,6 @@
     "source": "feedback",
     "description": "El .gitignore no tiene la entrada rota «drizzle/# Logs»: el comentario «# Logs» queda en su propia línea y drizzle/ no se ignora; las migraciones siguen en git.",
     "verify": "grep -n 'drizzle' .gitignore no devuelve nada; grep -n '^# Logs$' .gitignore encuentra la línea; git check-ignore drizzle/0000_x.sql no lo ignora; git ls-files drizzle sigue listando las migraciones",
-    "passes": false
+    "passes": true
   }
 ]

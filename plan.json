@@ -551,7 +551,7 @@
       "title": "Arreglar la línea rota de drizzle/ en .gitignore",
       "phase": "P2",
       "category": "core",
-      "status": "todo",
+      "status": "done",
       "includes": "En .gitignore, sustituir la línea «drizzle/# Logs» por «# Logs» (sin entrada drizzle/). Quitar de CLAUDE.md el aprendizaje sobre esa línea. Sin tocar drizzle/ ni el esquema.",
       "doneWhen": "El .gitignore ya no menciona drizzle/ y el comentario # Logs está en su línea; las migraciones siguen versionadas.",
       "verify": "grep -n drizzle .gitignore (vacío); git check-ignore -v drizzle/nueva.sql (no ignorado); git ls-files drizzle | head; ./init.sh.",
@@ -560,7 +560,7 @@
         "F049"
       ],
       "estimateMin": 10,
-      "result": "",
+      "result": "La línea «drizzle/# Logs» del .gitignore pasa a «# Logs»; quitado el aprendizaje de CLAUDE.md. grep drizzle .gitignore vacío; git check-ignore no ignora drizzle/*.sql; git ls-files drizzle lista las migraciones; typecheck 0, bun test 186 OK, ./init.sh SMOKE OK.",
       "blockedReason": "",
       "evidence": []
     }

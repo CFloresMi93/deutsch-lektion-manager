@@ -426,3 +426,20 @@
 
 ### Notas para la siguiente iteración
 - Queda T022 (`.gitignore`); después, evaluación de P2.
+
+## 2026-12-01 — Iteración 29 (build T022)
+
+### Cambios
+- `.gitignore`: la línea rota `drizzle/# Logs` pasa a `# Logs` (sin entrada `drizzle/`). Las migraciones siguen versionadas.
+- `CLAUDE.md`: quitado el aprendizaje sobre esa línea.
+
+### Verificación
+- `grep -n drizzle .gitignore` → vacío; `grep -n '^# Logs$' .gitignore` → línea 42; `git check-ignore drizzle/0000_x.sql` → no ignorado (salida 1); `git ls-files drizzle` sigue listando las migraciones.
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 186 OK; `./init.sh` → SMOKE OK.
+- F049 pasa a `true`.
+
+### Needs Carlos
+- Sigue abierto N007.
+
+### Notas para la siguiente iteración
+- P2 sin tareas pendientes: toca la evaluación de P2.

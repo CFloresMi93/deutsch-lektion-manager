@@ -5,13 +5,13 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-01T09:22:47.616Z",
-  "iteration": 0,
-  "mode": null,
-  "model": null,
+  "iteration": 1,
+  "mode": "plan",
+  "model": "opus",
   "task": null,
-  "iterationStartedAt": null,
+  "iterationStartedAt": "2026-12-01T09:22:51.271Z",
   "lastStatus": null,
   "lastSummary": "",
   "head": "c3a1d3ffb035a098cf558dc7d7fd9eda6945892e",
-  "updated": "2026-12-01T09:22:47.617Z"
+  "updated": "2026-12-01T09:22:51.271Z"
 }

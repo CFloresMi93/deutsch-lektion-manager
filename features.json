@@ -384,7 +384,7 @@
     "source": "feedback",
     "description": "Un POST/PATCH/DELETE con content-type application/json y cuerpo vacío o JSON mal formado responde 400 con el mismo formato que los demás errores de validación (el cuerpo de @hono/zod-validator, validationErrorBody), no 500; el contrato y los tests lo recogen.",
     "verify": "Test de API con cuerpo vacío y con JSON mal formado en al menos una ruta con validador json → 400 validationErrorBody vía apiRequest(); env -u DATABASE_URL bun test; bun run typecheck; bun run contract --check",
-    "passes": false
+    "passes": true
   },
   {
     "id": "F049",

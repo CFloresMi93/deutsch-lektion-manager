@@ -104,13 +104,18 @@ export function defineRoute(input: ContractRoute): ContractRoute {
     };
   }
 
+  // An empty or malformed JSON body gets the same validator body (app.onError)
+  const inputDescription = input.request?.json
+    ? "Invalid input (also an empty or malformed JSON body)"
+    : "Invalid input";
+
   if (hasInput && input.auth) {
     responses[400] = {
-      description: "Invalid input, or malformed API key",
+      description: `${inputDescription}, or malformed API key`,
       schema: z.union([validationErrorBody, messageBody]),
     };
   } else if (hasInput) {
-    responses[400] = { description: "Invalid input", schema: validationErrorBody };
+    responses[400] = { description: inputDescription, schema: validationErrorBody };
   } else if (input.auth) {
     responses[400] = { description: "Malformed API key", schema: messageBody };
   }

@@ -409,3 +409,20 @@
 
 ### Notas para la siguiente iteración
 - Build T022 (rápida) y T021 (test primero: `tests/api/malformed-json.test.ts`); después, evaluación de P2.
+
+## 2026-12-01 — Iteración 28 (build T021)
+
+### Cambios
+- `src/app.ts`: `app.onError` reconoce el `HTTPException` 400 «Malformed JSON in request body» que lanza el validador json de Hono (cuerpo vacío o mal formado) y responde 400 con `{ success: false, error: ZodError }` (un issue `custom` con ese mensaje), el mismo cuerpo que @hono/zod-validator. Nada más cambia (D025).
+- `src/contract/routes.ts`: la descripción del 400 en las rutas con cuerpo JSON lo menciona; `contract/openapi.json` regenerado. No había ninguna mención a un 500 por JSON mal formado.
+- Test nuevo `tests/api/malformed-json.test.ts`: recorre todas las rutas del contrato con `request.json` (11) con cuerpo vacío y `{mal` vía `apiRequest()` → 400; y un cuerpo JSON válido pero incorrecto sigue dando el 400 de siempre.
+
+### Verificación
+- El test nuevo fallaba antes del cambio (500) y pasa después. `env -u DATABASE_URL bun test` → 186 OK. `bun run typecheck` → 0. `bun run contract --check` → 0. `./init.sh` → SMOKE OK. `bun run escenario` → ESCENARIO OK.
+- F048 pasa a `true`.
+
+### Needs Carlos
+- Sigue abierto N007 (si quieres un `code` en los 400 de validación).
+
+### Notas para la siguiente iteración
+- Queda T022 (`.gitignore`); después, evaluación de P2.

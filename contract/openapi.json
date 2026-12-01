@@ -1320,7 +1320,7 @@
                 }
               }
             },
-            "description": "Invalid input, or malformed API key"
+            "description": "Invalid input (also an empty or malformed JSON body), or malformed API key"
           },
           "401": {
             "content": {
@@ -1586,7 +1586,7 @@
                 }
               }
             },
-            "description": "Invalid input, or malformed API key"
+            "description": "Invalid input (also an empty or malformed JSON body), or malformed API key"
           },
           "401": {
             "content": {
@@ -1949,7 +1949,7 @@
                 }
               }
             },
-            "description": "Invalid input, or malformed API key"
+            "description": "Invalid input (also an empty or malformed JSON body), or malformed API key"
           },
           "401": {
             "content": {
@@ -2654,7 +2654,7 @@
                 }
               }
             },
-            "description": "Invalid input, or malformed API key"
+            "description": "Invalid input (also an empty or malformed JSON body), or malformed API key"
           },
           "401": {
             "content": {
@@ -3240,7 +3240,7 @@
                 }
               }
             },
-            "description": "Invalid input, or malformed API key"
+            "description": "Invalid input (also an empty or malformed JSON body), or malformed API key"
           },
           "401": {
             "content": {
@@ -3634,7 +3634,7 @@
                 }
               }
             },
-            "description": "Invalid input"
+            "description": "Invalid input (also an empty or malformed JSON body)"
           },
           "401": {
             "content": {
@@ -3827,7 +3827,7 @@
                 }
               }
             },
-            "description": "Invalid input, or malformed API key"
+            "description": "Invalid input (also an empty or malformed JSON body), or malformed API key"
           },
           "401": {
             "content": {
@@ -4078,7 +4078,7 @@
                 }
               }
             },
-            "description": "Invalid input"
+            "description": "Invalid input (also an empty or malformed JSON body)"
           },
           "401": {
             "content": {
@@ -4612,7 +4612,7 @@
                 }
               }
             },
-            "description": "Invalid input, or malformed API key"
+            "description": "Invalid input (also an empty or malformed JSON body), or malformed API key"
           },
           "401": {
             "content": {
@@ -5097,7 +5097,7 @@
                 }
               }
             },
-            "description": "Invalid input, or malformed API key"
+            "description": "Invalid input (also an empty or malformed JSON body), or malformed API key"
           },
           "401": {
             "content": {
@@ -5778,7 +5778,7 @@
                 }
               }
             },
-            "description": "Invalid input, or malformed API key"
+            "description": "Invalid input (also an empty or malformed JSON body), or malformed API key"
           },
           "401": {
             "content": {

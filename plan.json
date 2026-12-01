@@ -533,7 +533,7 @@
       "title": "Cuerpo JSON vacío o mal formado responde 400",
       "phase": "P2",
       "category": "core",
-      "status": "todo",
+      "status": "done",
       "includes": "Hacer que un cuerpo JSON vacío o mal formado en las rutas con zValidator('json', …) responda 400 con el mismo cuerpo que los demás errores de validación (validationErrorBody: success false, error ZodError) en vez del 500 de app.onError; lo más sencillo es una solución central (p. ej. un validador json compartido en src/validators o un caso en app.onError para el error de parseo), sin tocar cada controller. Actualizar src/contract (el 400 de validación ya lo declara defineRoute; quitar cualquier mención al 500 por JSON mal formado) y regenerar contract/openapi.json.",
       "doneWhen": "Cuerpo vacío y JSON mal formado responden 400 validationErrorBody en todas las rutas con validador json; ningún otro comportamiento cambia; la suite completa pasa.",
       "verify": "Test primero: tests/api/malformed-json.test.ts recorre las rutas con validador json (cuerpo vacío y '{mal') con apiRequest() → 400; luego env -u DATABASE_URL bun test; bun run typecheck; bun run contract && bun run contract --check; ./init.sh; bun run escenario.",
@@ -542,7 +542,7 @@
         "F048"
       ],
       "estimateMin": 40,
-      "result": "",
+      "result": "tests/api/malformed-json.test.ts (22 casos: cuerpo vacío y «{mal» en las 11 rutas con validador json, vía apiRequest) falla antes con 500 y pasa después con 400 validationErrorBody. Suite completa 186 OK, typecheck 0, contract --check 0, SMOKE OK, ESCENARIO OK.",
       "blockedReason": "",
       "evidence": []
     },
@@ -709,6 +709,12 @@
       "date": "2026-12-01",
       "task": "T021",
       "text": "N005 pide el 400 «con el mismo formato y code que los demás errores de validación», pero los errores del validador no llevan code: su cuerpo es el de @hono/zod-validator (validationErrorBody). El JSON vacío o mal formado responderá con ese mismo cuerpo. T021 y T022 van en P2 porque el roadmap no tiene más fases."
+    },
+    {
+      "id": "D025",
+      "date": "2026-12-01",
+      "task": "T021",
+      "text": "El JSON vacío o mal formado se trata en app.onError: el HTTPException 400 «Malformed JSON in request body» del validador de Hono se responde con { success: false, error: ZodError } (un issue custom con ese mensaje), el mismo cuerpo que @hono/zod-validator. Una sola solución central, sin tocar routers ni controllers; el resto de errores sigue igual. El contrato solo cambia la descripción del 400 en las rutas con cuerpo JSON."
     }
   ],
   "pending": [

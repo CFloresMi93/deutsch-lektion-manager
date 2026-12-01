@@ -24,7 +24,7 @@ Se mantiene la estructura actual:
 ## Datos y persistencia
 - Producción y desarrollo: PostgreSQL de Carlos, con `DATABASE_URL` en su `.env` (el bucle nunca lo lee). Las migraciones están en `drizzle/` y las aplica `index.ts` al arrancar.
 - Tests: PGlite en memoria, una base nueva por archivo de test (o por test si hace falta), con las migraciones de `drizzle/` aplicadas. `pg_trgm` se carga con la extensión de PGlite (`@electric-sql/pglite/contrib/pg_trgm`). Si la versión de PGlite no trae la función `uuidv7()` (es de PostgreSQL 18), la preparación de los tests crea antes de migrar una función SQL `uuidv7()` compatible; esa función vive solo en `tests/`, nunca en `drizzle/`.
-- Sin cambios de esquema ni migraciones nuevas en esta versión. Si una tarea creyera necesitarlas, se para y lo apunta en «Needs Carlos». (Además, `.gitignore` ignora `drizzle/`: un archivo nuevo ahí no se subiría.)
+- Sin cambios de esquema ni migraciones nuevas en esta versión. Si una tarea creyera necesitarlas, se para y lo apunta en «Needs Carlos». Las migraciones de `drizzle/` van en git (`index.ts` las aplica al arrancar).
 - Entidades: `users`, `api_keys`, `words` con `meanings` y sus tablas por tipo (`nouns`, `verbs` con `verb_prepositions`, `adjectives`, `prepositions`, `conjunctions`), `collections`, `collection_words` y `user_collections_saved` (enlaces de comunidad, con borrado en cascada al borrar la colección o el usuario).
 
 ## Placeholders

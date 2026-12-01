@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-01T00:48:50.227Z",
-  "iteration": 0,
-  "mode": null,
-  "model": null,
-  "task": null,
-  "iterationStartedAt": null,
+  "iteration": 1,
+  "mode": "build",
+  "model": "opus",
+  "task": {
+    "id": "T020",
+    "title": "runInTransaction anidado reutiliza la transacción activa",
+    "phase": "P2"
+  },
+  "iterationStartedAt": "2026-12-01T00:48:53.618Z",
   "lastStatus": null,
   "lastSummary": "",
   "head": "cdda290c8bab3d882278b9bf2600405fd29c7c12",
-  "updated": "2026-12-01T00:48:50.228Z"
+  "updated": "2026-12-01T00:48:53.618Z"
 }

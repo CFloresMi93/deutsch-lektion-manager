@@ -801,6 +801,18 @@
       "status": "open",
       "resolution": "",
       "resolved": ""
+    },
+    {
+      "id": "N008",
+      "kind": "spec-issue",
+      "text": "Las specs dicen que los mensajes de la API siguen en inglés «como hoy», pero authGuard (código anterior al bucle) responde en español: «No se proporcionó una API Key», «Formato de API Key inválido». Lo dejo como está. ¿Lo pasamos a inglés? (la app de Unity podría depender del texto)",
+      "phase": "P2",
+      "task": "",
+      "keys": [],
+      "opened": "2026-12-01",
+      "status": "open",
+      "resolution": "",
+      "resolved": ""
     }
   ]
 }

@@ -443,3 +443,18 @@
 
 ### Notas para la siguiente iteración
 - P2 sin tareas pendientes: toca la evaluación de P2.
+
+## 2026-12-01 — Iteración 30 (eval P2)
+
+### Verificación
+- `bun run typecheck` → 0. `env -u DATABASE_URL bun test` → 186 OK. `bun run contract --check` → 0. `./init.sh` → SMOKE OK. `bun run escenario` → ESCENARIO OK.
+- Sondeo manual de T021 (cuerpo vacío, `{mal`, charset, sin content-type, `null`, `[]`, sin API key, ruta inexistente) y comprobación de T022 en `.gitignore`: todo correcto.
+
+### Resultado: EVAL_PASS
+- F033–F049 siguen en `true`. Informe: `docs/progreso/P2-20261201-1050/README.md`.
+
+### Spec issues
+- N008: `authGuard` responde en español aunque las specs dicen mensajes de la API en inglés «como hoy». Se deja como está.
+
+### Needs Carlos
+- N007 y N008 abiertos.

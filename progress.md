@@ -376,3 +376,15 @@
 
 ### Notas para la siguiente iteración
 - Todas las tareas de P2 hechas: toca evaluar P2 de nuevo.
+
+## 2026-12-01 — Iteración 26 (eval P2)
+
+### Verificación
+- `bun run typecheck` → 0. `env -u DATABASE_URL bun test` → 162 OK. `bun run contract --check` → 0. `./init.sh` → SMOKE OK. `bun run escenario` → ESCENARIO OK.
+- Sondeo manual con `scripts/support/offline-app.ts` (comodines, límites, guardar/quitar, edición ajena, borrado del autor, enrich de un verbo) y revisión del código de T020: todo correcto.
+
+### Resultado: EVAL_PASS
+- F033–F047 siguen en `true`. Informe: `docs/progreso/P2-20261201-0155/README.md`.
+
+### Needs Carlos
+- Siguen abiertos N001, N003, N004, N005 y N006.

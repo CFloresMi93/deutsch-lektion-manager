@@ -509,6 +509,24 @@
       "result": "bun run escenario → ESCENARIO OK con 4 pasos de comunidad (buscar con q=verk, enlazar, ver con owner: false y saved: true, quitar sin tocar la colección de Anna); suite 156 OK; typecheck 0; init.sh SMOKE OK.",
       "blockedReason": "",
       "evidence": []
+    },
+    {
+      "id": "T020",
+      "title": "runInTransaction anidado reutiliza la transacción activa",
+      "phase": "P2",
+      "category": "core",
+      "status": "todo",
+      "includes": "En src/lib/client.ts, runInTransaction comprueba txStorage.getStore(): si hay una transacción activa abre un savepoint sobre ella (active.transaction) en vez de una transacción nueva en otra conexión. Extrae la lógica a una función pequeña y compartida (p. ej. createTransactionRunner(rawDb, storage) en src/lib/) que usen tanto client.ts como tests/support/pglite-client.ts, para que los tests ejerciten el mismo código que producción. Sin migraciones ni cambios de esquema ni de rutas.",
+      "doneWhen": "Un test sobre PGlite demuestra que, con el runner compartido, un fallo después de un runInTransaction anidado deshace también lo insertado dentro; POST /words/enrich con fallo en las preposiciones no deja palabras sueltas; la suite completa pasa.",
+      "verify": "Escribir primero tests/lib/transaction.test.ts (anidado + fallo exterior → nada guardado; anidado con fallo interno capturado → el exterior sigue; sin anidar → igual que antes) y un caso en los tests de enrich; luego env -u DATABASE_URL bun test; bun run typecheck; bun run contract --check; ./init.sh; bun run escenario.",
+      "dependsOn": [],
+      "features": [
+        "F047"
+      ],
+      "estimateMin": 40,
+      "result": "",
+      "blockedReason": "",
+      "evidence": []
     }
   ],
   "decisions": [
@@ -637,6 +655,12 @@
       "date": "2026-12-01",
       "task": "T016",
       "text": "POST /collections/:id/save devuelve la colección con la forma de un elemento de GET /collections (incluye collectionWords, como ese listado) e inserta con ON CONFLICT DO NOTHING para ser idempotente; 404 COLLECTION_NOT_FOUND si no existe y 400 OWN_COLLECTION si es propia (se comprueba existencia antes que propiedad). DELETE /collections/:id/save devuelve la fila del enlace quitado { userId, collectionId } y 404 SAVED_COLLECTION_NOT_FOUND si no estaba enlazada o no existe. defineRoute combina ahora el 400 propio de una ruta con el 400 del validador/authGuard en una unión, en vez de pisarlo."
+    },
+    {
+      "id": "D022",
+      "date": "2026-12-01",
+      "task": "T020",
+      "text": "La respuesta de Carlos a N002 se planifica como T020 dentro de P2 (última fase del roadmap) en vez de abrir una fase nueva no prevista en specs/02-roadmap.md; la evaluación de P2 la cubrirá."
     }
   ],
   "pending": [
@@ -660,9 +684,9 @@
       "task": "T003",
       "keys": [],
       "opened": "2026-12-01",
-      "status": "open",
-      "resolution": "",
-      "resolved": ""
+      "status": "resolved",
+      "resolution": "Carlos dijo «Sí, adelante»: runInTransaction anidado reutilizará la transacción activa (T020, F047).",
+      "resolved": "2026-12-01"
     },
     {
       "id": "N003",

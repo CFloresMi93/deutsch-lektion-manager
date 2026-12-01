@@ -367,5 +367,14 @@
     "description": "Las tres rutas de comunidad están descritas en contract/openapi.json con sus respuestas.",
     "verify": "bun run contract --check; bun test tests/contract",
     "passes": true
+  },
+  {
+    "id": "F047",
+    "spec": "FEEDBACK.md [N002]",
+    "phase": "P2",
+    "source": "feedback",
+    "description": "Un runInTransaction anidado (por ejemplo POST /words/enrich, que llama a wordsService.insertRaw dentro de su transacción) reutiliza la transacción activa como savepoint: si falla un paso posterior, también se deshacen las palabras insertadas por la transacción interna.",
+    "verify": "bun test tests/lib/transaction.test.ts; env -u DATABASE_URL bun test; bun run typecheck",
+    "passes": false
   }
 ]

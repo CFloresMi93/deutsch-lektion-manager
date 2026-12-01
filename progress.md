@@ -350,3 +350,15 @@
 
 ### Notas para la siguiente iteración
 - Un script ad hoc que importe `offline-app.ts` necesita `process.exit()` al final (PGlite mantiene el proceso vivo).
+
+## 2026-12-01 — Iteración 24 (plan)
+
+### Cambios
+- `FEEDBACK.md` procesado: «[N002] Sí, adelante.» → N002 cerrado; feature F047 (`source: feedback`) y tarea T020 en P2: `runInTransaction` anidado reutiliza la transacción activa como savepoint, con la lógica compartida entre `src/lib/client.ts` y `tests/support/pglite-client.ts` (D022: va en P2 porque el roadmap no tiene más fases).
+- `specs/` sin cambios desde el último plan; todas las demás features en `true`.
+
+### Needs Carlos
+- Siguen abiertos N001, N003, N004, N005 y N006.
+
+### Notas para la siguiente iteración
+- Build T020, empezando por `tests/lib/transaction.test.ts`; después, evaluación de P2 de nuevo.

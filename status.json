@@ -8,14 +8,10 @@
   "iteration": 2,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T022",
-    "title": "Arreglar la línea rota de drizzle/ en .gitignore",
-    "phase": "P2"
-  },
-  "iterationStartedAt": "2026-12-01T09:43:43.196Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "He terminado T021: un cuerpo JSON vacío o mal formado ya responde 400 con el mismo cuerpo que los demás errores de validación, y no 500. El cambio está en un solo sitio, `app.onError`. También he actualizado la descripción del 400 en el contrato y regenerado `contract/openapi.json`.\nEl test nuevo cubre las 11 rutas que reciben JSON: antes fallaba y ahora pasa. Están en verde la suite completa (186 tests), el typecheck, la comprobación del contrato, el smoke y el escenario. El commit está subido a `dev`.\nFalta T022 (la línea de `.gitignore`) y después la evaluación de P2. N007 sigue abierto: si quieres un `code` en los 400 de validación, dímelo.",
-  "head": "3a19221dd9b7665ba75ef5a0def3861c9e26d753",
-  "updated": "2026-12-01T09:43:43.196Z"
+  "lastSummary": "Hecho T022: la línea rota `drizzle/# Logs` del `.gitignore` ahora es solo `# Logs` y he quitado de `CLAUDE.md` la nota sobre esa línea. Las migraciones de `drizzle/` siguen en git.\nLo he comprobado: el `.gitignore` ya no menciona `drizzle/`, git no ignora los `.sql` de esa carpeta, el typecheck da 0, pasan los 186 tests y el smoke check da SMOKE OK. F049 pasa a `true` y el cambio está subido a `dev`.\nLo siguiente es evaluar P2, que ya no tiene tareas pendientes. Sigue abierta tu decisión N007.",
+  "head": "035cd84313118cd15a8b48f4febfc3e32d64733f",
+  "updated": "2026-12-01T09:44:41.948Z"
 }

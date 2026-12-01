@@ -9,9 +9,9 @@
   "mode": "eval",
   "model": "opus",
   "task": null,
-  "iterationStartedAt": "2026-12-01T09:44:45.854Z",
-  "lastStatus": "TASK_DONE",
-  "lastSummary": "Hecho T022: la línea rota `drizzle/# Logs` del `.gitignore` ahora es solo `# Logs` y he quitado de `CLAUDE.md` la nota sobre esa línea. Las migraciones de `drizzle/` siguen en git.\nLo he comprobado: el `.gitignore` ya no menciona `drizzle/`, git no ignora los `.sql` de esa carpeta, el typecheck da 0, pasan los 186 tests y el smoke check da SMOKE OK. F049 pasa a `true` y el cambio está subido a `dev`.\nLo siguiente es evaluar P2, que ya no tiene tareas pendientes. Sigue abierta tu decisión N007.",
-  "head": "035cd84313118cd15a8b48f4febfc3e32d64733f",
-  "updated": "2026-12-01T09:44:45.854Z"
+  "iterationStartedAt": null,
+  "lastStatus": "EVAL_PASS",
+  "lastSummary": "He vuelto a evaluar P2 después de T021 (un cuerpo JSON vacío o mal formado ahora da 400) y T022 (arreglo del `.gitignore`). Todo pasa: typecheck, 186 tests sin fallos, contrato al día, comprobación de arranque (`./init.sh`) y escenario automático. A mano, todos los casos límite del JSON mal formado dan 400 con el formato de siempre. El informe está en `docs/progreso/P2-20261201-1050/README.md`.\nAbro N008 (menor): `authGuard` responde en español («No se proporcionó una API Key», «Formato de API Key inválido»), aunque las especificaciones dicen que los mensajes de la API van en inglés. Lo dejo como está porque la app de Unity podría depender de ese texto; dime si lo cambio. N007 (si quieres un `code` en los 400 de validación) sigue abierto.\nP2 aprobada; el script pasará `dev` a `main`.",
+  "head": "f9704900fdf3f90339c8edfc76b16ef4d4403445",
+  "updated": "2026-12-01T09:48:34.841Z"
 }

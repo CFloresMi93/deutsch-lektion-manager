@@ -362,3 +362,17 @@
 
 ### Notas para la siguiente iteración
 - Build T020, empezando por `tests/lib/transaction.test.ts`; después, evaluación de P2 de nuevo.
+
+## 2026-12-01 — Iteración 25 (build T020)
+
+### Cambios
+- `src/lib/transaction.ts`: `createTransactionRunner(getRoot, storage)`; si hay transacción activa en el `AsyncLocalStorage`, abre un savepoint sobre ella en vez de otra transacción en otra conexión (D023).
+- `src/lib/client.ts` y `tests/support/pglite-client.ts` usan ese mismo runner: los tests ejercitan el código de producción. Sin migraciones, esquema ni rutas.
+- Tests: `tests/lib/transaction.test.ts` (anidado + fallo exterior → nada guardado; fallo interno capturado → el exterior sigue; sin anidar → igual que antes; los dos clientes usan el runner) y `tests/api/enrich-rollback.test.ts` (`POST /words/enrich` con fallo en las preposiciones → 500 y ninguna palabra suelta; después la misma petición guarda todo).
+
+### Verificación
+- `env -u DATABASE_URL bun test` → 162 OK. `bun run typecheck` → 0. `bun run contract --check` → 0. `./init.sh` → SMOKE OK. `bun run escenario` → ESCENARIO OK.
+- F047 pasa a `true`.
+
+### Notas para la siguiente iteración
+- Todas las tareas de P2 hechas: toca evaluar P2 de nuevo.

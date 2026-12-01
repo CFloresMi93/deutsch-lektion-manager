@@ -515,7 +515,7 @@
       "title": "runInTransaction anidado reutiliza la transacción activa",
       "phase": "P2",
       "category": "core",
-      "status": "todo",
+      "status": "done",
       "includes": "En src/lib/client.ts, runInTransaction comprueba txStorage.getStore(): si hay una transacción activa abre un savepoint sobre ella (active.transaction) en vez de una transacción nueva en otra conexión. Extrae la lógica a una función pequeña y compartida (p. ej. createTransactionRunner(rawDb, storage) en src/lib/) que usen tanto client.ts como tests/support/pglite-client.ts, para que los tests ejerciten el mismo código que producción. Sin migraciones ni cambios de esquema ni de rutas.",
       "doneWhen": "Un test sobre PGlite demuestra que, con el runner compartido, un fallo después de un runInTransaction anidado deshace también lo insertado dentro; POST /words/enrich con fallo en las preposiciones no deja palabras sueltas; la suite completa pasa.",
       "verify": "Escribir primero tests/lib/transaction.test.ts (anidado + fallo exterior → nada guardado; anidado con fallo interno capturado → el exterior sigue; sin anidar → igual que antes) y un caso en los tests de enrich; luego env -u DATABASE_URL bun test; bun run typecheck; bun run contract --check; ./init.sh; bun run escenario.",
@@ -524,7 +524,7 @@
         "F047"
       ],
       "estimateMin": 40,
-      "result": "",
+      "result": "Runner compartido en src/lib/transaction.ts (createTransactionRunner) usado por client.ts y pglite-client.ts. tests/lib/transaction.test.ts (4 OK) y tests/api/enrich-rollback.test.ts (2 OK: fallo en preposiciones → 500 y ninguna palabra guardada). Suite 162 OK, typecheck 0, contract --check 0, SMOKE OK, ESCENARIO OK.",
       "blockedReason": "",
       "evidence": []
     }
@@ -661,6 +661,12 @@
       "date": "2026-12-01",
       "task": "T020",
       "text": "La respuesta de Carlos a N002 se planifica como T020 dentro de P2 (última fase del roadmap) en vez de abrir una fase nueva no prevista en specs/02-roadmap.md; la evaluación de P2 la cubrirá."
+    },
+    {
+      "id": "D023",
+      "date": "2026-12-01",
+      "task": "T020",
+      "text": "createTransactionRunner(getRoot, storage) recibe una función que devuelve la base raíz (no la base en sí) porque en los tests la base PGlite cambia en cada archivo. Dentro de una transacción usa tx.transaction(), que en postgres-js es un savepoint nativo (client.savepoint) y en PGlite un SAVEPOINT de Drizzle. El proxy db de cada cliente se queda como estaba."
     }
   ],
   "pending": [

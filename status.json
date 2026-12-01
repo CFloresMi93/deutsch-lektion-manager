@@ -9,9 +9,9 @@
   "mode": "plan",
   "model": "opus",
   "task": null,
-  "iterationStartedAt": "2026-12-01T00:46:33.265Z",
-  "lastStatus": null,
-  "lastSummary": "",
-  "head": "7c111cbe752fddb4f0e5d394d918e8a2631dc746",
-  "updated": "2026-12-01T00:46:33.265Z"
+  "iterationStartedAt": null,
+  "lastStatus": "PLAN_READY",
+  "lastSummary": "He procesado tu «Sí, adelante» a N002: queda cerrado y ahora hay una tarea nueva, T020, en P2, con su feature F047. Con ella, una transacción dentro de otra (por ejemplo en `POST /words/enrich`) usará la que ya está abierta, así que si falla un paso posterior también se deshacen las palabras insertadas. Las especificaciones no han cambiado y todas las demás features siguen pasando; el plan está en el commit `chore: update the plan`, ya subido a `dev`.\nSiguiente paso: construir T020 empezando por los tests y volver a evaluar P2. Siguen esperándote N001, N003, N004, N005 y N006.",
+  "head": "cdda290c8bab3d882278b9bf2600405fd29c7c12",
+  "updated": "2026-12-01T00:47:14.000Z"
 }

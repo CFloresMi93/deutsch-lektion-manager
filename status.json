@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-01T09:41:40.665Z",
-  "iteration": 0,
-  "mode": null,
-  "model": null,
-  "task": null,
-  "iterationStartedAt": null,
+  "iteration": 1,
+  "mode": "build",
+  "model": "opus",
+  "task": {
+    "id": "T021",
+    "title": "Cuerpo JSON vacío o mal formado responde 400",
+    "phase": "P2"
+  },
+  "iterationStartedAt": "2026-12-01T09:41:44.363Z",
   "lastStatus": null,
   "lastSummary": "",
   "head": "ce7746445ed1dff6eb36b1ab4df3c65303805286",
-  "updated": "2026-12-01T09:41:40.666Z"
+  "updated": "2026-12-01T09:41:44.363Z"
 }

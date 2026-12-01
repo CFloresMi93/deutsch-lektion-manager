@@ -8,14 +8,10 @@
   "iteration": 1,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T020",
-    "title": "runInTransaction anidado reutiliza la transacción activa",
-    "phase": "P2"
-  },
-  "iterationStartedAt": "2026-12-01T00:48:53.618Z",
-  "lastStatus": null,
-  "lastSummary": "",
-  "head": "cdda290c8bab3d882278b9bf2600405fd29c7c12",
-  "updated": "2026-12-01T00:48:53.618Z"
+  "task": null,
+  "iterationStartedAt": null,
+  "lastStatus": "TASK_DONE",
+  "lastSummary": "T020 está hecha: cuando `runInTransaction` se llama dentro de otra transacción, ahora abre un savepoint dentro de ella en vez de una transacción aparte. La lógica está en `src/lib/transaction.ts` y la usan tanto el cliente de producción como el de los tests, así que los tests prueban el mismo código.\nLo prueban dos archivos nuevos de tests. En uno, si falla `POST /words/enrich` en el paso de las preposiciones, la API devuelve 500 y no se guarda ninguna palabra. Pasan los 162 tests, el typecheck, el contrato, el smoke y el escenario automático. F047 queda en `true` y el commit está subido a `dev`.\nLo siguiente es volver a evaluar P2.",
+  "head": "9048c91efe1db5425d455811f25bd65b7ed0e9f9",
+  "updated": "2026-12-01T00:50:58.221Z"
 }

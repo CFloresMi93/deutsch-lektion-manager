@@ -938,14 +938,14 @@
     },
     {
       "id": "T037",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T036"
       ],
       "features": [
         "F096"
       ],
-      "result": "",
+      "result": "tests/ai/functions.test.ts (11 tests): una respuesta de caché no suma cuota ni llama a Gemini; un error 500 de la IA devuelve la unidad; dos salidas inválidas dan 502 AI_BAD_RESPONSE sin gastar; con freno 503 sin llamadas; recorte de la caché. typecheck 0, bun test 402 OK / 11 saltados, contract --check al día, SMOKE OK, ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P4",
@@ -1692,6 +1692,18 @@
       "date": "2026-12-08",
       "task": "T036",
       "text": "El reloj de las reglas de tiempo es src/lib/clock.ts (clock.now, clock.reset) para que los tests simulen la medianoche del Pacífico. El día del Pacífico y el siguiente reinicio se calculan con Intl (src/ai/reset-time.ts), sin dependencias. ai_jobs.kind y ai_cache.function son texto (añadir un tipo de trabajo no exige migración); status de trabajos y función de cuota son enums de PostgreSQL con los valores de src/contract/values.ts."
+    },
+    {
+      "id": "D067",
+      "date": "2026-12-08",
+      "task": "T037",
+      "text": "Cada función de IA es un objeto de datos (defineAiFunction: fn con su lista de modelos, quota o null, esquema Zod de salida, request(input) y cacheParts opcional) y todas se ejecutan con runAiFunction en src/ai/functions.ts: caché, freno (503 AI_UNAVAILABLE), cuota (aiQuota.consume), llamada con salida JSON y responseSchema del esquema, un reintento si no encaja (luego 502 AI_BAD_RESPONSE) y guardado en caché. Cualquier fallo tras reservar devuelve la unidad."
+    },
+    {
+      "id": "D068",
+      "date": "2026-12-08",
+      "task": "T037",
+      "text": "La caché se consulta antes del freno global: una respuesta guardada no necesita IA, así que se sirve aunque el freno esté activo (ia-control.md: el 503 es para las rutas que necesitan IA). La clave es SHA-256 (node:crypto) de [función, ...partes normalizadas por quien llama]; get suma hits y actualiza last_used_at en un solo UPDATE ... RETURNING; trim(max) conserva las filas con más hits y uso más reciente."
     }
   ],
   "pending": [

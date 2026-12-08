@@ -781,7 +781,7 @@
   },
   {
     "id": "F096",
-    "passes": false,
+    "passes": true,
     "spec": "ia-control.md#AC-IA-02",
     "phase": "P4",
     "description": "Una respuesta de caché no suma cuota; una llamada que falla con error del servidor no la gasta.",

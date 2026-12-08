@@ -725,3 +725,18 @@
 ### Notas para la siguiente iteración
 - T037/T038: usar `aiQuota.consume()` para gastar cuota y `clock.now()` para el tiempo; el freno se activa escribiendo la fila de `ai_brake` con `nextQuotaReset(now)` y se lee con `aiBrakeState.isAvailable()`.
 - `POST /ai/chat` (T051) debe probar de nuevo AC-IA-01 por la ruta.
+
+## 2026-12-08 — Iteración 16 (build T037)
+
+### Cambios
+- `src/ai/cache.ts`: caché global (`cacheKey` SHA-256 con `node:crypto`; `aiCacheStore.get` suma `hits` y actualiza `last_used_at`; `set`; `trim(max)` conserva las más usadas, para el mantenimiento de T039).
+- `src/ai/functions.ts`: `defineAiFunction` (función de IA como datos: modelos, cuota, esquema de salida, prompt, partes de la clave de caché) y `runAiFunction` (caché → freno → cuota → llamada validada con un reintento → caché; devuelve la unidad si falla). `AiBadResponseError` (502).
+- `src/ai/brake.ts`: `AiUnavailableError` (503 `AI_UNAVAILABLE`) y `assertAvailable()`. Decisiones D067–D068.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 402 OK, 11 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F096 pasa a `true` (`tests/ai/functions.test.ts`).
+
+### Notas para la siguiente iteración
+- T038: activar el freno cuando `executeWithFallback` agote todos los modelos por `RESOURCE_EXHAUSTED` (escribir `ai_brake` con `nextQuotaReset`); `runAiFunction` ya lo comprueba con `aiBrakeState.assertAvailable()`. `POST /words/enrich` aún llama a `geminiClient` directamente: debe comprobar el freno también.
+- Chat, revisión, correcciones y colecciones con IA se definen con `defineAiFunction` y se ejecutan con `runAiFunction`.

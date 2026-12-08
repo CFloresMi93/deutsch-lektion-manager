@@ -1,0 +1,49 @@
+{
+  "route": "POST /collections/:id/items",
+  "status": 200,
+  "body": {
+    "message": "Items added",
+    "data": {
+      "items": [
+        {
+          "collectionId": "7d468d75-c7ea-55c1-b5f3-01d2243b2dfe",
+          "addedAt": "2026-12-08T09:00:01.000Z",
+          "lexeme": {
+            "id": "20b46e85-ef2d-5f91-869b-2c392e7e9149",
+            "lemma": "anrufen",
+            "pos": "verb",
+            "noun": null,
+            "verb": {
+              "present2sg": "rufst an",
+              "present3sg": "ruft an",
+              "preterite3sg": "rief an",
+              "participle": "angerufen",
+              "auxiliary": "haben",
+              "separablePrefix": "an",
+              "verbClass": "strong"
+            },
+            "adjective": null,
+            "preposition": null,
+            "conjunction": null,
+            "overridden": false
+          },
+          "sense": {
+            "id": "1f3f69be-fda8-5667-a350-eeb73ca9b578",
+            "order": 0,
+            "translations": [
+              "llamar por teléfono",
+              "telefonear"
+            ],
+            "note": null,
+            "reflexive": "none",
+            "preposition": null,
+            "auxiliary": null,
+            "exampleDe": "Ruf mich morgen an!",
+            "exampleEs": "¡Llámame mañana!",
+            "private": false
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "route": "POST /ai/chat",
+  "status": 200,
+  "body": {
+    "message": "Answer",
+    "data": {
+      "mode": "translate",
+      "sourceLanguage": "es",
+      "translation": "Morgen muss ich den Arzt anrufen.",
+      "breakdown": [
+        {
+          "surface": "Morgen",
+          "lemma": "morgen",
+          "pos": "adverb"
+        },
+        {
+          "surface": "muss",
+          "lemma": "müssen",
+          "pos": "verb"
+        },
+        {
+          "surface": "ich",
+          "lemma": "ich",
+          "pos": "pronoun"
+        },
+        {
+          "surface": "den",
+          "lemma": "der",
+          "pos": "article"
+        },
+        {
+          "surface": "Arzt",
+          "lemma": "Arzt",
+          "pos": "noun"
+        },
+        {
+          "surface": "anrufen",
+          "lemma": "anrufen",
+          "pos": "verb"
+        }
+      ],
+      "note": "Con un verbo modal, «anrufen» va en infinitivo al final y no se separa.",
+      "cached": false
+    }
+  }
+}

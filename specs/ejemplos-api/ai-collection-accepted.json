@@ -1,0 +1,10 @@
+{
+  "route": "POST /ai/collections",
+  "status": 202,
+  "body": {
+    "message": "Job queued",
+    "data": {
+      "jobId": "ad0b2c88-c79d-5670-bf52-7f9d68c5fe2b"
+    }
+  }
+}

@@ -25,7 +25,9 @@ La app de Unity se construye en otro repo con su propio bucle y no puede leer es
 - AC-CONTRATO-05: las rutas protegidas por `authGuard` declaran la seguridad `x-api-key`, y `/users/login`, `/users/register` y `/users/pow/challenge` no la declaran (verify: test)
 - AC-CONTRATO-06: el contrato es OpenAPI 3.1 válido según un validador escrito con los tipos de la especificación o comprobando la estructura mínima (`openapi`, `info`, `paths`, `components`) y que cada `$ref` resuelve (verify: test)
 - AC-CONTRATO-07: `GET /openapi.json` y `GET /contract` responden 404 en la app (verify: test)
-- AC-CONTRATO-08: `GET /words/by-collections` está descrito con su forma agrupada por tipo (`nouns`, `verbs` con `verbPrepositions`, `adjectives`, `adverbs`, `prepositions`, `conjunctions`, `pronouns`, `articles`, `prefixes`, `unknown`) y los campos de cada tipo (verify: eval)
+- AC-CONTRATO-08: el contrato describe las rutas y formas de `specs/api-v2.md` (tipos `Lexeme`, `Sense`, `CollectionItem`, `Sentence`, `AiQuota`, `AiJob` como componentes reutilizados) y no contiene ninguna ruta retirada (verify: test)
+- AC-CONTRATO-09: cada archivo de `specs/ejemplos-api/` valida contra el esquema de su `route` y `status` en el contrato generado; un test recorre todos los ejemplos y falla nombrando el archivo y el campo que no encaja. Las rutas cuyo ejemplo existe pero aún no están construidas se saltan solo hasta su fase (el test lista cuáles salta) (verify: test)
+- AC-CONTRATO-10: en los tests de API de las rutas v2, además de validar contra el contrato (AC-CONTRATO-04), la respuesta tiene exactamente las mismas claves que el ejemplo de su ruta en `specs/ejemplos-api/` (mismos nombres a todos los niveles; los valores pueden diferir) (verify: test)
 
 ## Fuera de alcance
 - Generar clientes (C# o TypeScript) a partir del contrato.

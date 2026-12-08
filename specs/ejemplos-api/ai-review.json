@@ -1,0 +1,13 @@
+{
+  "route": "POST /ai/review",
+  "status": 200,
+  "body": {
+    "message": "Review",
+    "data": {
+      "correct": true,
+      "explanation": "Correcta: «sehr lange» también expresa «mucho tiempo».",
+      "added": true,
+      "cached": false
+    }
+  }
+}

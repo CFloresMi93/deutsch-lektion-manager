@@ -1,0 +1,8 @@
+{
+  "route": "POST /collections/:id/items",
+  "status": 400,
+  "body": {
+    "message": "Unknown sense",
+    "code": "UNKNOWN_SENSE"
+  }
+}

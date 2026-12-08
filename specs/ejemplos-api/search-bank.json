@@ -1,0 +1,77 @@
+{
+  "route": "GET /words/search",
+  "status": 200,
+  "body": {
+    "message": "Words found",
+    "data": {
+      "lexemes": [
+        {
+          "id": "7643a586-c98d-58f9-846d-67c200985211",
+          "lemma": "Bank",
+          "pos": "noun",
+          "noun": {
+            "gender": "e",
+            "plural": "Bänke",
+            "genitiveSingular": "Bank",
+            "number": "both",
+            "nDeclension": false
+          },
+          "verb": null,
+          "adjective": null,
+          "preposition": null,
+          "conjunction": null,
+          "senses": [
+            {
+              "id": "d45bdcce-a5ba-5282-ae39-ad1cc21561b0",
+              "order": 0,
+              "translations": [
+                "banco"
+              ],
+              "note": "asiento",
+              "reflexive": "none",
+              "preposition": null,
+              "auxiliary": null,
+              "exampleDe": "Wir sitzen auf einer Bank im Park.",
+              "exampleEs": "Estamos sentados en un banco del parque.",
+              "private": false
+            }
+          ],
+          "overridden": false
+        },
+        {
+          "id": "003ef400-c693-5f80-b21c-fdfc0014c921",
+          "lemma": "Bank",
+          "pos": "noun",
+          "noun": {
+            "gender": "e",
+            "plural": "Banken",
+            "genitiveSingular": "Bank",
+            "number": "both",
+            "nDeclension": false
+          },
+          "verb": null,
+          "adjective": null,
+          "preposition": null,
+          "conjunction": null,
+          "senses": [
+            {
+              "id": "6b78ceb9-58b2-5f70-8924-301691203ca2",
+              "order": 0,
+              "translations": [
+                "banco"
+              ],
+              "note": "entidad financiera",
+              "reflexive": "none",
+              "preposition": null,
+              "auxiliary": null,
+              "exampleDe": "Die Bank öffnet um neun Uhr.",
+              "exampleEs": "El banco abre a las nueve.",
+              "private": false
+            }
+          ],
+          "overridden": false
+        }
+      ]
+    }
+  }
+}

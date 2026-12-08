@@ -1,0 +1,8 @@
+{
+  "route": "POST /words/enrich",
+  "status": 404,
+  "body": {
+    "message": "No German word found for 'xyzzy'",
+    "code": "WORD_NOT_FOUND"
+  }
+}

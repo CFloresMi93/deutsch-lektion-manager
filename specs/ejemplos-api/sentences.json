@@ -1,0 +1,163 @@
+{
+  "route": "GET /sentences",
+  "status": 200,
+  "body": {
+    "message": "Sentences",
+    "data": {
+      "sentences": [
+        {
+          "id": "6eccb8f2-57cd-5512-829c-67d23f8ac25b",
+          "senseIds": [
+            "d3929c1f-1ea6-5fff-9546-e7b3ea09c0e0",
+            "761a4b52-98f6-5d20-bff3-bed164d4103d"
+          ],
+          "de": "Gestern habe ich lange auf den Bus gewartet.",
+          "es": "Ayer esperé mucho tiempo el autobús.",
+          "template": "Gestern {V} {S} lange {P} {N1} {V2}.",
+          "accepted": [
+            "Gestern habe ich lange auf den Bus gewartet.",
+            "Ich habe gestern lange auf den Bus gewartet."
+          ],
+          "slots": [
+            {
+              "key": "S",
+              "kind": "subject",
+              "person": "1sg",
+              "text": "ich",
+              "pronoun": true
+            },
+            {
+              "key": "V",
+              "kind": "verb",
+              "senseId": "d3929c1f-1ea6-5fff-9546-e7b3ea09c0e0",
+              "person": "1sg",
+              "tense": "perfekt",
+              "clause": "main",
+              "text": "habe",
+              "text2": "gewartet"
+            },
+            {
+              "key": "P",
+              "kind": "preposition",
+              "senseId": "d3929c1f-1ea6-5fff-9546-e7b3ea09c0e0",
+              "text": "auf"
+            },
+            {
+              "key": "N1",
+              "kind": "nominal",
+              "senseId": "761a4b52-98f6-5d20-bff3-bed164d4103d",
+              "case": "accusative",
+              "number": "singular",
+              "determiner": "der",
+              "adjective": null,
+              "preposition": null,
+              "text": "den Bus"
+            }
+          ]
+        },
+        {
+          "id": "719c9072-2182-5ed8-87af-9c4bbc684693",
+          "senseIds": [
+            "9ecce9e4-118f-50b4-be2d-f7a29b6b3446",
+            "6de303cc-686d-5e78-b4a4-e63fbc739128",
+            "f4ab4262-c1c1-519a-abfc-4785549412f4"
+          ],
+          "de": "Morgen fahre ich mit dem neuen Zug zum Arzt.",
+          "es": "Mañana voy en el tren nuevo al médico.",
+          "template": "Morgen {V} {S} mit {N1} {N2} {V2}.",
+          "accepted": [
+            "Morgen fahre ich mit dem neuen Zug zum Arzt.",
+            "Ich fahre morgen mit dem neuen Zug zum Arzt."
+          ],
+          "slots": [
+            {
+              "key": "S",
+              "kind": "subject",
+              "person": "1sg",
+              "text": "ich",
+              "pronoun": true
+            },
+            {
+              "key": "V",
+              "kind": "verb",
+              "senseId": "9ecce9e4-118f-50b4-be2d-f7a29b6b3446",
+              "person": "1sg",
+              "tense": "praesens",
+              "clause": "main",
+              "text": "fahre",
+              "text2": null
+            },
+            {
+              "key": "N1",
+              "kind": "nominal",
+              "senseId": "6de303cc-686d-5e78-b4a4-e63fbc739128",
+              "case": "dative",
+              "number": "singular",
+              "determiner": "der",
+              "adjective": "neu",
+              "preposition": null,
+              "text": "dem neuen Zug"
+            },
+            {
+              "key": "N2",
+              "kind": "nominal",
+              "senseId": "f4ab4262-c1c1-519a-abfc-4785549412f4",
+              "case": "dative",
+              "number": "singular",
+              "determiner": "der",
+              "adjective": null,
+              "preposition": "zu",
+              "text": "zum Arzt"
+            }
+          ]
+        },
+        {
+          "id": "02ed3cd5-7b85-52f4-b2b4-aafdbe526f70",
+          "senseIds": [
+            "eed404ec-17d1-5c44-84fe-a85e20fa2b4b"
+          ],
+          "de": "Ich weiß, dass du dich auf mich verlässt.",
+          "es": "Sé que confías en mí.",
+          "template": "Ich weiß, dass {S} {R} {P} mich {V}.",
+          "accepted": [
+            "Ich weiß, dass du dich auf mich verlässt."
+          ],
+          "slots": [
+            {
+              "key": "S",
+              "kind": "subject",
+              "person": "2sg",
+              "text": "du",
+              "pronoun": true
+            },
+            {
+              "key": "R",
+              "kind": "reflexive",
+              "case": "accusative",
+              "text": "dich"
+            },
+            {
+              "key": "P",
+              "kind": "preposition",
+              "senseId": "eed404ec-17d1-5c44-84fe-a85e20fa2b4b",
+              "text": "auf"
+            },
+            {
+              "key": "V",
+              "kind": "verb",
+              "senseId": "eed404ec-17d1-5c44-84fe-a85e20fa2b4b",
+              "person": "2sg",
+              "tense": "praesens",
+              "clause": "subordinate",
+              "text": "verlässt",
+              "text2": null
+            }
+          ]
+        }
+      ],
+      "preparing": [
+        "1f3f69be-fda8-5667-a350-eeb73ca9b578"
+      ]
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "route": "PUT /lexemes/:id/override",
+  "status": 200,
+  "body": {
+    "message": "Override saved",
+    "data": {
+      "id": "6e49d920-b02e-5ddc-98f2-bc01ea9e87e9",
+      "lemma": "Arzt",
+      "pos": "noun",
+      "noun": {
+        "gender": "r",
+        "plural": "Ärzte",
+        "genitiveSingular": "Arztes",
+        "number": "both",
+        "nDeclension": false
+      },
+      "verb": null,
+      "adjective": null,
+      "preposition": null,
+      "conjunction": null,
+      "senses": [
+        {
+          "id": "f4ab4262-c1c1-519a-abfc-4785549412f4",
+          "order": 0,
+          "translations": [
+            "médico",
+            "doctor",
+            "facultativo"
+          ],
+          "note": null,
+          "reflexive": "none",
+          "preposition": null,
+          "auxiliary": null,
+          "exampleDe": "Der Arzt untersucht das Kind.",
+          "exampleEs": "El médico examina al niño.",
+          "private": false
+        }
+      ],
+      "overridden": true
+    }
+  }
+}

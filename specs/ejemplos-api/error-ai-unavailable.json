@@ -1,0 +1,8 @@
+{
+  "route": "POST /ai/collections",
+  "status": 503,
+  "body": {
+    "message": "AI is resting until the daily quota resets",
+    "code": "AI_UNAVAILABLE"
+  }
+}

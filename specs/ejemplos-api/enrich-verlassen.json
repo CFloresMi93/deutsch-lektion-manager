@@ -1,0 +1,66 @@
+{
+  "route": "POST /words/enrich",
+  "status": 200,
+  "body": {
+    "message": "Words found",
+    "data": {
+      "source": "ai",
+      "lexemes": [
+        {
+          "id": "a1132f96-dbeb-5a60-b2ed-e147fb31190d",
+          "lemma": "verlassen",
+          "pos": "verb",
+          "noun": null,
+          "verb": {
+            "present2sg": "verlässt",
+            "present3sg": "verlässt",
+            "preterite3sg": "verließ",
+            "participle": "verlassen",
+            "auxiliary": "haben",
+            "separablePrefix": null,
+            "verbClass": "strong"
+          },
+          "adjective": null,
+          "preposition": null,
+          "conjunction": null,
+          "senses": [
+            {
+              "id": "f8217f46-b0b4-5dab-b3e9-dba443b6e458",
+              "order": 0,
+              "translations": [
+                "abandonar",
+                "dejar"
+              ],
+              "note": null,
+              "reflexive": "none",
+              "preposition": null,
+              "auxiliary": null,
+              "exampleDe": "Er verlässt jeden Morgen um acht das Haus.",
+              "exampleEs": "Sale de casa cada mañana a las ocho.",
+              "private": false
+            },
+            {
+              "id": "eed404ec-17d1-5c44-84fe-a85e20fa2b4b",
+              "order": 1,
+              "translations": [
+                "confiar en"
+              ],
+              "note": null,
+              "reflexive": "accusative",
+              "preposition": {
+                "lexemeId": "ba9b5477-e7e2-52f8-b281-bfb468fde94b",
+                "word": "auf",
+                "case": "accusative"
+              },
+              "auxiliary": null,
+              "exampleDe": "Ich verlasse mich auf dich.",
+              "exampleEs": "Confío en ti.",
+              "private": false
+            }
+          ],
+          "overridden": false
+        }
+      ]
+    }
+  }
+}

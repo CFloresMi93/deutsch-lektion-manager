@@ -1,0 +1,8 @@
+{
+  "route": "POST /ai/chat",
+  "status": 429,
+  "body": {
+    "message": "Daily AI quota exceeded",
+    "code": "QUOTA_EXCEEDED"
+  }
+}

@@ -14,7 +14,7 @@ Que el bucle pueda comprobar cada cambio sin la base de datos de Carlos, sin `.e
 - La prueba de trabajo de `/users/register` se prueba aparte con una dificultad baja inyectada en el test; la dificultad real (`DIFFICULTY = 5`) no cambia.
 
 ## Datos
-- Semillas en `tests/fixtures/` (TypeScript o JSON), con palabras alemanas reales y sus significados en español; al menos: 6 sustantivos de los tres géneros (uno sin plural), 4 verbos (uno irregular, uno separable, uno con preposición fija, uno con `sein`), 3 preposiciones (acusativo, dativo y cambio de caso), 2 adjetivos, 1 conjunción y 1 adverbio.
+- Semillas en `tests/fixtures/` (TypeScript o JSON), con palabras alemanas reales y sus significados en español (desde la v2, como lexemas con sentidos: `specs/modelo-datos.md`); al menos: 6 sustantivos de los tres géneros (uno sin plural), 4 verbos (uno irregular, uno separable, uno con preposición fija, uno con `sein`), 3 preposiciones (acusativo, dativo y cambio de caso), 2 adjetivos, 1 conjunción y 1 adverbio.
 
 ## Interfaz
 - `bun test`, `bun run typecheck`, `bun run escenario` e `init.sh`, como en `specs/01-architecture.md`.
@@ -22,12 +22,12 @@ Que el bucle pueda comprobar cada cambio sin la base de datos de Carlos, sin `.e
 ## Criterios de aceptación
 - AC-PRUEBAS-01: con `DATABASE_URL` sin definir y sin `.env` en la carpeta, `bun test` termina con 0 (verify: test)
 - AC-PRUEBAS-02: durante `bun test` no se abre ninguna conexión TCP a PostgreSQL ni ninguna petición a Gemini: un test lo comprueba haciendo fallar cualquier intento (por ejemplo, `DATABASE_URL` apuntando a un puerto cerrado y el cliente falso de Gemini contando llamadas reales en cero) (verify: test)
-- AC-PRUEBAS-03: las migraciones de `drizzle/` se aplican completas sobre PGlite y las tablas `users`, `collections`, `collection_words`, `user_collections_saved`, `words`, `meanings`, `nouns`, `verbs`, `verb_prepositions`, `adjectives`, `prepositions` y `conjunctions` existen (verify: test)
-- AC-PRUEBAS-04: una fila insertada en `words` sin `id` recibe un UUID válido por defecto (verify: test)
-- AC-PRUEBAS-05: `GET /words/search?q=bahn` sobre las semillas devuelve las palabras que contienen «bahn» (la búsqueda con `pg_trgm` funciona en PGlite) (verify: test)
+- AC-PRUEBAS-03: las migraciones de `drizzle/` se aplican completas sobre PGlite y existen las tablas del modelo vigente (desde la v2, las de `specs/modelo-datos.md`) (verify: test)
+- AC-PRUEBAS-04: una fila insertada en `lexemes` (en la v1, `words`) sin `id` recibe un UUID válido por defecto (verify: test)
+- AC-PRUEBAS-05: `GET /words/search?q=bahn` sobre las semillas devuelve los lexemas cuyo lema contiene «bahn» (la búsqueda con `pg_trgm` funciona en PGlite) (verify: test)
 - AC-PRUEBAS-06: `POST /users/login` con un usuario sembrado devuelve una API key que `authGuard` acepta en `GET /collections`; sin cabecera `x-api-key` responde 401 (verify: test)
 - AC-PRUEBAS-07: `POST /users/register` con una solución válida de la prueba de trabajo (dificultad baja inyectada en el test) crea el usuario; con una solución inválida responde error y no lo crea (verify: test)
-- AC-PRUEBAS-08: `POST /words/enrich` y `POST /ai/enrich-word` responden con los datos del Gemini falso, y el falso registra una llamada por petición (verify: test)
+- AC-PRUEBAS-08: `POST /words/enrich` con una palabra que no está en la base de datos responde con los datos del Gemini falso, y el falso registra una llamada por petición (verify: test)
 - AC-PRUEBAS-09: hay al menos un test de API por cada ruta que existe hoy en `src/app.ts` (estado 2xx con datos válidos y un error de validación 400) (verify: test)
 - AC-PRUEBAS-10: `index.ts` y `src/lib/client.ts` siguen usando `postgres-js` con `DATABASE_URL` cuando no se ejecutan tests: arrancar con un `DATABASE_URL` inválido falla igual que hoy (verify: test)
 - AC-PRUEBAS-11: `bun run typecheck` termina con 0 (verify: test)

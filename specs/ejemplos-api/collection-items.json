@@ -1,0 +1,274 @@
+{
+  "route": "GET /collections/items",
+  "status": 200,
+  "body": {
+    "message": "Items found",
+    "data": {
+      "items": [
+        {
+          "collectionId": "7d468d75-c7ea-55c1-b5f3-01d2243b2dfe",
+          "addedAt": "2026-12-08T09:00:00.000Z",
+          "lexeme": {
+            "id": "6e49d920-b02e-5ddc-98f2-bc01ea9e87e9",
+            "lemma": "Arzt",
+            "pos": "noun",
+            "noun": {
+              "gender": "r",
+              "plural": "Ärzte",
+              "genitiveSingular": "Arztes",
+              "number": "both",
+              "nDeclension": false
+            },
+            "verb": null,
+            "adjective": null,
+            "preposition": null,
+            "conjunction": null,
+            "overridden": false
+          },
+          "sense": {
+            "id": "f4ab4262-c1c1-519a-abfc-4785549412f4",
+            "order": 0,
+            "translations": [
+              "médico",
+              "doctor"
+            ],
+            "note": null,
+            "reflexive": "none",
+            "preposition": null,
+            "auxiliary": null,
+            "exampleDe": "Der Arzt untersucht das Kind.",
+            "exampleEs": "El médico examina al niño.",
+            "private": false
+          }
+        },
+        {
+          "collectionId": "7d468d75-c7ea-55c1-b5f3-01d2243b2dfe",
+          "addedAt": "2026-12-08T09:00:06.000Z",
+          "lexeme": {
+            "id": "90474976-c8db-5aee-a9d2-479f369d826e",
+            "lemma": "fahren",
+            "pos": "verb",
+            "noun": null,
+            "verb": {
+              "present2sg": "fährst",
+              "present3sg": "fährt",
+              "preterite3sg": "fuhr",
+              "participle": "gefahren",
+              "auxiliary": "sein",
+              "separablePrefix": null,
+              "verbClass": "strong"
+            },
+            "adjective": null,
+            "preposition": null,
+            "conjunction": null,
+            "overridden": false
+          },
+          "sense": {
+            "id": "579f8ad3-ccbf-5900-a18d-0075502f826c",
+            "order": 1,
+            "translations": [
+              "conducir"
+            ],
+            "note": null,
+            "reflexive": "none",
+            "preposition": null,
+            "auxiliary": "haben",
+            "exampleDe": "Sie hat das Auto ihres Vaters gefahren.",
+            "exampleEs": "Ha conducido el coche de su padre.",
+            "private": false
+          }
+        },
+        {
+          "collectionId": "ab43db3a-e7cf-53a2-a830-c81c7e529403",
+          "addedAt": "2026-12-07T18:00:00.000Z",
+          "lexeme": {
+            "id": "78a0236c-21be-5aa9-b4a0-23dae350d532",
+            "lemma": "warten",
+            "pos": "verb",
+            "noun": null,
+            "verb": {
+              "present2sg": "wartest",
+              "present3sg": "wartet",
+              "preterite3sg": "wartete",
+              "participle": "gewartet",
+              "auxiliary": "haben",
+              "separablePrefix": null,
+              "verbClass": "weak"
+            },
+            "adjective": null,
+            "preposition": null,
+            "conjunction": null,
+            "overridden": false
+          },
+          "sense": {
+            "id": "d3929c1f-1ea6-5fff-9546-e7b3ea09c0e0",
+            "order": 0,
+            "translations": [
+              "esperar a"
+            ],
+            "note": null,
+            "reflexive": "none",
+            "preposition": {
+              "lexemeId": "ba9b5477-e7e2-52f8-b281-bfb468fde94b",
+              "word": "auf",
+              "case": "accusative"
+            },
+            "auxiliary": null,
+            "exampleDe": "Wir warten auf den Zug.",
+            "exampleEs": "Esperamos el tren.",
+            "private": false
+          }
+        },
+        {
+          "collectionId": "ab43db3a-e7cf-53a2-a830-c81c7e529403",
+          "addedAt": "2026-12-07T18:00:01.000Z",
+          "lexeme": {
+            "id": "d47440de-10a5-5fed-891e-56433663f8cb",
+            "lemma": "Bus",
+            "pos": "noun",
+            "noun": {
+              "gender": "r",
+              "plural": "Busse",
+              "genitiveSingular": "Busses",
+              "number": "both",
+              "nDeclension": false
+            },
+            "verb": null,
+            "adjective": null,
+            "preposition": null,
+            "conjunction": null,
+            "overridden": false
+          },
+          "sense": {
+            "id": "761a4b52-98f6-5d20-bff3-bed164d4103d",
+            "order": 0,
+            "translations": [
+              "autobús"
+            ],
+            "note": null,
+            "reflexive": "none",
+            "preposition": null,
+            "auxiliary": null,
+            "exampleDe": "Der Bus kommt gleich.",
+            "exampleEs": "El autobús llega enseguida.",
+            "private": false
+          }
+        },
+        {
+          "collectionId": "ab43db3a-e7cf-53a2-a830-c81c7e529403",
+          "addedAt": "2026-12-07T18:00:02.000Z",
+          "lexeme": {
+            "id": "d9a06d5c-c904-511b-800c-07d7afce275a",
+            "lemma": "Zug",
+            "pos": "noun",
+            "noun": {
+              "gender": "r",
+              "plural": "Züge",
+              "genitiveSingular": "Zuges",
+              "number": "both",
+              "nDeclension": false
+            },
+            "verb": null,
+            "adjective": null,
+            "preposition": null,
+            "conjunction": null,
+            "overridden": false
+          },
+          "sense": {
+            "id": "6de303cc-686d-5e78-b4a4-e63fbc739128",
+            "order": 0,
+            "translations": [
+              "tren"
+            ],
+            "note": null,
+            "reflexive": "none",
+            "preposition": null,
+            "auxiliary": null,
+            "exampleDe": "Der Zug hat Verspätung.",
+            "exampleEs": "El tren tiene retraso.",
+            "private": false
+          }
+        },
+        {
+          "collectionId": "ab43db3a-e7cf-53a2-a830-c81c7e529403",
+          "addedAt": "2026-12-07T18:00:03.000Z",
+          "lexeme": {
+            "id": "90474976-c8db-5aee-a9d2-479f369d826e",
+            "lemma": "fahren",
+            "pos": "verb",
+            "noun": null,
+            "verb": {
+              "present2sg": "fährst",
+              "present3sg": "fährt",
+              "preterite3sg": "fuhr",
+              "participle": "gefahren",
+              "auxiliary": "sein",
+              "separablePrefix": null,
+              "verbClass": "strong"
+            },
+            "adjective": null,
+            "preposition": null,
+            "conjunction": null,
+            "overridden": false
+          },
+          "sense": {
+            "id": "9ecce9e4-118f-50b4-be2d-f7a29b6b3446",
+            "order": 0,
+            "translations": [
+              "ir",
+              "viajar"
+            ],
+            "note": null,
+            "reflexive": "none",
+            "preposition": null,
+            "auxiliary": null,
+            "exampleDe": "Wir fahren morgen nach Hamburg.",
+            "exampleEs": "Mañana vamos a Hamburgo.",
+            "private": false
+          }
+        },
+        {
+          "collectionId": "ab43db3a-e7cf-53a2-a830-c81c7e529403",
+          "addedAt": "2026-12-07T18:00:04.000Z",
+          "lexeme": {
+            "id": "a1132f96-dbeb-5a60-b2ed-e147fb31190d",
+            "lemma": "verlassen",
+            "pos": "verb",
+            "noun": null,
+            "verb": {
+              "present2sg": "verlässt",
+              "present3sg": "verlässt",
+              "preterite3sg": "verließ",
+              "participle": "verlassen",
+              "auxiliary": "haben",
+              "separablePrefix": null,
+              "verbClass": "strong"
+            },
+            "adjective": null,
+            "preposition": null,
+            "conjunction": null,
+            "overridden": false
+          },
+          "sense": {
+            "id": "eed404ec-17d1-5c44-84fe-a85e20fa2b4b",
+            "order": 1,
+            "translations": [
+              "confiar en"
+            ],
+            "note": null,
+            "reflexive": "accusative",
+            "preposition": {
+              "lexemeId": "ba9b5477-e7e2-52f8-b281-bfb468fde94b",
+              "word": "auf",
+              "case": "accusative"
+            },
+            "auxiliary": null,
+            "exampleDe": "Ich verlasse mich auf dich.",
+            "exampleEs": "Confío en ti.",
+            "private": false
+          }
+        }
+      ]
+    }
+  }
+}

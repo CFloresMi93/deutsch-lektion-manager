@@ -1,0 +1,15 @@
+{
+  "route": "GET /ai/jobs/:id",
+  "status": 200,
+  "body": {
+    "message": "Job",
+    "data": {
+      "id": "85b41f84-ce57-53ba-81cf-a25e9fccb694",
+      "kind": "collection",
+      "status": "running",
+      "collectionId": null,
+      "error": null,
+      "createdAt": "2026-12-08T09:05:00.000Z"
+    }
+  }
+}

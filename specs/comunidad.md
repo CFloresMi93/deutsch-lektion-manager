@@ -23,7 +23,7 @@ Todas las rutas piden `x-api-key` (van en el router de colecciones, que ya usa `
 - Quita el enlace. 200 si existía; 404 si no estaba enlazada o no existe. Nunca borra la colección ni sus palabras.
 
 ## Datos
-- Sin cambios de esquema. `authorName` es `users.name` del autor. `wordCount` es el número de filas de `collection_words` de la colección.
+- `authorName` es `users.name` del autor. `wordCount` es el número de sentidos de la colección (`collection_items` desde la v2).
 
 ## Interfaz
 - Las tres rutas, descritas en el contrato (`specs/contrato.md`) en el mismo commit que las implementa.
@@ -37,8 +37,8 @@ Todas las rutas piden `x-api-key` (van en el router de colecciones, que ya usa `
 - AC-COM-06: repetir `POST /collections/:id/save` responde 200 y `user_collections_saved` sigue teniendo una sola fila para ese par (verify: test)
 - AC-COM-07: `POST /collections/:id/save` con una colección propia responde 400 con `code` `OWN_COLLECTION`; con un id inexistente, 404; con un id que no es UUID, 400 (verify: test)
 - AC-COM-08: `DELETE /collections/:id/save` quita el enlace (deja de salir en `GET /collections` y vuelve `saved: false`) y la colección de B sigue intacta con sus palabras; repetirlo responde 404 (verify: test)
-- AC-COM-09: cuando B añade una palabra a su colección, A la ve al leer la colección enlazada (`GET /collections/:id` y `GET /words/by-collections`), sin volver a enlazarla (verify: test)
-- AC-COM-10: A no puede editar la colección enlazada: `PATCH`, `DELETE /collections/:id`, `POST /collections/:id/words` y `erase-word` responden 404 (cubierto por `specs/colecciones.md`, comprobado aquí con una colección enlazada) (verify: test)
+- AC-COM-09: cuando B añade una palabra a su colección, A la ve al leer la colección enlazada (`GET /collections/:id` y `GET /collections/items`), sin volver a enlazarla (verify: test)
+- AC-COM-10: A no puede editar la colección enlazada: `PATCH`, `DELETE /collections/:id`, `POST /collections/:id/items` y `DELETE /collections/:id/items/:senseId` responden 404 (cubierto por `specs/colecciones.md`, comprobado aquí con una colección enlazada) (verify: test)
 - AC-COM-11: sin `x-api-key`, las tres rutas responden 401 (verify: test)
 - AC-COM-12: `GET /collections/community` no tapa a `GET /collections/:id`: pedir una colección por id sigue funcionando y `community` no se interpreta como id (verify: test)
 - AC-COM-13: el escenario automático incluye el recorrido de la demo de P2 (buscar, enlazar, ver con `owner: false`, quitar) y lo imprime paso a paso (verify: eval)

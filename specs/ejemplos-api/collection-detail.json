@@ -1,0 +1,299 @@
+{
+  "route": "GET /collections/:id",
+  "status": 200,
+  "body": {
+    "message": "Collection found",
+    "data": {
+      "collection": {
+        "id": "7d468d75-c7ea-55c1-b5f3-01d2243b2dfe",
+        "name": "Ir al médico",
+        "description": "Vocabulario para una visita al médico",
+        "userId": "7414c7e9-cf9c-5687-813c-5527e1df0657",
+        "createdAt": "2026-12-08T09:00:00.000Z",
+        "wordCount": 8,
+        "owner": true,
+        "authorName": "Carlos"
+      },
+      "items": [
+        {
+          "collectionId": "7d468d75-c7ea-55c1-b5f3-01d2243b2dfe",
+          "addedAt": "2026-12-08T09:00:00.000Z",
+          "lexeme": {
+            "id": "6e49d920-b02e-5ddc-98f2-bc01ea9e87e9",
+            "lemma": "Arzt",
+            "pos": "noun",
+            "noun": {
+              "gender": "r",
+              "plural": "Ärzte",
+              "genitiveSingular": "Arztes",
+              "number": "both",
+              "nDeclension": false
+            },
+            "verb": null,
+            "adjective": null,
+            "preposition": null,
+            "conjunction": null,
+            "overridden": false
+          },
+          "sense": {
+            "id": "f4ab4262-c1c1-519a-abfc-4785549412f4",
+            "order": 0,
+            "translations": [
+              "médico",
+              "doctor"
+            ],
+            "note": null,
+            "reflexive": "none",
+            "preposition": null,
+            "auxiliary": null,
+            "exampleDe": "Der Arzt untersucht das Kind.",
+            "exampleEs": "El médico examina al niño.",
+            "private": false
+          }
+        },
+        {
+          "collectionId": "7d468d75-c7ea-55c1-b5f3-01d2243b2dfe",
+          "addedAt": "2026-12-08T09:00:01.000Z",
+          "lexeme": {
+            "id": "20b46e85-ef2d-5f91-869b-2c392e7e9149",
+            "lemma": "anrufen",
+            "pos": "verb",
+            "noun": null,
+            "verb": {
+              "present2sg": "rufst an",
+              "present3sg": "ruft an",
+              "preterite3sg": "rief an",
+              "participle": "angerufen",
+              "auxiliary": "haben",
+              "separablePrefix": "an",
+              "verbClass": "strong"
+            },
+            "adjective": null,
+            "preposition": null,
+            "conjunction": null,
+            "overridden": false
+          },
+          "sense": {
+            "id": "1f3f69be-fda8-5667-a350-eeb73ca9b578",
+            "order": 0,
+            "translations": [
+              "llamar por teléfono",
+              "telefonear"
+            ],
+            "note": null,
+            "reflexive": "none",
+            "preposition": null,
+            "auxiliary": null,
+            "exampleDe": "Ruf mich morgen an!",
+            "exampleEs": "¡Llámame mañana!",
+            "private": false
+          }
+        },
+        {
+          "collectionId": "7d468d75-c7ea-55c1-b5f3-01d2243b2dfe",
+          "addedAt": "2026-12-08T09:00:02.000Z",
+          "lexeme": {
+            "id": "f586620e-006d-519a-9a2a-9b2f124fb7dd",
+            "lemma": "krank",
+            "pos": "adjective",
+            "noun": null,
+            "verb": null,
+            "adjective": {
+              "comparative": "kränker",
+              "superlative": "kränkste",
+              "declinable": true
+            },
+            "preposition": null,
+            "conjunction": null,
+            "overridden": false
+          },
+          "sense": {
+            "id": "3ac7e2f4-ecac-5801-b295-931bcdb518bb",
+            "order": 0,
+            "translations": [
+              "enfermo"
+            ],
+            "note": null,
+            "reflexive": "none",
+            "preposition": null,
+            "auxiliary": null,
+            "exampleDe": "Ich bin seit Montag krank.",
+            "exampleEs": "Estoy enfermo desde el lunes.",
+            "private": false
+          }
+        },
+        {
+          "collectionId": "7d468d75-c7ea-55c1-b5f3-01d2243b2dfe",
+          "addedAt": "2026-12-08T09:00:03.000Z",
+          "lexeme": {
+            "id": "b8364ed5-53fc-5929-b21e-a01cc0d906d0",
+            "lemma": "mit",
+            "pos": "preposition",
+            "noun": null,
+            "verb": null,
+            "adjective": null,
+            "preposition": {
+              "governedCase": "dative",
+              "contractions": {}
+            },
+            "conjunction": null,
+            "overridden": false
+          },
+          "sense": {
+            "id": "0e04edb7-9557-5922-a655-9da4272c8af8",
+            "order": 0,
+            "translations": [
+              "con"
+            ],
+            "note": null,
+            "reflexive": "none",
+            "preposition": null,
+            "auxiliary": null,
+            "exampleDe": "Ich fahre mit dem Bus.",
+            "exampleEs": "Voy en autobús.",
+            "private": false
+          }
+        },
+        {
+          "collectionId": "7d468d75-c7ea-55c1-b5f3-01d2243b2dfe",
+          "addedAt": "2026-12-08T09:00:04.000Z",
+          "lexeme": {
+            "id": "d678c2a7-980e-5dab-8872-9b601a17ec0a",
+            "lemma": "weil",
+            "pos": "conjunction",
+            "noun": null,
+            "verb": null,
+            "adjective": null,
+            "preposition": null,
+            "conjunction": {
+              "wordOrder": "subordinating"
+            },
+            "overridden": false
+          },
+          "sense": {
+            "id": "eeb26437-0bf5-50cc-a226-07b419e99476",
+            "order": 0,
+            "translations": [
+              "porque"
+            ],
+            "note": null,
+            "reflexive": "none",
+            "preposition": null,
+            "auxiliary": null,
+            "exampleDe": "Ich bleibe zu Hause, weil ich krank bin.",
+            "exampleEs": "Me quedo en casa porque estoy enfermo.",
+            "private": false
+          }
+        },
+        {
+          "collectionId": "7d468d75-c7ea-55c1-b5f3-01d2243b2dfe",
+          "addedAt": "2026-12-08T09:00:05.000Z",
+          "lexeme": {
+            "id": "0142dc76-8e4a-5331-a605-c44ccc779617",
+            "lemma": "Leute",
+            "pos": "noun",
+            "noun": {
+              "gender": null,
+              "plural": "Leute",
+              "genitiveSingular": null,
+              "number": "plural",
+              "nDeclension": false
+            },
+            "verb": null,
+            "adjective": null,
+            "preposition": null,
+            "conjunction": null,
+            "overridden": false
+          },
+          "sense": {
+            "id": "3293d831-e10e-50fd-bfde-8479ad5afbc3",
+            "order": 0,
+            "translations": [
+              "gente"
+            ],
+            "note": null,
+            "reflexive": "none",
+            "preposition": null,
+            "auxiliary": null,
+            "exampleDe": "Viele Leute warten vor der Praxis.",
+            "exampleEs": "Mucha gente espera delante de la consulta.",
+            "private": false
+          }
+        },
+        {
+          "collectionId": "7d468d75-c7ea-55c1-b5f3-01d2243b2dfe",
+          "addedAt": "2026-12-08T09:00:06.000Z",
+          "lexeme": {
+            "id": "90474976-c8db-5aee-a9d2-479f369d826e",
+            "lemma": "fahren",
+            "pos": "verb",
+            "noun": null,
+            "verb": {
+              "present2sg": "fährst",
+              "present3sg": "fährt",
+              "preterite3sg": "fuhr",
+              "participle": "gefahren",
+              "auxiliary": "sein",
+              "separablePrefix": null,
+              "verbClass": "strong"
+            },
+            "adjective": null,
+            "preposition": null,
+            "conjunction": null,
+            "overridden": false
+          },
+          "sense": {
+            "id": "579f8ad3-ccbf-5900-a18d-0075502f826c",
+            "order": 1,
+            "translations": [
+              "conducir"
+            ],
+            "note": null,
+            "reflexive": "none",
+            "preposition": null,
+            "auxiliary": "haben",
+            "exampleDe": "Sie hat das Auto ihres Vaters gefahren.",
+            "exampleEs": "Ha conducido el coche de su padre.",
+            "private": false
+          }
+        },
+        {
+          "collectionId": "7d468d75-c7ea-55c1-b5f3-01d2243b2dfe",
+          "addedAt": "2026-12-08T09:00:07.000Z",
+          "lexeme": {
+            "id": "17d9057b-9564-58a8-ac69-1da708b9a663",
+            "lemma": "zu",
+            "pos": "preposition",
+            "noun": null,
+            "verb": null,
+            "adjective": null,
+            "preposition": {
+              "governedCase": "dative",
+              "contractions": {
+                "dem": "zum",
+                "der": "zur"
+              }
+            },
+            "conjunction": null,
+            "overridden": false
+          },
+          "sense": {
+            "id": "0ab9744b-3689-589d-b102-4168222604ba",
+            "order": 0,
+            "translations": [
+              "a",
+              "hacia"
+            ],
+            "note": null,
+            "reflexive": "none",
+            "preposition": null,
+            "auxiliary": null,
+            "exampleDe": "Ich gehe zum Arzt.",
+            "exampleEs": "Voy al médico.",
+            "private": false
+          }
+        }
+      ]
+    }
+  }
+}

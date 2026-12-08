@@ -1,0 +1,16 @@
+{
+  "route": "POST /ai/chat",
+  "status": 200,
+  "body": {
+    "message": "Answer",
+    "data": {
+      "mode": "explain",
+      "answer": "«mit» rige siempre dativo. El dativo singular de «der» es «dem», así que se dice «mit dem Zug». «den» es el acusativo singular masculino o el dativo plural («mit den Zügen»).",
+      "example": {
+        "de": "Ich fahre mit dem Zug nach Berlin.",
+        "es": "Voy en tren a Berlín."
+      },
+      "cached": false
+    }
+  }
+}

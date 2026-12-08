@@ -1,0 +1,25 @@
+{
+  "route": "GET /ai/quota",
+  "status": 200,
+  "body": {
+    "message": "Quota",
+    "data": {
+      "available": true,
+      "resetsAt": "2026-12-09T08:00:00.000Z",
+      "functions": {
+        "chat": {
+          "used": 3,
+          "limit": 100
+        },
+        "collections": {
+          "used": 1,
+          "limit": 50
+        },
+        "rework": {
+          "used": 0,
+          "limit": 50
+        }
+      }
+    }
+  }
+}

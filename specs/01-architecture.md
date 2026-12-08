@@ -19,13 +19,18 @@ Se mantiene la estructura actual:
 - `src/contract/` (nuevo): el registro de rutas del contrato y los esquemas Zod de las respuestas (`specs/contrato.md`). Lo usan el generador y los tests; el servidor no lo sirve.
 - `contract/openapi.json` (nuevo): el contrato generado, en el repo.
 - `tests/` (nuevo): tests de `bun test` con su preparación común (`specs/pruebas.md`).
+- `src/ai/` (desde P3/P4): todo lo que habla con Gemini (cliente con `executeWithFallback`, `models.ts`, `config.ts`, `prompts/`, `schemas/`, `validate/`, `quota.ts`, `cache.ts`, `jobs/`). Ningún otro módulo importa `@google/genai`.
+- `src/db/seed/` (P3): clases cerradas como datos.
+- `specs/api-v2.md` y `specs/ejemplos-api/`: contrato compartido con la app; los tests leen los ejemplos (solo lectura).
+- `evals/` (P3): casos trampa del enriquecimiento (`specs/enriquecimiento.md`), usados por los tests con el Gemini falso.
 - Regla: datos, lógica y presentación separados; aquí, la «presentación» es la forma de las respuestas, que vive en los esquemas de respuesta del contrato.
 
 ## Datos y persistencia
 - Producción y desarrollo: PostgreSQL de Carlos, con `DATABASE_URL` en su `.env` (el bucle nunca lo lee). Las migraciones están en `drizzle/` y las aplica `index.ts` al arrancar.
 - Tests: PGlite en memoria, una base nueva por archivo de test (o por test si hace falta), con las migraciones de `drizzle/` aplicadas. `pg_trgm` se carga con la extensión de PGlite (`@electric-sql/pglite/contrib/pg_trgm`). Si la versión de PGlite no trae la función `uuidv7()` (es de PostgreSQL 18), la preparación de los tests crea antes de migrar una función SQL `uuidv7()` compatible; esa función vive solo en `tests/`, nunca en `drizzle/`.
-- Sin cambios de esquema ni migraciones nuevas en esta versión. Si una tarea creyera necesitarlas, se para y lo apunta en «Needs Carlos». Las migraciones de `drizzle/` van en git (`index.ts` las aplica al arrancar).
-- Entidades: `users`, `api_keys`, `words` con `meanings` y sus tablas por tipo (`nouns`, `verbs` con `verb_prepositions`, `adjectives`, `prepositions`, `conjunctions`), `collections`, `collection_words` y `user_collections_saved` (enlaces de comunidad, con borrado en cascada al borrar la colección o el usuario).
+- Hasta P2, sin cambios de esquema. **Desde P3, el esquema cambia** según `specs/modelo-datos.md` (y las tablas de `specs/ia-control.md`, `specs/correcciones.md` y `specs/frases.md` en sus fases), con migraciones generadas por drizzle-kit en `drizzle/`, en git; `index.ts` las aplica al arrancar. La migración de P3 borra las tablas de palabras y colecciones v1 (decisión de Carlos) y conserva `users` y `api_keys`.
+- Entidades (v2): `users`, `api_keys`, `lexemes` con sus formas por tipo y `senses`, `collections`, `collection_items`, `user_collections_saved`, `user_overrides`, `ai_usage`, `ai_cache`, `ai_jobs`, `maintenance_runs`, `sentences` y `sentence_senses`.
+- Producción: Neon gratuito (1 GB, se suspende tras 5 min sin consultas) y Render gratuito (el servicio se duerme tras 15 min sin peticiones). Nada de sondeos continuos a la base de datos ni pings programados (`specs/ia-control.md`).
 
 ## Placeholders
 - Sin arte ni textos de interfaz. Los mensajes de la API siguen en inglés, como hoy.
@@ -37,6 +42,12 @@ Se mantiene la estructura actual:
 ## Parámetros de comportamiento
 - Variables de entorno validadas en `src/validators/env.ts` (sin cambios para producción). Los tests ponen valores falsos e inofensivos en su preparación (`DATABASE_URL=postgres://test@localhost/test`, `GEMINI_API_KEY=test`), nunca leen `.env`.
 - Tamaño de página de la comunidad: por defecto 20, máximo 50 (`specs/comunidad.md`), como constantes con nombre en el validador.
+- IA y almacenamiento (desde P4), en `src/ai/config.ts`: cuotas diarias por usuario (`chat` 100, `collections` 50, `rework` 50), `AI_CACHE_MAX_ROWS` 20 000, `DB_LIMIT_BYTES` 1 GB, `DB_GENERATION_STOP_RATIO` 0,70, `SENTENCES_MIN` 3, `SENTENCES_MAX` 6, `MAX_SENTENCES` 150 000, `SENTENCE_ROTATE_AFTER` 200, `maxOutputTokens` del chat 500, bloqueo de trabajos 5 min y reintentos 30 s / 2 min / 10 min.
+
+## Patrones de código
+- Familias con variantes en datos: los tipos de trabajo de la cola (`kind → handler`), las funciones de IA (prompt + esquema + lista de modelos + función de cuota por cada una) y las validaciones (`src/ai/validate/`), reutilizadas por enriquecimiento, correcciones, colecciones con IA y frases. Añadir una función de IA no toca el cliente ni el trabajador.
+- Un único mapeador de `Lexeme`/`Sense`/`CollectionItem` para todas las rutas (aplica correcciones y visibilidad).
+- Normalización de texto (minúsculas, ä→ae…, espacios, puntuación final) en una sola utilidad, usada por búsqueda, validación, caché y revisión.
 
 ## Verificación
 - typecheck: `bun run typecheck` (`tsc --noEmit`; el script se añade en P0).
@@ -52,6 +63,7 @@ Se mantiene la estructura actual:
 ## Aprobaciones
 - npm, solo para desarrollo: `@electric-sql/pglite` (tests), `typescript` (ya es peer dependency; puede pasar a devDependency).
 - El contrato se genera con `z.toJSONSchema` de Zod 4, que ya está instalado: sin librerías de OpenAPI.
+- v2: ninguna dependencia nueva. La cola de trabajos, la caché y las cuotas se hacen con PostgreSQL y Drizzle (sin Redis, BullMQ ni pg-boss), y el hash de la caché con `Bun.hash` o `node:crypto`.
 - Nada más. No se toca `docker-compose`, `.env` ni `dev.env`.
 
 ## Convenciones

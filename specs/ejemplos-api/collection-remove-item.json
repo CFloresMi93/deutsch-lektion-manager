@@ -1,0 +1,10 @@
+{
+  "route": "DELETE /collections/:id/items/:senseId",
+  "status": 200,
+  "body": {
+    "message": "Item removed",
+    "data": {
+      "removed": true
+    }
+  }
+}

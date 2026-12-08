@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 11,
+  "iteration": 12,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T034",
+    "title": "POST /words/enrich v2",
+    "phase": "P3"
+  },
+  "iterationStartedAt": "2026-12-08T22:07:46.949Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "He terminado T033: el prompt de enriquecimiento (en inglés, con los 8 ejemplos trampa), su esquema (`analysis` primero y el orden de las propiedades fijado) y `evals/enrich.json` con 14 casos, cinco de ellos con una salida rota.\nLas 14 salidas correctas guardan exactamente los lexemas y sentidos esperados. Las rotas fallan en la validación (participio sin prefijo, traducción con «/») o no coinciden con lo esperado (sentidos mezclados, «convertirse» en bekommen). Typecheck sin errores, 353 tests OK (14 saltados), contrato al día, smoke y escenario OK; F081 y F083 pasan a `true`.\nLo siguiente es T034 (`POST /words/enrich` v2), que reutilizará estas piezas.",
   "head": "61044f4be89735d5bfa8ea1efa734433a63a47d6",
-  "updated": "2026-12-08T22:07:40.641Z"
+  "updated": "2026-12-08T22:07:46.949Z"
 }

@@ -8,14 +8,10 @@
   "iteration": 15,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T036",
-    "title": "Tablas de IA, configuración y cuotas por usuario",
-    "phase": "P4"
-  },
-  "iterationStartedAt": "2026-12-08T22:33:08.375Z",
-  "lastStatus": "EVAL_PASS",
-  "lastSummary": "- **N012:** `api-v2.md` dice que escribir en una colección ajena da 404 `NOT_FOUND`. Hoy añadir sentidos responde `COLLECTION_NOT_FOUND` y quitar uno responde `COLLECTION_NOT_REMOVE` («Collection cannot be removed»), según tu respuesta a N006. Si la app de Unity mira el código, no coincidirá.\n- **N013:** el verbo «sein» nunca puede entrar en el diccionario. Al pedirlo, se devuelve el posesivo «sein», que ya está en la base, y no se pregunta a la IA.\nEl informe está en `docs/progreso/P3-20261208-2330/README.md`, sin capturas porque es una API sin interfaz. Subido a `dev`.",
-  "head": "8f7fb090653dcc69fd489d6ed0b0e8dc55d5fed0",
-  "updated": "2026-12-08T22:33:08.375Z"
+  "task": null,
+  "iterationStartedAt": null,
+  "lastStatus": "TASK_DONE",
+  "lastSummary": "He terminado T036 y está subida a `dev`. Hay una migración nueva (`0012`) con las tablas de control de IA, la tabla del freno global, las constantes de la arquitectura en `src/ai/config.ts`, las cuotas por usuario en `src/ai/quota.ts` y la ruta `GET /ai/quota`.\nPasan el typecheck, los 391 tests, el contrato, el smoke y el escenario. Con eso, F095 y F097 quedan en verde. F095 solo está probada a nivel de módulo: la petición 101 de chat da `QUOTA_EXCEEDED` y otro usuario sigue pudiendo, pero `POST /ai/chat` no existe todavía y habrá que volver a probarla por la ruta en T051.\nLo siguiente es T037 (caché y ejecución común de funciones de IA) y después T038 (activar el freno global).",
+  "head": "a1771bf501267dbb810e90709cf13384ffbf9b9d",
+  "updated": "2026-12-08T22:38:28.751Z"
 }

@@ -8,14 +8,10 @@
   "iteration": 21,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T042",
-    "title": "Rehacer con IA y sentidos privados",
-    "phase": "P4"
-  },
-  "iterationStartedAt": "2026-12-08T23:06:08.793Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "- **Qué se guarda:** solo lo que difiere de la versión global. Si una corrección vuelve a los valores globales, se borra y `overridden` vuelve a `false`.\n- **`DELETE`:** ya borra los sentidos privados del usuario en ese lexema que no estén en ninguna colección (los que sí estén se conservan), aunque esos sentidos los creará la corrección con IA de T042.\nCommit `f85e1bd` subido a `dev`. Lo siguiente es T042, la corrección con IA (`POST /lexemes/:id/override/ai`).",
-  "head": "f85e1bde3473bf3d2113e2cc971d1d7d3bf18a60",
-  "updated": "2026-12-08T23:06:08.793Z"
+  "lastSummary": "Los 10 tests nuevos de AC-CORR-04, 05 y 06 pasan con la forma de `override-ai.json`, y la suite completa también (465 OK, 9 saltados). El typecheck, el contrato, el smoke y el escenario dan OK. F109, F110 y F111 quedan en verde.\nUna decisión que conviene que sepas (D081): si un usuario solo tiene sentidos privados en una palabra, la respuesta dice que está corregida (`overridden: true`), como en el ejemplo `override-ai.json`. Al hacer `DELETE` vuelve a `false`, aunque se queden los sentidos privados que estén en colecciones.\nLa fase P4 está completa: es la última de sus 7 tareas. Commit `2c6f059` subido a `dev`.",
+  "head": "2c6f05945a2c7e0fcef7a45fa90c5052d0034da3",
+  "updated": "2026-12-08T23:15:19.913Z"
 }

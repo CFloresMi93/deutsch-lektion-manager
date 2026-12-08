@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 6,
+  "iteration": 7,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T029",
+    "title": "Clases cerradas sembradas",
+    "phase": "P3"
+  },
+  "iterationStartedAt": "2026-12-08T21:38:53.046Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "He terminado T028: el nuevo `src/services/lexemes.service.ts` guarda lexemas sin duplicarlos. Si el lexema ya existe, lo reutiliza; añade al final solo los sentidos nuevos y los anteriores conservan su id. Las entradas incoherentes se rechazan con un error 422 claro (`INVALID_LEXEME`, o `UNKNOWN_PREPOSITION` si la preposición no está guardada). Las semillas de test v2 se guardan ya con ese servicio.\nResultado: typecheck 0, 243 tests OK, contrato al día, SMOKE OK y ESCENARIO OK. F054 y F068 pasan a `true`. F073 sigue en `false` porque le faltan las clases cerradas sembradas, que llegan con T029.\nSiguiente: T029 (clases cerradas sembradas), que también debe cerrar F073.",
   "head": "5d6752ff00c0620a224974822594fec265e57416",
-  "updated": "2026-12-08T21:38:46.550Z"
+  "updated": "2026-12-08T21:38:53.046Z"
 }

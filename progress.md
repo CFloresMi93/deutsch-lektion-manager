@@ -665,3 +665,19 @@
 ### Notas para la siguiente iteración
 - T034: componer `buildEnrichRequest` + `parseEnrichOutput` + `validateLexeme` (con `lexemesService.validationContext()`) + `buildEnrichRetryRequest` para cada entrada rota + enlace de `isClosedClassEntry` al lexema sembrado + `saveMany`. `tests/support/enrich-evals.ts` ya hace ese camino sin reintento: sirve de guía y las salidas de `evals/enrich.json` sirven para los tests de la ruta (verlassen → `enrich-verlassen.json`, aufstehen roto → reintento).
 - El servicio v1 `src/services/ai.service.ts` y `src/validators/ai.validators.ts` solo los usan tests; T034 puede retirarlos junto con `DEFAULT_GEMINI_OUTPUT` del Gemini falso.
+
+## 2026-12-08 — Iteración 12 (build T034)
+
+### Cambios
+- `POST /words/enrich` v2 (`src/services/enrich.service.ts`, ruta en `words.router.ts`, `dictionaryController.enrich`, `enrichSchema`): forma declinada de clase cerrada (dem, mich…) o lema guardado (`lemma_search` exacto) → `source: "database"` sin IA; si no, una llamada a Gemini, validación con `validateLexeme`, un reintento por entrada rota (en paralelo), enlace de las clases cerradas al lexema sembrado y `saveMany` → `source: "ai"`. Sin entradas válidas o con la IA caída: 404 `WORD_NOT_FOUND` sin guardar nada. `context` llega al prompt. Decisiones D060–D062.
+- Contrato: esquema `EnrichResult`; la ruta sale de `PENDING_V2_ROUTES` y `enrich-verlassen.json` y `error-word-not-found.json` se validan.
+- Retirados el servicio v1 `src/services/ai.service.ts` y `src/validators/ai.validators.ts`; el Gemini falso responde por defecto `{ analysis: "", entries: [] }`.
+- Tests: `tests/api/enrich.test.ts` nuevo; caso de la ruta en `route-cases.ts`; ajustados los tests de contrato (rutas v2, diff por `$ref`, rutas protegidas), `isolation.test.ts` y `models.test.ts`.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 372 OK, 12 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F053, F074–F078 y F080 pasan a `true`.
+
+### Notas para la siguiente iteración
+- El 503 `AI_UNAVAILABLE` (freno global) y la cuota no están en `/words/enrich`: entran con el control de IA de P4 (`enrichService.enrich` es el punto donde comprobarlo antes de `askAi`).
+- Una palabra con algún lexema guardado nunca vuelve a la IA (p. ej. «sein» devuelve solo el posesivo sembrado), tal como fija el orden de la spec.

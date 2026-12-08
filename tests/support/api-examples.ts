@@ -29,7 +29,6 @@ export const apiExamples: ApiExample[] = readdirSync(EXAMPLES_DIR)
  * here is in the contract, so the entry must be removed in that task.
  */
 export const PENDING_V2_ROUTES: Record<string, string> = {
-  "POST /words/enrich": "T034",
   "GET /ai/quota": "T036",
   "PUT /lexemes/:id/override": "T041",
   "DELETE /lexemes/:id/override": "T041",

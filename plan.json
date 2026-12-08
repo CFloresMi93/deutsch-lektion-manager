@@ -867,7 +867,7 @@
     },
     {
       "id": "T034",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T029",
         "T033"
@@ -881,7 +881,7 @@
         "F078",
         "F080"
       ],
-      "result": "",
+      "result": "tests/api/enrich.test.ts (13 casos): dem, Dem, mich y mit desde la base sin IA; verlassen igual a enrich-verlassen.json (salvo ids) con una llamada y la segunda petición desde la base; aufstehen roto reintentado una vez y descartado (Haus se guarda) o guardado si el reintento viene bien; con → mit sin crear lexemas; sentido reflexivo añadido al final conservando ids; entries vacío, fallo de modelos y entrada rota tras reintento → 404 WORD_NOT_FOUND sin guardar. typecheck 0, bun test 372 OK, contract --check al día, SMOKE OK, ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P3",
@@ -1650,6 +1650,24 @@
       "date": "2026-12-08",
       "task": "T033",
       "text": "evals/enrich.json: por caso, input, kind (trap/normal), expected (lexemas con lemma, pos, signature y por sentido reflexive, preposition, una traducción y auxiliary opcional; forbiddenTranslations opcional), correct y, en verlassen, ärgern, bekommen, aufstehen y schnell, broken con su problema. Las salidas rotas por sentidos mezclados o significado falso pasan la validación y se detectan al comparar con lo esperado; las de participio y «/» las rechaza la validación. El prompt de reintento (buildEnrichRetryRequest) queda listo para T034."
+    },
+    {
+      "id": "D060",
+      "date": "2026-12-08",
+      "task": "T034",
+      "text": "Enriquecimiento (src/services/enrich.service.ts): las formas declinadas se buscan con la grafía exacta y luego en minúsculas (Ihre → Ihr, DEM → der); el lema sembrado lo cubre la búsqueda por lemma_search exacto, que devuelve todos los lexemas con ese lema (no hay paso aparte). Un lexema cuyos sentidos son todos privados de otro usuario no cuenta como encontrado."
+    },
+    {
+      "id": "D061",
+      "date": "2026-12-08",
+      "task": "T034",
+      "text": "Si la llamada a la IA falla (todos los modelos caídos o salida no analizable), cuenta como «sin entradas»: 404 WORD_NOT_FOUND sin guardar nada (AC-ENRIQ-07). Los reintentos de las entradas rotas van en paralelo, uno por entrada; un reintento que falla o vuelve sin entrada abierta descarta esa entrada. Las entradas de clase cerrada enlazan el lexema sembrado con el mismo lemma_search y pos; si no existe, se ignoran. El 503 AI_UNAVAILABLE queda para el freno global de P4."
+    },
+    {
+      "id": "D062",
+      "date": "2026-12-08",
+      "task": "T034",
+      "text": "El campo context de POST /words/enrich se pasa al prompt como una línea «Context: ...» (solo para erratas y orden de sentidos). Se retiran el servicio v1 src/services/ai.service.ts y src/validators/ai.validators.ts; la respuesta por defecto del Gemini falso pasa a ser una salida v2 vacía."
     }
   ],
   "pending": [

@@ -12,7 +12,7 @@ import {
   createCollectionSchema,
   updateCollectionSchema,
 } from "../validators/collections.validator";
-import { lexemeIdParamSchema, searchQuerySchema } from "../validators/dictionary.validator";
+import { enrichSchema, lexemeIdParamSchema, searchQuerySchema } from "../validators/dictionary.validator";
 import { statusQuerySchema } from "../validators/status.validator";
 import {
   createUserSchema,
@@ -24,6 +24,7 @@ import {
   collectionDetailSchema,
   collectionItemListSchema,
   lexemeListSchema,
+  enrichResultSchema,
   lexemeSchema,
   collectionRowSchema,
   removedItemSchema,
@@ -271,6 +272,19 @@ export const contractRoutes: ContractRoute[] = [
     request: { query: searchQuerySchema },
     responses: {
       200: { description: "Words found", schema: successBody(lexemeListSchema) },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "POST",
+    path: "/words/enrich",
+    summary: "Lexemes of a word: a declined closed-class form or a stored lemma comes from the database; otherwise Gemini describes it (validated, one retry per broken entry) and it is saved for everyone",
+    tag: "dictionary",
+    auth: true,
+    request: { json: enrichSchema },
+    responses: {
+      200: { description: "Words found", schema: successBody(enrichResultSchema) },
+      404: { description: "No real German word for the input", schema: errorBody(["WORD_NOT_FOUND"]) },
       ...internalError,
     },
   }),

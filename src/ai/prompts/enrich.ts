@@ -56,6 +56,7 @@ INPUT
 - German reading: the German word, resolved to its lemma if it is an inflected form (ging -> gehen) or has an obvious typo.
 - Spanish reading: the German words that translate it (perro -> Hund).
 - Never invent German words. If no real German word exists, return "entries": [].
+- An optional context sentence only helps to fix typos and to order the senses; never drop a reading because of it.
 
 ENTRIES
 - One entry per lexeme. Describe only open classes in full: noun, verb, adjective, adverb, expression (fixed multi-word expressions) and other (interjections, numerals).
@@ -90,8 +91,10 @@ const BASE_CONFIG = {
 } as const;
 
 /** Request for one input word or phrase. */
-export function buildEnrichRequest(input: string): GenerateRequest {
-  return { contents: `Input: ${JSON.stringify(input.trim())}`, config: { ...BASE_CONFIG } };
+export function buildEnrichRequest(input: string, context: string | null = null): GenerateRequest {
+  const lines = [`Input: ${JSON.stringify(input.trim())}`];
+  if (context?.trim()) lines.push(`Context: ${JSON.stringify(context.trim())}`);
+  return { contents: lines.join("\n"), config: { ...BASE_CONFIG } };
 }
 
 /** Retry of one entry that failed validation: the model gets the entry and its errors. */

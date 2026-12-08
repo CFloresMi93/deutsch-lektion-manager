@@ -1,8 +1,9 @@
 import { HTTP_STATUS } from "../lib/appError";
 import { handleControllerError } from "../lib/controllerError";
 import type { AppContext } from "../lib/appContext";
-import type { lexemeIdParamSchema, searchQuerySchema } from "../validators/dictionary.validator";
+import type { enrichSchema, lexemeIdParamSchema, searchQuerySchema } from "../validators/dictionary.validator";
 import { dictionaryService } from "../services/dictionary.service";
+import { enrichService } from "../services/enrich.service";
 
 class DictionaryController {
   async search(c: AppContext<{ query: typeof searchQuerySchema }>) {
@@ -14,6 +15,18 @@ class DictionaryController {
       return c.json({ message: "Words found", data: { lexemes } }, HTTP_STATUS.OK);
     } catch (error) {
       return handleControllerError(c, error, "Words cannot be searched");
+    }
+  }
+
+  async enrich(c: AppContext<{ json: typeof enrichSchema }>) {
+    const { word, context } = c.req.valid("json");
+    const { userId } = c.get("auth");
+
+    try {
+      const result = await enrichService.enrich(userId, word, context);
+      return c.json({ message: "Words found", data: result }, HTTP_STATUS.OK);
+    } catch (error) {
+      return handleControllerError(c, error, "Word cannot be enriched");
     }
   }
 

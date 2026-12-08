@@ -169,6 +169,17 @@ export const ROUTE_CASES: RouteCase[] = [
     badRequest: ({ headers }) => call("GET", "/words/search?q=a", { headers }),
   },
   {
+    method: "POST",
+    path: "/words/enrich",
+    ok: {
+      status: 200,
+      // A seeded closed-class form: answered from the database, no AI
+      send: ({ headers }) => call("POST", "/words/enrich", { headers, body: { word: "dem", context: null } }),
+      check: (b) => expect(b.data).toMatchObject({ source: "database", lexemes: [{ lemma: "der" }] }),
+    },
+    badRequest: ({ headers }) => call("POST", "/words/enrich", { headers, body: { word: "" } }),
+  },
+  {
     method: "GET",
     path: "/lexemes/:id",
     ok: {

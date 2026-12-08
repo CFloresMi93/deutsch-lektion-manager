@@ -434,7 +434,7 @@
   },
   {
     "id": "F053",
-    "passes": false,
+    "passes": true,
     "spec": "pruebas.md#AC-PRUEBAS-08",
     "phase": "P3",
     "description": "POST /words/enrich con una palabra que no está en la base de datos responde con los datos del Gemini falso, que registra una llamada por petición.",
@@ -604,7 +604,7 @@
   },
   {
     "id": "F074",
-    "passes": false,
+    "passes": true,
     "spec": "enriquecimiento.md#AC-ENRIQ-01",
     "phase": "P3",
     "description": "POST /words/enrich con «dem», «mich» o «mit» devuelve el lexema sembrado (der, ich, mit) con source database y sin llamadas al Gemini falso.",
@@ -612,7 +612,7 @@
   },
   {
     "id": "F075",
-    "passes": false,
+    "passes": true,
     "spec": "enriquecimiento.md#AC-ENRIQ-02",
     "phase": "P3",
     "description": "Con «verlassen» y la salida de evals/enrich.json, la respuesta encaja con enrich-verlassen.json (dos sentidos, el segundo reflexivo acusativo con auf + acusativo) y una segunda petición devuelve lo mismo con source database sin IA.",
@@ -620,7 +620,7 @@
   },
   {
     "id": "F076",
-    "passes": false,
+    "passes": true,
     "spec": "enriquecimiento.md#AC-ENRIQ-03",
     "phase": "P3",
     "description": "Un verbo separable con participio sin el prefijo se reintenta una vez; si vuelve mal se descarta y las demás entradas de la misma respuesta se guardan.",
@@ -628,7 +628,7 @@
   },
   {
     "id": "F077",
-    "passes": false,
+    "passes": true,
     "spec": "enriquecimiento.md#AC-ENRIQ-04",
     "phase": "P3",
     "description": "Si la IA devuelve «con» → preposición «mit», se enlaza el lexema sembrado y no se crea ninguno nuevo.",
@@ -636,7 +636,7 @@
   },
   {
     "id": "F078",
-    "passes": false,
+    "passes": true,
     "spec": "enriquecimiento.md#AC-ENRIQ-05",
     "phase": "P3",
     "description": "Un lexema existente con un sentido nuevo (otro reflexive o preposición) recibe el sentido al final y los anteriores conservan su id.",
@@ -652,7 +652,7 @@
   },
   {
     "id": "F080",
-    "passes": false,
+    "passes": true,
     "spec": "enriquecimiento.md#AC-ENRIQ-07",
     "phase": "P3",
     "description": "Si todos los modelos fallan o la IA devuelve entries vacío, responde 404 WORD_NOT_FOUND y no guarda nada.",

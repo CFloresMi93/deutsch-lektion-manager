@@ -245,6 +245,12 @@ export const lexemeListSchema = z.strictObject({
   lexemes: z.array(lexemeSchema),
 });
 
+/** POST /words/enrich: where the lexemes come from and the lexemes. */
+export const enrichResultSchema = z.strictObject({
+  source: z.enum(["database", "ai"]),
+  lexemes: z.array(lexemeSchema),
+});
+
 export const collectionItemListSchema = z.strictObject({
   items: z.array(collectionItemSchema),
 });
@@ -388,6 +394,7 @@ export const namedSchemas: Record<string, z.ZodType> = {
   LexemeHeader: lexemeHeaderSchema,
   Lexeme: lexemeSchema,
   LexemeList: lexemeListSchema,
+  EnrichResult: enrichResultSchema,
   CollectionItem: collectionItemSchema,
   CollectionItemList: collectionItemListSchema,
   RemovedItem: removedItemSchema,

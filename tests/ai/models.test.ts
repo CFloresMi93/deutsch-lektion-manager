@@ -8,8 +8,8 @@ import {
   MODELS_BY_FUNCTION,
   modelsFor,
 } from "../../src/ai/models";
-import { GeminiClient } from "../../src/ai/client";
-import { aiService } from "../../src/services/ai.service";
+import { GeminiClient, geminiClient } from "../../src/ai/client";
+import { buildEnrichRequest } from "../../src/ai/prompts/enrich";
 import { fakeGemini } from "../support/fake-gemini";
 
 const isLite = (m: string) => m.includes("flash-lite");
@@ -57,7 +57,7 @@ describe("client fallback", () => {
   afterAll(() => fakeGemini.reset());
 
   test("enrichment calls Gemini with a Flash model first", async () => {
-    await aiService.enrichWord({ word: "warten" });
+    await geminiClient.generateText("enrich", buildEnrichRequest("warten"));
     expect(fakeGemini.calls[0]!.model).toBe(`models/${FLASH_MODELS[0]}`);
   });
 

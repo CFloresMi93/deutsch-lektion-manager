@@ -6,7 +6,9 @@ import { sql as drizzleSql } from "drizzle-orm";
 import * as client from "../src/lib/client";
 import * as pgliteClient from "./support/pglite-client";
 import { fakeGemini } from "./support/fake-gemini";
-import { aiService } from "../src/services/ai.service";
+import { geminiClient } from "../src/ai/client";
+import { buildEnrichRequest } from "../src/ai/prompts/enrich";
+import { parseEnrichOutput } from "../src/ai/schemas/enrich";
 
 beforeAll(async () => {
   await pgliteClient.useFreshDatabase();
@@ -44,8 +46,8 @@ describe("network isolation", () => {
   });
 
   test("the Gemini SDK is the fake: calls are recorded, none is real", async () => {
-    const out = await aiService.enrichWord({ word: "warten" });
-    expect(out.entries.length).toBeGreaterThan(0);
+    const out = parseEnrichOutput(await geminiClient.generateText("enrich", buildEnrichRequest("warten")));
+    expect(out.entries).toEqual([]);
     expect(fakeGemini.calls).toHaveLength(1);
     expect(fakeGemini.realRequests).toBe(0);
   });

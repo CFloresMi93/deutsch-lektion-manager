@@ -11,3 +11,12 @@ export const searchQuerySchema = z.object({
 export const lexemeIdParamSchema = z.object({
   id: z.uuid(),
 });
+
+export const ENRICH_WORD_MAX_LENGTH = 60;
+export const ENRICH_CONTEXT_MAX_LENGTH = 200;
+
+// POST /words/enrich: the word (1–60 after trimming) and an optional context
+export const enrichSchema = z.object({
+  word: z.string().trim().min(1).max(ENRICH_WORD_MAX_LENGTH),
+  context: z.string().trim().max(ENRICH_CONTEXT_MAX_LENGTH).nullable().default(null),
+});

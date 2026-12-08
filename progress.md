@@ -740,3 +740,20 @@
 ### Notas para la siguiente iteración
 - T038: activar el freno cuando `executeWithFallback` agote todos los modelos por `RESOURCE_EXHAUSTED` (escribir `ai_brake` con `nextQuotaReset`); `runAiFunction` ya lo comprueba con `aiBrakeState.assertAvailable()`. `POST /words/enrich` aún llama a `geminiClient` directamente: debe comprobar el freno también.
 - Chat, revisión, correcciones y colecciones con IA se definen con `defineAiFunction` y se ejecutan con `runAiFunction`.
+
+## 2026-12-08 — Iteración 17 (build T038)
+
+### Cambios
+- `src/ai/client.ts`: `executeWithFallback` comprueba el freno antes de llamar (503 `AI_UNAVAILABLE` sin Gemini) y, si todos los modelos vivos de la lista responden `RESOURCE_EXHAUSTED` (cuota diaria; los límites `PerMinute` no cuentan), activa el freno hasta la siguiente medianoche del Pacífico y borra los enfriamientos en memoria de esos modelos.
+- `src/ai/brake.ts`: `aiBrakeState.activate()` (upsert de la fila de `ai_brake`); mensaje alineado con `error-ai-unavailable.json`.
+- `POST /words/enrich` propaga `AI_UNAVAILABLE` (antes cualquier fallo de IA acababa en 404) y declara el 503 en el contrato (`aiUnavailable` compartido en `routes.ts`).
+- `GET /status` incluye `ai.available`. Decisiones D069–D070.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 406 OK, 11 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F098 pasa a `true` (`tests/ai/brake.test.ts`).
+
+### Notas para la siguiente iteración
+- T039: con el freno activo, `geminiClient` lanza `AiUnavailableError`; el trabajador debe capturarla y devolver el trabajo a `queued` con `run_after = nextQuotaReset(clock.now())` sin sumar intento (AC-IA-08).
+- Las rutas con IA nuevas añaden `...aiUnavailable` a sus respuestas en `src/contract/routes.ts`.
+- Tests que fuercen errores de modelos con el cliente compartido dejan enfriamientos de 65 s en memoria: usar `new GeminiClient()`.

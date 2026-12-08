@@ -6,6 +6,7 @@
  * without duplicates.
  */
 import { and, eq } from "drizzle-orm";
+import { AiUnavailableError } from "../ai/brake";
 import { geminiClient } from "../ai/client";
 import { buildEnrichRequest, buildEnrichRetryRequest } from "../ai/prompts/enrich";
 import { isClosedClassEntry, parseEnrichOutput, toLexemeDraft, type EnrichEntry } from "../ai/schemas/enrich";
@@ -84,6 +85,7 @@ class EnrichService {
     try {
       entries = parseEnrichOutput(await geminiClient.generateText("enrich", buildEnrichRequest(word, context))).entries;
     } catch (error) {
+      if (error instanceof AiUnavailableError) throw error;
       logger.warn({ word, error: errorMessage(error) }, "Enrichment AI call failed");
       return NO_ENTRIES;
     }
@@ -112,6 +114,7 @@ class EnrichService {
       }
       logger.warn({ word, lemma: entry.lemma }, "Enrichment retry returned no open-class entry");
     } catch (error) {
+      if (error instanceof AiUnavailableError) throw error;
       logger.warn({ word, lemma: entry.lemma, error: errorMessage(error) }, "Enrichment retry failed");
     }
     return null;

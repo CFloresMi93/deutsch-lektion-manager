@@ -797,7 +797,7 @@
   },
   {
     "id": "F098",
-    "passes": false,
+    "passes": true,
     "spec": "ia-control.md#AC-IA-04",
     "phase": "P4",
     "description": "Con RESOURCE_EXHAUSTED en todos los modelos, la siguiente petición con IA responde 503 AI_UNAVAILABLE sin llamar a Gemini, /ai/quota y /status dicen available false, y tras la medianoche del Pacífico simulada vuelve a estar disponible.",

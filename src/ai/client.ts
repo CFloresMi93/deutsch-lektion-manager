@@ -2,6 +2,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { env } from "../validators/env";
 import { logger } from "../lib/logger";
+import { aiBrakeState, AiUnavailableError } from "./brake";
 import { type AiFunction, modelsFor } from "./models";
 
 /** Request for one generation; the model is chosen by the fallback loop. */
@@ -21,10 +22,13 @@ const BETWEEN_MODELS_DELAY_MS = 2_000;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function classifyError(error: any): "not-found" | "rate-limited" | "other" {
+type ErrorKind = "not-found" | "exhausted" | "rate-limited" | "other";
+
+function classifyError(error: any): ErrorKind {
   const errorString = error?.toString() || "";
   const errorMessage = error?.message || "";
   const status = error?.status || error?.code;
+  const text = `${errorMessage} ${errorString}`;
 
   if (
     status === 404 ||
@@ -32,6 +36,10 @@ function classifyError(error: any): "not-found" | "rate-limited" | "other" {
     errorString.includes("404")
   ) {
     return "not-found";
+  }
+  // Daily quota of the model used up. A per-minute limit is only a rate limit.
+  if (text.includes("RESOURCE_EXHAUSTED") && !text.includes("PerMinute")) {
+    return "exhausted";
   }
   if (
     status === 429 ||
@@ -63,12 +71,17 @@ export class GeminiClient {
    * Runs `operation` with the models of `fn` in order: a model that no longer
    * exists is dropped, a rate-limited or overloaded one cools down and the next
    * is tried; when all are cooling down it waits for the soonest (one retry).
+   * While the global brake is active it fails with AI_UNAVAILABLE without
+   * calling Gemini; when every live model answers RESOURCE_EXHAUSTED (daily
+   * quota) it activates the brake until the next Pacific midnight.
    */
   async executeWithFallback<T>(
     fn: AiFunction,
     operation: (modelName: string) => Promise<T>,
   ): Promise<T> {
+    await aiBrakeState.assertAvailable();
     const models = modelsFor(fn);
+    const exhausted = new Set<string>();
     let lastError: unknown = null;
 
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -100,6 +113,12 @@ export class GeminiClient {
             this.deadModels.add(modelName);
             continue;
           }
+          if (kind === "exhausted") {
+            exhausted.add(modelName);
+            this.cooldownUntil.set(modelName, Date.now() + RATE_LIMIT_COOLDOWN_MS);
+            if (this.allExhausted(models, exhausted)) await this.activateBrake(exhausted);
+            continue;
+          }
           if (kind === "rate-limited") {
             this.cooldownUntil.set(modelName, Date.now() + RATE_LIMIT_COOLDOWN_MS);
             await sleep(BETWEEN_MODELS_DELAY_MS);
@@ -111,6 +130,21 @@ export class GeminiClient {
     }
 
     throw new Error(`All models failed. Last error: ${JSON.stringify(lastError)}`);
+  }
+
+  private allExhausted(models: readonly string[], exhausted: ReadonlySet<string>) {
+    const live = models.filter((m) => !this.deadModels.has(m));
+    return live.length > 0 && live.every((m) => exhausted.has(m));
+  }
+
+  /**
+   * Every model is out of daily quota: the brake takes over until the reset,
+   * so the models' in-memory cooldowns are cleared (they would outlive it).
+   */
+  private async activateBrake(exhausted: ReadonlySet<string>): Promise<never> {
+    for (const model of exhausted) this.cooldownUntil.delete(model);
+    await aiBrakeState.activate();
+    throw new AiUnavailableError();
   }
 
   /** Generates text with the models of `fn`; fails on an empty answer. */

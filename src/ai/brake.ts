@@ -5,13 +5,15 @@ import { aiBrake } from "../db/_index";
 import { AppError, HTTP_STATUS } from "../lib/appError";
 import { db } from "../lib/client";
 import { clock } from "../lib/clock";
+import { logger } from "../lib/logger";
+import { nextQuotaReset } from "./reset-time";
 
 const BRAKE_ROW_ID = 1;
 
 /** 503 answered by every AI route while the brake is active. */
 export class AiUnavailableError extends AppError {
   constructor() {
-    super("AI is unavailable until the daily quota resets", HTTP_STATUS.SERVICE_UNAVAILABLE, "AI_UNAVAILABLE");
+    super("AI is resting until the daily quota resets", HTTP_STATUS.SERVICE_UNAVAILABLE, "AI_UNAVAILABLE");
   }
 }
 
@@ -28,6 +30,17 @@ class AiBrake {
   /** Throws AI_UNAVAILABLE while the brake is active. */
   async assertAvailable(now: Date = clock.now()): Promise<void> {
     if (!(await this.isAvailable(now))) throw new AiUnavailableError();
+  }
+
+  /** Marks the AI unavailable until the next quota reset (Pacific midnight) after `now`. */
+  async activate(now: Date = clock.now()): Promise<Date> {
+    const unavailableUntil = nextQuotaReset(now);
+    await db
+      .insert(aiBrake)
+      .values({ id: BRAKE_ROW_ID, unavailableUntil, updatedAt: now })
+      .onConflictDoUpdate({ target: aiBrake.id, set: { unavailableUntil, updatedAt: now } });
+    logger.warn({ unavailableUntil: unavailableUntil.toISOString() }, "Gemini quota exhausted on every model: AI brake active");
+    return unavailableUntil;
   }
 }
 

@@ -1337,6 +1337,18 @@
       "Status": {
         "additionalProperties": false,
         "properties": {
+          "ai": {
+            "additionalProperties": false,
+            "properties": {
+              "available": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "available"
+            ],
+            "type": "object"
+          },
           "database": {
             "additionalProperties": false,
             "properties": {
@@ -1377,6 +1389,7 @@
         "required": [
           "status",
           "database",
+          "ai",
           "timestamp"
         ],
         "type": "object"
@@ -3819,7 +3832,7 @@
             "description": "Database is unavailable"
           }
         },
-        "summary": "Backend and database status",
+        "summary": "Backend, database and AI availability status",
         "tags": [
           "status"
         ]
@@ -4656,6 +4669,32 @@
               }
             },
             "description": "Unexpected server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "AI_UNAVAILABLE"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "AI is resting until the daily quota resets (global brake)"
           }
         },
         "security": [

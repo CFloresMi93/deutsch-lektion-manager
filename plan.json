@@ -958,7 +958,7 @@
     },
     {
       "id": "T038",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T037",
         "T034"
@@ -966,7 +966,7 @@
       "features": [
         "F098"
       ],
-      "result": "",
+      "result": "tests/ai/brake.test.ts (4 tests): con RESOURCE_EXHAUSTED en los 6 modelos POST /words/enrich da 503 AI_UNAVAILABLE y guarda el freno hasta 2026-12-09T08:00Z; la siguiente petición no llama a Gemini; /ai/quota y /status dicen available false; tras la medianoche simulada vuelve a 200 con IA. typecheck 0, bun test 406 OK / 11 saltados, contract --check al día, SMOKE OK, ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P4",
@@ -1704,6 +1704,18 @@
       "date": "2026-12-08",
       "task": "T037",
       "text": "La caché se consulta antes del freno global: una respuesta guardada no necesita IA, así que se sirve aunque el freno esté activo (ia-control.md: el 503 es para las rutas que necesitan IA). La clave es SHA-256 (node:crypto) de [función, ...partes normalizadas por quien llama]; get suma hits y actualiza last_used_at en un solo UPDATE ... RETURNING; trim(max) conserva las filas con más hits y uso más reciente."
+    },
+    {
+      "id": "D069",
+      "date": "2026-12-08",
+      "task": "T038",
+      "text": "El freno global se activa dentro de geminiClient.executeWithFallback cuando todos los modelos vivos de la lista responden RESOURCE_EXHAUSTED en la misma llamada (un 429 cuyo texto dice PerMinute se trata como límite por minuto, sin freno). El mismo executeWithFallback comprueba el freno antes de llamar, así cubre enrich, las funciones de IA y los trabajos en un único sitio; al activarlo se borran los enfriamientos en memoria de esos modelos para que no sobrevivan a la medianoche."
+    },
+    {
+      "id": "D070",
+      "date": "2026-12-08",
+      "task": "T038",
+      "text": "El mensaje de AI_UNAVAILABLE pasa a ser el del ejemplo error-ai-unavailable.json («AI is resting until the daily quota resets»); GET /status añade ai.available ya en T038 (database.sizeBytes llega con T040)."
     }
   ],
   "pending": [

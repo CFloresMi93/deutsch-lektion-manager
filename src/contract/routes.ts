@@ -73,6 +73,14 @@ const internalError: Record<number, ContractResponse> = {
   },
 };
 
+/** 503 of every route that needs the AI while the global brake is active. */
+const aiUnavailable: Record<number, ContractResponse> = {
+  503: {
+    description: "AI is resting until the daily quota resets (global brake)",
+    schema: errorBody(["AI_UNAVAILABLE"]),
+  },
+};
+
 /**
  * Adds the responses every route of its kind shares: 400 from the input
  * validator, and 401/400 from authGuard on protected routes.
@@ -134,7 +142,7 @@ export const contractRoutes: ContractRoute[] = [
   defineRoute({
     method: "GET",
     path: "/status",
-    summary: "Backend and database status",
+    summary: "Backend, database and AI availability status",
     tag: "status",
     auth: false,
     request: { query: statusQuerySchema },
@@ -286,6 +294,7 @@ export const contractRoutes: ContractRoute[] = [
     responses: {
       200: { description: "Words found", schema: successBody(enrichResultSchema) },
       404: { description: "No real German word for the input", schema: errorBody(["WORD_NOT_FOUND"]) },
+      ...aiUnavailable,
       ...internalError,
     },
   }),

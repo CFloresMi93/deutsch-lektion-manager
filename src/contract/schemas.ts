@@ -80,6 +80,7 @@ export const statusSchema = z.strictObject({
     status: z.literal("up"),
     latencyMs: z.number().int(),
   }),
+  ai: z.strictObject({ available: z.boolean() }),
   timestamp: isoDateTime,
   // only with ?verbose=true
   uptimeSeconds: z.number().int().optional(),

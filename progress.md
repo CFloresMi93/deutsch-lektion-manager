@@ -505,3 +505,18 @@
 
 ### Notas para la siguiente iteración
 - Las tablas v1 siguen hasta T027. Las rutas v1 que quedan: `GET /words/search`, `POST /words/enrich` y las de colecciones/comunidad.
+
+## 2026-12-08 — Iteración 2 (build T024)
+
+### Cambios
+- `src/lib/text.ts`: utilidad única de normalización (`normalizeText`, `foldGerman`, `searchKey`): minúsculas, espacios unidos, ¿¡ y puntuación final fuera, ä→ae/ö→oe/ü→ue/ß→ss y acentos españoles fuera (la ñ se conserva) para buscar.
+- `src/ai/validate/lexeme.ts`: validación determinista con reglas como datos (general, sustantivo, verbo separable e inseparable, adjetivo, sentidos) y `mergeSenses` para fusionar sentidos con el mismo uso y alguna traducción común. Tipos `LexemeDraft`/`SenseDraft` con los nombres de la API. Decisiones D030 y D031.
+- Tests escritos primero: `tests/lib/text.test.ts` y `tests/ai/validate-lexeme.test.ts`.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 210 OK; `bun run contract --check` → al día; `./init.sh` → SMOKE OK.
+- F079 pasa a `true`.
+
+### Notas para la siguiente iteración
+- `validateLexeme(draft, { prepositions })`: cuando exista `src/db/seed/closed-classes.ts` (T029), pasa el conjunto de sus preposiciones. El esquema de IA (`src/ai/schemas/enrich.ts`) debería producir `LexemeDraft`.
+- Las columnas `lemma_search`/`translations_search` de T027 deben dar el mismo resultado que `searchKey`.

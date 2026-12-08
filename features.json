@@ -642,7 +642,7 @@
   },
   {
     "id": "F079",
-    "passes": false,
+    "passes": true,
     "spec": "enriquecimiento.md#AC-ENRIQ-06",
     "phase": "P3",
     "description": "Dos sentidos con el mismo uso y alguna traducción común se fusionan en uno al validar.",

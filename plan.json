@@ -639,12 +639,12 @@
     },
     {
       "id": "T024",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [],
       "features": [
         "F079"
       ],
-      "result": "",
+      "result": "Tests unitarios nuevos (tests/lib/text.test.ts y tests/ai/validate-lexeme.test.ts, 39) de normalización y de cada regla, incluida la fusión de sentidos con el mismo uso y una traducción común. typecheck 0, bun test 210 OK, contract --check al día, SMOKE OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P3",
@@ -1470,6 +1470,18 @@
       "date": "2026-12-08",
       "task": "T023",
       "text": "Hasta que llegue la ruta v2 de añadir sentidos, el escenario automático y los tests que necesitaban añadir o quitar palabras de una colección lo hacen directamente en la base (tests/support/seed.ts addWordsToCollection) y leen con GET /collections/:id. El paso «borrar una palabra» sale del escenario; vuelve con el escenario v2 (AC-DICC-11)."
+    },
+    {
+      "id": "D030",
+      "date": "2026-12-08",
+      "task": "T024",
+      "text": "Normalización en src/lib/text.ts: normalizeText (espacios, minúsculas, ¿¡ y puntuación final fuera), foldGerman (ä→ae…, ß→ss) y searchKey (las dos más acentos españoles fuera, conservando la ñ), una sola clave para lemma_search y translations_search. El validador (src/ai/validate/lexeme.ts) recibe LexemeDraft con los nombres camelCase de la API y una lista de reglas como datos; las preposiciones sembradas llegan por un contexto (ValidationContext.prepositions) para que siga siendo puro hasta T029. Las traducciones se pasan a minúsculas y se recortan en vez de rechazarse (evita un reintento de IA); sí se rechazan «o», «/», «,» y paréntesis."
+    },
+    {
+      "id": "D031",
+      "date": "2026-12-08",
+      "task": "T024",
+      "text": "Regla del prefijo inseparable: solo cuenta como prefijo si tras él queda una raíz con vocal antes de -en/-n (así geben, gehen, erben, beten o bellen conservan su ge-), y se mira tras quitar el prefijo separable (vorbereiten → vorbereitet). Fusión de sentidos: mismo reflexive y misma preposición (palabra y caso) con alguna traducción común se funden en el primero, con unión de traducciones (máx. 3) y huecos de nota/ejemplo/auxiliar rellenados del otro, repitiendo hasta que no cambie."
     }
   ],
   "pending": [

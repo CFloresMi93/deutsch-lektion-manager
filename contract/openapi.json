@@ -1357,14 +1357,31 @@
                 "minimum": -9007199254740991,
                 "type": "integer"
               },
+              "limitBytes": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              "sizeBytes": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
               "status": {
                 "const": "up",
                 "type": "string"
+              },
+              "usage": {
+                "minimum": 0,
+                "type": "number"
               }
             },
             "required": [
               "status",
-              "latencyMs"
+              "latencyMs",
+              "sizeBytes",
+              "limitBytes",
+              "usage"
             ],
             "type": "object"
           },

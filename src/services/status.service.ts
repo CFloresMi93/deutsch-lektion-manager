@@ -1,7 +1,6 @@
-import { sql } from "drizzle-orm";
 import { AppError, HTTP_STATUS } from "../lib/appError";
 import { aiBrakeState } from "../ai/brake";
-import { db } from "../lib/client";
+import { databaseStorage } from "../ai/storage";
 import { logger } from "../lib/logger";
 import { version } from "../../package.json";
 
@@ -26,9 +25,11 @@ class StatusService {
 
   private async checkDatabase() {
     const start = performance.now();
+    let size;
 
     try {
-      await db.execute(sql`select 1`);
+      // The size query doubles as the connectivity check
+      size = await databaseStorage.size();
     } catch (error) {
       logger.error({ error }, "Database health check failed");
       throw new StatusError(
@@ -41,6 +42,7 @@ class StatusService {
     return {
       status: "up" as const,
       latencyMs: Math.round(performance.now() - start),
+      ...size,
     };
   }
 }

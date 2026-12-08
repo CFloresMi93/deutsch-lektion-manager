@@ -773,3 +773,17 @@
 ### Notas para la siguiente iteración
 - T040: añadir el mantenimiento en `startAiBackgroundWork()` (sin esperar); borrar `ai_jobs` en `done`/`failed` con `updated_at` de más de 7 días.
 - Colecciones con IA y frases: registrar su handler con `jobHandlers.register` (por ejemplo desde un módulo importado por `src/app.ts`) y encolar con `jobWorker.enqueue` fuera de la transacción. `GET /ai/jobs/:id` debe traducir `error` a `NO_VALID_WORDS`/`AI_FAILED`.
+
+## 2026-12-08 — Iteración 19 (build T040)
+
+### Cambios
+- `src/ai/maintenance.ts` (`Maintenance`/`maintenance`): `runIfDue()` ejecuta si no hay `maintenance_runs` o la última tiene más de 24 h; borra `ai_usage` de más de 7 días (día del Pacífico), `ai_jobs` `done`/`failed` con `updated_at` de más de 7 días, recorta `ai_cache` con `aiCacheStore.trim()`, llama a los ganchos de `registerCleanup(nombre, fn)` y guarda el resumen en `maintenance_runs`. Se lanza sin esperar desde `startAiBackgroundWork()`.
+- `src/ai/storage.ts`: `databaseStorage.size()` (`pg_database_size`) e `isDatabaseNearLimit()` (uso ≥ 0,70).
+- `GET /status`: `database` gana `sizeBytes`, `limitBytes` y `usage` (contrato regenerado). `/health` sigue sin consultas. Decisiones D074–D075.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 426 OK, 11 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK; `tests/production-client.test.ts` → 3 OK.
+- F103 y F104 pasan a `true` (`tests/ai/maintenance.test.ts`, `tests/api/status.test.ts`).
+
+### Notas para la siguiente iteración
+- Frases (specs/frases.md): registrar la limpieza de frases huérfanas con `maintenance.registerCleanup("orphanSentences", fn)` y frenar la generación con `isDatabaseNearLimit()`.

@@ -79,6 +79,10 @@ export const statusSchema = z.strictObject({
   database: z.strictObject({
     status: z.literal("up"),
     latencyMs: z.number().int(),
+    sizeBytes: z.number().int(),
+    limitBytes: z.number().int(),
+    /** sizeBytes / limitBytes (0 to 1; above 1 when over the limit) */
+    usage: z.number().min(0),
   }),
   ai: z.strictObject({ available: z.boolean() }),
   timestamp: isoDateTime,

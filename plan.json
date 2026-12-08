@@ -1002,7 +1002,7 @@
     },
     {
       "id": "T040",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T039"
       ],
@@ -1010,7 +1010,7 @@
         "F103",
         "F104"
       ],
-      "result": "",
+      "result": "tests/ai/maintenance.test.ts (5): con la última ejecución hace 25 h borra ai_usage de hace 10 días y 2 trabajos terminados de más de 7 días (conserva el queued), deja ai_cache en 20 000 filas, llama a los ganchos y guarda la ejecución; hace 1 h no toca nada. tests/api/status.test.ts (5): /status con sizeBytes, limitBytes, usage y ai.available; /health sin ninguna consulta a PGlite; isDatabaseNearLimit en 0,70. Suite 426 OK, typecheck, contract --check, smoke y escenario OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P4",
@@ -1734,6 +1734,18 @@
       "date": "2026-12-08",
       "task": "T039",
       "text": "El trabajador (src/ai/jobs/worker.ts) recibe el registro kind → handler y los temporizadores por constructor (los tests mueven el tiempo a mano); el tiempo sale de clock.now(), nunca del now() de SQL. Se ejecuta fuera de la transacción de la petición (outsideTransaction, nuevo en src/lib/client.ts y en el cliente PGlite); enqueue debe llamarse tras el commit. index.ts llama a startAiBackgroundWork() (src/ai/background.ts) tras las migraciones, donde T040 añadirá el mantenimiento. El error guardado es el mensaje del fallo; la ruta GET /ai/jobs lo traducirá a sus códigos."
+    },
+    {
+      "id": "D074",
+      "date": "2026-12-08",
+      "task": "T040",
+      "text": "Mantenimiento en src/ai/maintenance.ts (clase Maintenance con registro de ganchos registerCleanup(nombre, fn) que devuelven filas borradas). Se ejecuta si no hay maintenance_runs o la última tiene más de 24 h; un gancho que falla se registra en el resumen (\"error: ...\") sin parar el resto; el resumen se guarda en maintenance_runs.summary. ai_usage se borra por día del Pacífico anterior al de hace 7 días; ai_jobs solo done/failed con updated_at de más de 7 días."
+    },
+    {
+      "id": "D075",
+      "date": "2026-12-08",
+      "task": "T040",
+      "text": "El tamaño de la base de datos sale de pg_database_size(current_database()) en databaseStorage.size() (src/ai/storage.ts); en GET /status esa consulta sustituye al select 1 como comprobación de conexión, así /status sigue haciendo una sola consulta de base de datos además del freno. usage = sizeBytes / limitBytes, sin recortar a 1."
     }
   ],
   "pending": [

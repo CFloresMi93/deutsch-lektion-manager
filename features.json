@@ -837,7 +837,7 @@
   },
   {
     "id": "F103",
-    "passes": false,
+    "passes": true,
     "spec": "ia-control.md#AC-IA-09",
     "phase": "P4",
     "description": "Al arrancar con maintenance_runs de hace 25 h se borran ai_usage y ai_jobs terminados de más de 7 días y ai_cache queda en su máximo; con la última de hace 1 h no se ejecuta.",
@@ -845,7 +845,7 @@
   },
   {
     "id": "F104",
-    "passes": false,
+    "passes": true,
     "spec": "ia-control.md#AC-IA-10",
     "phase": "P4",
     "description": "GET /status incluye database.sizeBytes, database.limitBytes, database.usage y ai.available; GET /health responde sin ninguna consulta a la base de datos.",

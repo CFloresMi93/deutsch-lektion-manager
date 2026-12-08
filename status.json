@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 16,
+  "iteration": 17,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T038",
+    "title": "Freno global de IA",
+    "phase": "P4"
+  },
+  "iterationStartedAt": "2026-12-08T22:43:01.609Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "Todo pasa: typecheck sin errores, 402 tests correctos y 11 saltados (11 de ellos nuevos), el contrato al día y el smoke y el escenario automático en OK. F096 pasa a `true`.\nDecidí servir las respuestas que ya están en caché aunque el freno global esté activo, porque no necesitan IA (D068).\nSigue T038, el freno global. Ojo: `POST /words/enrich` todavía llama a Gemini directamente y también tendrá que comprobar el freno.",
   "head": "5a895c5f8e20c4572692cc3057415c0bb44ecf30",
-  "updated": "2026-12-08T22:42:54.734Z"
+  "updated": "2026-12-08T22:43:01.609Z"
 }

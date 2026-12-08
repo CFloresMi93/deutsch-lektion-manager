@@ -25,6 +25,8 @@ export const AUXILIARIES = ["haben", "sein"] as const;
 export const VERB_CLASSES = ["weak", "strong", "mixed", "modal", "irregular"] as const;
 export const REFLEXIVES = ["none", "accusative", "dative"] as const;
 export const PREPOSITION_CASES = ["accusative", "dative", "genitive"] as const;
+export const GOVERNED_CASES = ["accusative", "dative", "genitive", "two-way"] as const;
+export const WORD_ORDERS = ["coordinating", "adverb-v2", "subordinating"] as const;
 export const INSEPARABLE_PREFIXES = ["be", "emp", "ent", "er", "ge", "miss", "ver", "zer"] as const;
 export const MAX_TRANSLATIONS = 3;
 export const MAX_NOTE_LENGTH = 60;
@@ -32,6 +34,8 @@ export const MAX_NOTE_LENGTH = 60;
 export type Auxiliary = (typeof AUXILIARIES)[number];
 export type Reflexive = (typeof REFLEXIVES)[number];
 export type PrepositionCase = (typeof PREPOSITION_CASES)[number];
+export type GovernedCase = (typeof GOVERNED_CASES)[number];
+export type WordOrder = (typeof WORD_ORDERS)[number];
 
 export interface NounDraft {
   gender: (typeof GENDERS)[number] | null;

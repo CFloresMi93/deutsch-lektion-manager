@@ -2,6 +2,19 @@
 // dates are ISO strings). They describe the real responses; never change a
 // response to fit a schema here.
 import { z } from "zod";
+import {
+  AUXILIARIES,
+  GENDERS,
+  GOVERNED_CASES,
+  MAX_NOTE_LENGTH,
+  MAX_TRANSLATIONS,
+  NOUN_NUMBERS,
+  POS_VALUES,
+  PREPOSITION_CASES,
+  REFLEXIVES,
+  VERB_CLASSES,
+  WORD_ORDERS,
+} from "../ai/validate/lexeme";
 
 /** `{ message, data }`: every successful response except `GET /health`. */
 export const successBody = <T extends z.ZodType>(data: T) =>
@@ -248,6 +261,95 @@ export const communityPageSchema = z.strictObject({
 
 //#endregion
 
+//#region v2 lexemes (specs/api-v2.md)
+
+const senseCase = z.enum(PREPOSITION_CASES);
+
+/** Preposition that governs one use of a word, with its fixed case. */
+export const sensePrepositionSchema = z.strictObject({
+  lexemeId: z.uuid(),
+  word: z.string(),
+  case: senseCase,
+});
+
+/** One meaning of a lexeme with its use. */
+export const senseSchema = z.strictObject({
+  id: z.uuid(),
+  order: z.number().int().nonnegative(),
+  translations: z.array(z.string()).min(1).max(MAX_TRANSLATIONS),
+  note: z.string().max(MAX_NOTE_LENGTH).nullable(),
+  reflexive: z.enum(REFLEXIVES),
+  preposition: sensePrepositionSchema.nullable(),
+  auxiliary: z.enum(AUXILIARIES).nullable(),
+  exampleDe: z.string().nullable(),
+  exampleEs: z.string().nullable(),
+  private: z.boolean(),
+});
+
+export const lexemeNounSchema = z.strictObject({
+  gender: z.enum(GENDERS).nullable(),
+  plural: z.string().nullable(),
+  genitiveSingular: z.string().nullable(),
+  number: z.enum(NOUN_NUMBERS),
+  nDeclension: z.boolean(),
+});
+
+export const lexemeVerbSchema = z.strictObject({
+  present2sg: z.string(),
+  present3sg: z.string(),
+  preterite3sg: z.string(),
+  participle: z.string(),
+  auxiliary: z.enum(AUXILIARIES),
+  separablePrefix: z.string().nullable(),
+  verbClass: z.enum(VERB_CLASSES),
+});
+
+export const lexemeAdjectiveSchema = z.strictObject({
+  comparative: z.string().nullable(),
+  superlative: z.string().nullable(),
+  declinable: z.boolean(),
+});
+
+export const lexemePrepositionSchema = z.strictObject({
+  governedCase: z.enum(GOVERNED_CASES),
+  contractions: z.record(z.string(), z.string()),
+});
+
+export const lexemeConjunctionSchema = z.strictObject({
+  wordOrder: z.enum(WORD_ORDERS),
+});
+
+const lexemeShape = {
+  id: z.uuid(),
+  lemma: z.string(),
+  pos: z.enum(POS_VALUES),
+  noun: lexemeNounSchema.nullable(),
+  verb: lexemeVerbSchema.nullable(),
+  adjective: lexemeAdjectiveSchema.nullable(),
+  preposition: lexemePrepositionSchema.nullable(),
+  conjunction: lexemeConjunctionSchema.nullable(),
+};
+
+/** A lexeme without `senses`, as it goes inside a `CollectionItem`. */
+export const lexemeHeaderSchema = z.strictObject({ ...lexemeShape, overridden: z.boolean() });
+
+/** A word with its grammar and its senses sorted by `order`. */
+export const lexemeSchema = z.strictObject({
+  ...lexemeShape,
+  senses: z.array(senseSchema),
+  overridden: z.boolean(),
+});
+
+/** One sense of a collection with its lexeme. */
+export const collectionItemSchema = z.strictObject({
+  collectionId: z.uuid(),
+  addedAt: isoDateTime,
+  lexeme: lexemeHeaderSchema,
+  sense: senseSchema,
+});
+
+//#endregion
+
 //#region named schemas
 
 /**
@@ -280,6 +382,16 @@ const named: Record<string, z.ZodType> = {
   CommunityCollection: communityCollectionSchema,
   CommunityPage: communityPageSchema,
   SavedLink: savedLinkSchema,
+  Sense: senseSchema,
+  SensePreposition: sensePrepositionSchema,
+  LexemeNoun: lexemeNounSchema,
+  LexemeVerb: lexemeVerbSchema,
+  LexemeAdjective: lexemeAdjectiveSchema,
+  LexemePreposition: lexemePrepositionSchema,
+  LexemeConjunction: lexemeConjunctionSchema,
+  LexemeHeader: lexemeHeaderSchema,
+  Lexeme: lexemeSchema,
+  CollectionItem: collectionItemSchema,
 };
 
 for (const [id, schema] of Object.entries(named)) contractSchemas.add(schema, { id });

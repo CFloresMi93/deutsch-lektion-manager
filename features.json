@@ -578,7 +578,7 @@
   },
   {
     "id": "F071",
-    "passes": false,
+    "passes": true,
     "spec": "modelo-datos.md#AC-MODELO-07",
     "phase": "P3",
     "description": "El mapeador único produce para cada lexema de enrich-verlassen.json y search-bank.json exactamente las claves del ejemplo, la gramática que no corresponde a su pos a null y los sentidos ordenados por order.",

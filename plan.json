@@ -657,12 +657,12 @@
     },
     {
       "id": "T025",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [],
       "features": [
         "F071"
       ],
-      "result": "",
+      "result": "Mapeador puro y esquemas v2 en contractSchemas. tests/services/lexeme-mapper.test.ts (22 tests) construye filas desde enrich-verlassen.json, search-bank.json, collection-items.json y collection-detail.json (sentidos desordenados, filas de gramática sobrantes) y obtiene exactamente el ejemplo. typecheck 0, bun test 232 OK, contract --check al día, SMOKE OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P3",
@@ -1482,6 +1482,18 @@
       "date": "2026-12-08",
       "task": "T024",
       "text": "Regla del prefijo inseparable: solo cuenta como prefijo si tras él queda una raíz con vocal antes de -en/-n (así geben, gehen, erben, beten o bellen conservan su ge-), y se mira tras quitar el prefijo separable (vorbereiten → vorbereitet). Fusión de sentidos: mismo reflexive y misma preposición (palabra y caso) con alguna traducción común se funden en el primero, con unión de traducciones (máx. 3) y huecos de nota/ejemplo/auxiliar rellenados del otro, repitiendo hasta que no cambie."
+    },
+    {
+      "id": "D032",
+      "date": "2026-12-08",
+      "task": "T025",
+      "text": "El mapeador (src/services/lexeme.mapper.ts) recibe filas con los nombres camelCase que Drizzle dará a las columnas v2 (LexemeRecord con sus filas de gramática opcionales y SenseRecord = fila de senses + prepLemma de la preposición unida). T027 debe hacer que typeof <tabla>.$inferSelect encaje con esos tipos. Los tipos de salida salen de los esquemas Zod del contrato (z.output), sin interfaces duplicadas. Solo copia los campos declarados de cada objeto de gramática, ignora las filas que no tocan a su pos y lanza error si falta la fila de su pos o la preposición de un sentido está incompleta."
+    },
+    {
+      "id": "D033",
+      "date": "2026-12-08",
+      "task": "T025",
+      "text": "Esquemas v2 registrados en contractSchemas con nombres que no chocan con los v1 que aún existen: Sense, SensePreposition, LexemeNoun, LexemeVerb, LexemeAdjective, LexemePreposition, LexemeConjunction, LexemeHeader (Lexeme sin senses, dentro de CollectionItem), Lexeme y CollectionItem. Los enums GOVERNED_CASES y WORD_ORDERS se añaden junto a los demás en src/ai/validate/lexeme.ts."
     }
   ],
   "pending": [

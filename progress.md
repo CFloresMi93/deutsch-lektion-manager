@@ -520,3 +520,17 @@
 ### Notas para la siguiente iteración
 - `validateLexeme(draft, { prepositions })`: cuando exista `src/db/seed/closed-classes.ts` (T029), pasa el conjunto de sus preposiciones. El esquema de IA (`src/ai/schemas/enrich.ts`) debería producir `LexemeDraft`.
 - Las columnas `lemma_search`/`translations_search` de T027 deben dar el mismo resultado que `searchKey`.
+
+## 2026-12-08 — Iteración 3 (build T025)
+
+### Cambios
+- `src/services/lexeme.mapper.ts`: mapeador único y puro `toLexeme`, `toLexemeHeader` (Lexeme sin `senses`), `toSense` y `toCollectionItem`. Gramática según `pos` como datos (`GRAMMAR_BY_POS`, `GRAMMAR_FIELDS`), el resto a `null`; sentidos por `order`; `preposition` como `{ lexemeId, word, case }`; `private` según `ownerUserId`; `overridden: false` hasta T041. Decisiones D032 y D033.
+- `src/contract/schemas.ts`: esquemas Zod `Sense`, `Lexeme`, `LexemeHeader`, `CollectionItem` y sus objetos de gramática, registrados en `contractSchemas` (sin rutas todavía: `openapi.json` no cambia).
+- `src/ai/validate/lexeme.ts`: enums `GOVERNED_CASES` y `WORD_ORDERS`.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 232 OK; `bun run contract --check` → al día; `./init.sh` → SMOKE OK.
+- F071 pasa a `true`.
+
+### Notas para la siguiente iteración
+- T027: las filas de `typeof <tabla>.$inferSelect` deben encajar con `LexemeRecord`/`SenseRecord` (nombres camelCase: `prepLexemeId`, `prepCase`, `auxOverride`, `ownerUserId`); la consulta debe unir el lema de la preposición como `prepLemma`.

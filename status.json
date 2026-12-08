@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 0,
-  "mode": null,
-  "model": null,
-  "task": null,
-  "iterationStartedAt": null,
+  "iteration": 1,
+  "mode": "build",
+  "model": "opus",
+  "task": {
+    "id": "T023",
+    "title": "Retirar las nueve rutas v1",
+    "phase": "P3"
+  },
+  "iterationStartedAt": "2026-12-08T21:08:40.196Z",
   "lastStatus": null,
   "lastSummary": "",
   "head": "9de81875fb6d6391a66e5fc365a4fdc65c36178a",
-  "updated": "2026-12-08T21:08:33.599Z"
+  "updated": "2026-12-08T21:08:40.196Z"
 }

@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 3,
+  "iteration": 4,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T026",
+    "title": "Módulo src/ai: cliente y modelos por función",
+    "phase": "P3"
+  },
+  "iterationStartedAt": "2026-12-08T21:20:39.329Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "T025 terminada. He creado el mapeador único (`src/services/lexeme.mapper.ts`), que convierte las filas de la base en `Lexeme`, `Sense` y `CollectionItem`. Sus esquemas Zod quedan registrados en el contrato.\nEl test construye las filas a partir de cuatro ejemplos de `specs/ejemplos-api/` y el resultado coincide exactamente con cada ejemplo. Las filas llegan con los sentidos desordenados y con gramática que no corresponde a su categoría. Resultado: typecheck sin errores, 232 tests OK, contrato al día y smoke OK. F071 pasa a `true`.\nLo siguiente es T027 (migración v2): sus tablas deben encajar con los tipos de fila del mapeador (decisión D032).",
   "head": "648a52337b7c91fead66df6e18fe057c415386d9",
-  "updated": "2026-12-08T21:20:32.237Z"
+  "updated": "2026-12-08T21:20:39.329Z"
 }

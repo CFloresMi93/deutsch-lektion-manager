@@ -567,3 +567,18 @@
 - T028: mover `signatureOf()` de `tests/support/seed.ts` al servicio de lexemas y hacer que `seedLexemes()` guarde con ese servicio. La base ya rechaza con CHECK (código 23514) las incoherencias de AC-MODELO-04, pero el servicio debe dar antes el error claro.
 - La consulta de items con gramática y preposición está en `collections.service.ts` (`findItems`); T031/T032 pueden extraerla cuando haya un segundo uso.
 - Producción: al arrancar, 0008 vacía las colecciones v1 (decidido en la especificación: no se migran datos).
+
+## 2026-12-08 — Iteración 6 (build T028)
+
+### Cambios
+- `src/services/lexemes.service.ts`: `lexemesService.save`/`saveMany` (una transacción), `signatureOf()` (movida desde `tests/support/seed.ts`) y `lexemeInvariantErrors()`. Reutiliza el lexema por `(lemma, pos, signature)` y los sentidos globales con el mismo uso y una traducción común; los nuevos van al final. Errores 422 `INVALID_LEXEME` y `UNKNOWN_PREPOSITION`. Decisiones D041–D043.
+- Semillas: `tests/fixtures/lexemes.ts` con los lexemas de los ejemplos (verlassen con dos sentidos, Bus, Zug, traducciones y ejemplos alineados) y los mínimos de `pruebas.md` (für, Haus, Milch sin plural, sein irregular, schnell). `seedLexemes()` guarda con el servicio; `toLexemeInput()` convierte una entrada de fixture.
+- Tests nuevos: `tests/services/lexemes.service.test.ts` y `tests/db/seeds.test.ts`.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 243 OK; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F054 y F068 pasan a `true`. F073 sigue en `false`: le faltan las clases cerradas sembradas (T029).
+
+### Notas para la siguiente iteración
+- T029: al terminar, comprobar también F073 (clases cerradas sembradas) y ponerla en `true`. Las semillas de test vuelven a guardar mit, zu, auf y für: el servicio reutiliza el lexema sembrado y, si no comparten traducción, añade el sentido de la fixture al final.
+- Enriquecimiento (T034): pasar el `LexemeDraft` validado a `lexemesService.saveMany`; `saveMany` ya comprueba las invariantes y une sentidos.

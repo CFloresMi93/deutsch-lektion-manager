@@ -1,71 +1,45 @@
 // Test helpers: seed the v2 fixture vocabulary and create collections with senses.
 import { db } from "../../src/lib/client";
 import { collections, collectionItems } from "../../src/db/models/collections";
-import {
-  adjectiveForms,
-  conjunctionInfo,
-  lexemes,
-  nounForms,
-  prepositionInfo,
-  verbForms,
-} from "../../src/db/models/lexemes";
-import { senses } from "../../src/db/models/senses";
+import { lexemesService, type LexemeInput } from "../../src/services/lexemes.service";
 import { SEED_LEXEMES, type SeedLexeme } from "../fixtures/lexemes";
 
-/** Unique-key signature of a lexeme (specs/modelo-datos.md): noun gender|plural, verb separable prefix. */
-function signatureOf(entry: SeedLexeme): string {
-  if (entry.noun) return `${entry.noun.gender ?? ""}|${entry.noun.plural ?? ""}`;
-  if (entry.verb) return entry.verb.separablePrefix ?? "";
-  return "";
+/** Fixture entry -> service input (optional fields filled, preposition by lemma). */
+export function toLexemeInput(entry: SeedLexeme): LexemeInput {
+  return {
+    lemma: entry.lemma,
+    pos: entry.pos,
+    noun: entry.noun ?? null,
+    verb: entry.verb ?? null,
+    adjective: entry.adjective ?? null,
+    preposition: entry.preposition ?? null,
+    conjunction: entry.conjunction ?? null,
+    senses: entry.senses.map((sense) => ({
+      translations: sense.translations,
+      note: sense.note ?? null,
+      reflexive: sense.reflexive ?? "none",
+      preposition: sense.preposition ? { word: sense.preposition.lemma, case: sense.preposition.case } : null,
+      auxiliary: sense.auxiliary ?? null,
+      exampleDe: sense.exampleDe ?? null,
+      exampleEs: sense.exampleEs ?? null,
+    })),
+  };
 }
 
 /**
- * Inserts the lexemes with their grammar rows and senses (direct inserts until
- * the lexeme service of T028). Returns the sense ids keyed by `SeedSense.key`
- * and the lexeme ids keyed by `<lemma>` (the last one wins for homographs).
+ * Saves the fixture lexemes with the lexeme service (already stored ones are reused).
+ * Returns the sense ids keyed by `SeedSense.key` and the lexeme ids keyed by `<lemma>`
+ * (the last one wins for homographs).
  */
 export async function seedLexemes(entries: SeedLexeme[] = SEED_LEXEMES) {
   const senseIds = new Map<string, string>();
   const lexemeIds = new Map<string, string>();
-
-  for (const entry of entries) {
-    const [lexeme] = await db
-      .insert(lexemes)
-      .values({ lemma: entry.lemma, pos: entry.pos, signature: signatureOf(entry) })
-      .returning();
-    if (!lexeme) throw new Error(`test lexeme ${entry.lemma} not created`);
-    const lexemeId = lexeme.id;
-    lexemeIds.set(entry.lemma, lexemeId);
-
-    if (entry.noun) await db.insert(nounForms).values({ lexemeId, ...entry.noun });
-    if (entry.verb) await db.insert(verbForms).values({ lexemeId, ...entry.verb });
-    if (entry.adjective) await db.insert(adjectiveForms).values({ lexemeId, ...entry.adjective });
-    if (entry.preposition) await db.insert(prepositionInfo).values({ lexemeId, ...entry.preposition });
-    if (entry.conjunction) await db.insert(conjunctionInfo).values({ lexemeId, ...entry.conjunction });
-
-    for (const [order, sense] of entry.senses.entries()) {
-      const prepLexemeId = sense.preposition ? lexemeIds.get(sense.preposition.lemma) : null;
-      if (prepLexemeId === undefined) throw new Error(`seed the preposition ${sense.preposition?.lemma} first`);
-      const [row] = await db
-        .insert(senses)
-        .values({
-          lexemeId,
-          order,
-          translations: sense.translations,
-          note: sense.note ?? null,
-          reflexive: sense.reflexive ?? "none",
-          prepLexemeId,
-          prepCase: sense.preposition?.case ?? null,
-          auxOverride: sense.auxiliary ?? null,
-          exampleDe: sense.exampleDe ?? null,
-          exampleEs: sense.exampleEs ?? null,
-        })
-        .returning();
-      if (!row) throw new Error(`test sense ${sense.key} not created`);
-      senseIds.set(sense.key, row.id);
-    }
-  }
-
+  const saved = await lexemesService.saveMany(entries.map(toLexemeInput));
+  entries.forEach((entry, i) => {
+    const result = saved[i]!;
+    lexemeIds.set(entry.lemma, result.lexemeId);
+    entry.senses.forEach((sense, j) => senseIds.set(sense.key, result.senseIds[j]!));
+  });
   return { senseIds, lexemeIds };
 }
 

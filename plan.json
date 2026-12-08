@@ -721,7 +721,7 @@
     },
     {
       "id": "T028",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T024",
         "T027"
@@ -731,7 +731,7 @@
         "F068",
         "F073"
       ],
-      "result": "",
+      "result": "tests/services/lexemes.service.test.ts (reutilización, sentidos al final con ids conservados, homógrafos Bank, AC-MODELO-04, preposición desconocida con rollback) y tests/db/seeds.test.ts (mínimos de pruebas.md y lexemas de los ejemplos, sembrar dos veces reutiliza). typecheck 0, bun test 243 OK, contract --check al día, SMOKE OK, ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P3",
@@ -1536,6 +1536,24 @@
       "date": "2026-12-08",
       "task": "T027",
       "text": "Hasta T028, tests/support/seed.ts inserta los lexemas de tests/fixtures/lexemes.ts directamente en las tablas (seedLexemes devuelve ids de sentidos por clave) y addSensesToCollection sustituye a addWordsToCollection de D029. Los tests de POST /words/enrich v1 (ai, enrich-rollback, grouped-words) y de GET /words/search se quitan con sus rutas (D026); vuelven con T032 y T034."
+    },
+    {
+      "id": "D041",
+      "date": "2026-12-08",
+      "task": "T028",
+      "text": "src/services/lexemes.service.ts guarda con saveMany (una transacción, savepoint si ya hay una abierta) y devuelve por lexema { lexemeId, created, senseIds } alineado con los sentidos de entrada. Un sentido se reutiliza si coincide con uno global del lexema en reflexive, preposición y caso y comparte una traducción normalizada; si no, se añade al final (order = máximo + 1, contando también los privados). Los existentes no se modifican."
+    },
+    {
+      "id": "D042",
+      "date": "2026-12-08",
+      "task": "T028",
+      "text": "Las incoherencias del modelo (AC-MODELO-04, gramática de otro pos, 0 o más de 3 traducciones) se rechazan antes de escribir con AppError 422 INVALID_LEXEME y un mensaje que nombra el campo; una preposición de sentido que no está guardada da 422 UNKNOWN_PREPOSITION. La preposición se busca por lemma_search y pos preposition."
+    },
+    {
+      "id": "D043",
+      "date": "2026-12-08",
+      "task": "T028",
+      "text": "Las semillas de test se guardan con el servicio (seedLexemes llama a saveMany), así que sembrar dos veces, o sembrar después de las clases cerradas de T029, reutiliza los lexemas en vez de fallar. Se añaden für, Haus, Milch (sin plural), Bus, Zug, verlassen, sein (irregular) y schnell a las semillas."
     }
   ],
   "pending": [

@@ -442,7 +442,7 @@
   },
   {
     "id": "F054",
-    "passes": false,
+    "passes": true,
     "spec": "pruebas.md#Datos",
     "phase": "P3",
     "description": "Semillas de tests/fixtures/ en el modelo v2 (lexemas con sentidos): 6 sustantivos de los tres géneros (uno sin plural), 4 verbos (irregular, separable, con preposición fija, con sein), 3 preposiciones, 2 adjetivos, 1 conjunción y 1 adverbio.",
@@ -554,7 +554,7 @@
   },
   {
     "id": "F068",
-    "passes": false,
+    "passes": true,
     "spec": "modelo-datos.md#AC-MODELO-04",
     "phase": "P3",
     "description": "Un sustantivo con number = both sin gender o sin plural, o un sentido con prep_lexeme_id sin prep_case, se rechaza en la capa de servicio con un error claro.",
@@ -598,7 +598,8 @@
     "spec": "modelo-datos.md#Datos",
     "phase": "P3",
     "description": "Las semillas de test v2 incluyen los lexemas y sentidos de specs/ejemplos-api/ (verlassen con dos sentidos, las dos Bank, Arzt, anrufen, krank, Leute, fahren con «ir» y «conducir», warten auf, Bus, Zug) y las clases cerradas sembradas.",
-    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck",
+    "evalNote": "Las semillas de lexemas de specs/ejemplos-api/ están (tests/db/seeds.test.ts); falta la parte de clases cerradas sembradas, que llega con T029."
   },
   {
     "id": "F074",

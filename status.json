@@ -8,14 +8,10 @@
   "iteration": 2,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T024",
-    "title": "Normalización de texto y validación determinista de lexemas",
-    "phase": "P3"
-  },
-  "iterationStartedAt": "2026-12-08T21:13:40.065Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "He hecho la T023: las nueve rutas v1 ya no están en los routers ni en el contrato, y el código que solo usaban ellas también se ha ido. Todas responden 404 «Route not found». Dos de ellas caían en `/collections/:id` y daban 400, así que un middleware de `src/app.ts` las corta antes (decisión D028).\nEl escenario ya no tiene ruta para añadir palabras: las siembra en la base y lee la colección con `GET /collections/:id`. He quitado el paso «borrar una palabra», que vuelve con el escenario v2 (D029).\nTypecheck sin errores, 171 tests pasan, contrato al día, smoke y escenario OK; F093 pasa a `true`. Commit `ba5c82d` subido a `dev`. Lo siguiente son las tareas T024 a T026 de P3.",
-  "head": "ba5c82d785aeb965689c5c6d30c955ec2f746f4f",
-  "updated": "2026-12-08T21:13:40.065Z"
+  "lastSummary": "He terminado T024, con commit y push en `dev`. Añadí la utilidad única de normalización de texto (`src/lib/text.ts`) y la validación determinista de lexemas (`src/ai/validate/lexeme.ts`), que fusiona dos sentidos cuando tienen el mismo uso y alguna traducción en común.\nPasan el typecheck, los 210 tests (39 nuevos), `contract --check` y el smoke, y F079 queda en `true`. Lo que decidí está en D030 y D031.\nFalta conectar la lista de preposiciones conocidas cuando se siembren las clases cerradas (T029). Las columnas de búsqueda de T027 tienen que dar lo mismo que `searchKey`.",
+  "head": "63fb6e01b3b214353521ca6971abfa7aeeeaecc6",
+  "updated": "2026-12-08T21:17:19.185Z"
 }

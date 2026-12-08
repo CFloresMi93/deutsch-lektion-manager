@@ -844,7 +844,7 @@
     },
     {
       "id": "T033",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T024",
         "T026",
@@ -854,7 +854,7 @@
         "F081",
         "F083"
       ],
-      "result": "",
+      "result": "Prompt v2 en inglés con los 8 ejemplos trampa, esquema con analysis primero y orden fijado, evals/enrich.json con 14 casos (5 con salida rota). Tests nuevos tests/ai/enrich-prompt.test.ts y tests/ai/enrich-evals.test.ts: las 14 salidas correctas guardan exactamente lo esperado y las rotas se rechazan o se detectan. typecheck 0, bun test 353 OK, contract al día, SMOKE OK, ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P3",
@@ -1632,6 +1632,24 @@
       "date": "2026-12-08",
       "task": "T032",
       "text": "Rutas del diccionario en dos routers (words.router.ts para /words, lexemes.router.ts para /lexemes) con un solo controlador y servicio (dictionary). Las semillas de test suman Bahn, Bahnhof y Autobahn para AC-PRUEBAS-05."
+    },
+    {
+      "id": "D057",
+      "date": "2026-12-08",
+      "task": "T033",
+      "text": "El esquema de salida del enriquecimiento (src/ai/schemas/enrich.ts) solo fija tipos y enumeraciones; las reglas (1–3 traducciones, prefijos, participios…) se comprueban en validate/lexeme.ts para poder reintentar o descartar una entrada sin perder la respuesta entera. Una entrada tiene la forma de LexemeDraft; las clases cerradas llegan con senses vacío y el backend las enlaza (T034)."
+    },
+    {
+      "id": "D058",
+      "date": "2026-12-08",
+      "task": "T033",
+      "text": "withPropertyOrdering pasa a src/ai/schemas/gemini.ts (toGeminiSchema, destino openapi-3.0 de Zod 4) y lo usan el esquema v2 y el servicio v1. Los ejemplos trampa son datos (ENRICH_TRAP_EXAMPLES) que se pintan en el prompt; los casos trampa de evals/enrich.json siguen ese mismo orden (lo comprueba un test). erinnern lleva an + acusativo también en su primer sentido (jemanden an etwas erinnern) y se distingue del segundo por el reflexivo."
+    },
+    {
+      "id": "D059",
+      "date": "2026-12-08",
+      "task": "T033",
+      "text": "evals/enrich.json: por caso, input, kind (trap/normal), expected (lexemas con lemma, pos, signature y por sentido reflexive, preposition, una traducción y auxiliary opcional; forbiddenTranslations opcional), correct y, en verlassen, ärgern, bekommen, aufstehen y schnell, broken con su problema. Las salidas rotas por sentidos mezclados o significado falso pasan la validación y se detectan al comparar con lo esperado; las de participio y «/» las rechaza la validación. El prompt de reintento (buildEnrichRetryRequest) queda listo para T034."
     }
   ],
   "pending": [

@@ -660,7 +660,7 @@
   },
   {
     "id": "F081",
-    "passes": false,
+    "passes": true,
     "spec": "enriquecimiento.md#AC-ENRIQ-08",
     "phase": "P3",
     "description": "El prompt de enriquecimiento contiene los 8 ejemplos trampa y no menciona prefijos sueltos ni artículos o pronombres como salida (test sobre el texto).",
@@ -676,7 +676,7 @@
   },
   {
     "id": "F083",
-    "passes": false,
+    "passes": true,
     "spec": "enriquecimiento.md#AC-ENRIQ-10",
     "phase": "P3",
     "description": "Para cada caso de evals/enrich.json, la salida «correcta» del Gemini falso pasada por validación y guardado produce exactamente los lexemas y sentidos esperados.",

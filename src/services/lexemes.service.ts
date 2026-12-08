@@ -25,6 +25,7 @@ import {
   type LexemeDraft,
   type PronounType,
   type SenseDraft,
+  type ValidationContext,
   type WordOrder,
 } from "../ai/validate/lexeme";
 
@@ -121,6 +122,12 @@ class LexemesService {
       for (const input of inputs) saved.push(await this.saveOne(input));
       return saved;
     });
+  }
+
+  /** Context for validateLexeme: the stored prepositions a sense may govern. */
+  async validationContext(): Promise<ValidationContext> {
+    const rows = await db.select({ lemma: lexemes.lemma }).from(lexemes).where(eq(lexemes.pos, "preposition"));
+    return { prepositions: new Set(rows.map((row) => row.lemma.toLowerCase())) };
   }
 
   private async saveOne(input: LexemeInput): Promise<SavedLexeme> {

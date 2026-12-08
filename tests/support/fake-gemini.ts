@@ -10,7 +10,8 @@ export type GenerateContentParams = {
   config?: Record<string, unknown>;
 };
 
-type Responder = (params: GenerateContentParams) => WordOutput | Promise<WordOutput>;
+/** Any JSON answer: v1 `WordOutput` or v2 `EnrichOutput` (src/ai/schemas/enrich.ts). */
+type Responder = (params: GenerateContentParams) => unknown;
 
 // Fixed default answer: the verb "warten" with its fixed preposition "auf",
 // plus its nominalisation "Warten" (exercises verb, preposition and noun rows).
@@ -63,9 +64,9 @@ class FakeGeminiState {
   private responder: Responder = () => structuredClone(DEFAULT_GEMINI_OUTPUT);
 
   /** Override the answer for the next calls (until reset()). */
-  respondWith(responder: Responder | WordOutput) {
+  respondWith(responder: Responder | object) {
     this.responder =
-      typeof responder === "function" ? responder : () => structuredClone(responder);
+      typeof responder === "function" ? (responder as Responder) : () => structuredClone(responder);
   }
 
   reset() {

@@ -1,0 +1,1144 @@
+{
+  "description": "Enrichment eval cases (specs/enriquecimiento.md): correct and broken fake Gemini outputs and the expected saved lexemes.",
+  "cases": [
+    {
+      "id": "verlassen",
+      "input": "verlassen",
+      "kind": "trap",
+      "expected": {
+        "lexemes": [
+          {
+            "lemma": "verlassen",
+            "pos": "verb",
+            "signature": "",
+            "senses": [
+              {
+                "reflexive": "none",
+                "preposition": null,
+                "translation": "abandonar"
+              },
+              {
+                "reflexive": "accusative",
+                "preposition": {
+                  "word": "auf",
+                  "case": "accusative"
+                },
+                "translation": "confiar en"
+              }
+            ]
+          }
+        ]
+      },
+      "correct": {
+        "analysis": "German verb verlassen. Two uses: transitive (abandonar) and reflexive with auf + accusative (confiar en). Spanish reading: none.",
+        "entries": [
+          {
+            "lemma": "verlassen",
+            "pos": "verb",
+            "noun": null,
+            "verb": {
+              "present2sg": "verlässt",
+              "present3sg": "verlässt",
+              "preterite3sg": "verließ",
+              "participle": "verlassen",
+              "auxiliary": "haben",
+              "separablePrefix": null,
+              "verbClass": "strong"
+            },
+            "adjective": null,
+            "senses": [
+              {
+                "translations": [
+                  "abandonar",
+                  "dejar"
+                ],
+                "note": null,
+                "reflexive": "none",
+                "preposition": null,
+                "auxiliary": null,
+                "exampleDe": "Er verlässt jeden Morgen um acht das Haus.",
+                "exampleEs": "Sale de casa cada mañana a las ocho."
+              },
+              {
+                "translations": [
+                  "confiar en"
+                ],
+                "note": null,
+                "reflexive": "accusative",
+                "preposition": {
+                  "word": "auf",
+                  "case": "accusative"
+                },
+                "auxiliary": null,
+                "exampleDe": "Ich verlasse mich auf dich.",
+                "exampleEs": "Confío en ti."
+              }
+            ]
+          }
+        ]
+      },
+      "broken": {
+        "problem": "mixed-senses",
+        "output": {
+          "analysis": "Broken answer for tests.",
+          "entries": [
+            {
+              "lemma": "verlassen",
+              "pos": "verb",
+              "noun": null,
+              "verb": {
+                "present2sg": "verlässt",
+                "present3sg": "verlässt",
+                "preterite3sg": "verließ",
+                "participle": "verlassen",
+                "auxiliary": "haben",
+                "separablePrefix": null,
+                "verbClass": "strong"
+              },
+              "adjective": null,
+              "senses": [
+                {
+                  "translations": [
+                    "abandonar",
+                    "dejar"
+                  ],
+                  "note": null,
+                  "reflexive": "none",
+                  "preposition": null,
+                  "auxiliary": null,
+                  "exampleDe": "Er verlässt das Haus.",
+                  "exampleEs": "Sale de casa."
+                },
+                {
+                  "translations": [
+                    "dejar",
+                    "confiar en"
+                  ],
+                  "note": null,
+                  "reflexive": "none",
+                  "preposition": null,
+                  "auxiliary": null,
+                  "exampleDe": "Ich verlasse mich auf dich.",
+                  "exampleEs": "Confío en ti."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ärgern",
+      "input": "ärgern",
+      "kind": "trap",
+      "expected": {
+        "lexemes": [
+          {
+            "lemma": "ärgern",
+            "pos": "verb",
+            "signature": "",
+            "senses": [
+              {
+                "reflexive": "none",
+                "preposition": null,
+                "translation": "enfadar"
+              },
+              {
+                "reflexive": "accusative",
+                "preposition": {
+                  "word": "über",
+                  "case": "accusative"
+                },
+                "translation": "enfadarse por"
+              }
+            ]
+          }
+        ]
+      },
+      "correct": {
+        "analysis": "German verb ärgern. Transitive use (enfadar) and reflexive with über + accusative (enfadarse por).",
+        "entries": [
+          {
+            "lemma": "ärgern",
+            "pos": "verb",
+            "noun": null,
+            "verb": {
+              "present2sg": "ärgerst",
+              "present3sg": "ärgert",
+              "preterite3sg": "ärgerte",
+              "participle": "geärgert",
+              "auxiliary": "haben",
+              "separablePrefix": null,
+              "verbClass": "weak"
+            },
+            "adjective": null,
+            "senses": [
+              {
+                "translations": [
+                  "enfadar",
+                  "molestar"
+                ],
+                "note": null,
+                "reflexive": "none",
+                "preposition": null,
+                "auxiliary": null,
+                "exampleDe": "Du ärgerst mich mit deinen Fragen.",
+                "exampleEs": "Me molestas con tus preguntas."
+              },
+              {
+                "translations": [
+                  "enfadarse por"
+                ],
+                "note": null,
+                "reflexive": "accusative",
+                "preposition": {
+                  "word": "über",
+                  "case": "accusative"
+                },
+                "auxiliary": null,
+                "exampleDe": "Ich ärgere mich über den Lärm.",
+                "exampleEs": "Me enfado por el ruido."
+              }
+            ]
+          }
+        ]
+      },
+      "broken": {
+        "problem": "mixed-senses",
+        "output": {
+          "analysis": "Broken answer for tests.",
+          "entries": [
+            {
+              "lemma": "ärgern",
+              "pos": "verb",
+              "noun": null,
+              "verb": {
+                "present2sg": "ärgerst",
+                "present3sg": "ärgert",
+                "preterite3sg": "ärgerte",
+                "participle": "geärgert",
+                "auxiliary": "haben",
+                "separablePrefix": null,
+                "verbClass": "weak"
+              },
+              "adjective": null,
+              "senses": [
+                {
+                  "translations": [
+                    "enfadar",
+                    "enfadarse por"
+                  ],
+                  "note": null,
+                  "reflexive": "none",
+                  "preposition": null,
+                  "auxiliary": null,
+                  "exampleDe": "Ich ärgere mich über den Lärm.",
+                  "exampleEs": "Me enfado por el ruido."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "erinnern",
+      "input": "erinnern",
+      "kind": "trap",
+      "expected": {
+        "lexemes": [
+          {
+            "lemma": "erinnern",
+            "pos": "verb",
+            "signature": "",
+            "senses": [
+              {
+                "reflexive": "none",
+                "preposition": {
+                  "word": "an",
+                  "case": "accusative"
+                },
+                "translation": "recordar"
+              },
+              {
+                "reflexive": "accusative",
+                "preposition": {
+                  "word": "an",
+                  "case": "accusative"
+                },
+                "translation": "acordarse de"
+              }
+            ]
+          }
+        ]
+      },
+      "correct": {
+        "analysis": "German verb erinnern. Remind someone of something (an + accusative) and reflexive sich erinnern an (acordarse de).",
+        "entries": [
+          {
+            "lemma": "erinnern",
+            "pos": "verb",
+            "noun": null,
+            "verb": {
+              "present2sg": "erinnerst",
+              "present3sg": "erinnert",
+              "preterite3sg": "erinnerte",
+              "participle": "erinnert",
+              "auxiliary": "haben",
+              "separablePrefix": null,
+              "verbClass": "weak"
+            },
+            "adjective": null,
+            "senses": [
+              {
+                "translations": [
+                  "recordar"
+                ],
+                "note": null,
+                "reflexive": "none",
+                "preposition": {
+                  "word": "an",
+                  "case": "accusative"
+                },
+                "auxiliary": null,
+                "exampleDe": "Das Lied erinnert mich an den Sommer.",
+                "exampleEs": "La canción me recuerda el verano."
+              },
+              {
+                "translations": [
+                  "acordarse de"
+                ],
+                "note": null,
+                "reflexive": "accusative",
+                "preposition": {
+                  "word": "an",
+                  "case": "accusative"
+                },
+                "auxiliary": null,
+                "exampleDe": "Ich erinnere mich gut an meine Kindheit.",
+                "exampleEs": "Me acuerdo bien de mi infancia."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "setzen",
+      "input": "setzen",
+      "kind": "trap",
+      "expected": {
+        "lexemes": [
+          {
+            "lemma": "setzen",
+            "pos": "verb",
+            "signature": "",
+            "senses": [
+              {
+                "reflexive": "none",
+                "preposition": null,
+                "translation": "poner"
+              },
+              {
+                "reflexive": "accusative",
+                "preposition": null,
+                "translation": "sentarse"
+              }
+            ]
+          }
+        ]
+      },
+      "correct": {
+        "analysis": "German verb setzen. Transitive (poner) and reflexive sich setzen (sentarse).",
+        "entries": [
+          {
+            "lemma": "setzen",
+            "pos": "verb",
+            "noun": null,
+            "verb": {
+              "present2sg": "setzt",
+              "present3sg": "setzt",
+              "preterite3sg": "setzte",
+              "participle": "gesetzt",
+              "auxiliary": "haben",
+              "separablePrefix": null,
+              "verbClass": "weak"
+            },
+            "adjective": null,
+            "senses": [
+              {
+                "translations": [
+                  "poner",
+                  "colocar"
+                ],
+                "note": null,
+                "reflexive": "none",
+                "preposition": null,
+                "auxiliary": null,
+                "exampleDe": "Sie setzt das Kind auf den Stuhl.",
+                "exampleEs": "Pone al niño en la silla."
+              },
+              {
+                "translations": [
+                  "sentarse"
+                ],
+                "note": null,
+                "reflexive": "accusative",
+                "preposition": null,
+                "auxiliary": null,
+                "exampleDe": "Setz dich bitte!",
+                "exampleEs": "¡Siéntate, por favor!"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fahren",
+      "input": "fahren",
+      "kind": "trap",
+      "expected": {
+        "lexemes": [
+          {
+            "lemma": "fahren",
+            "pos": "verb",
+            "signature": "",
+            "senses": [
+              {
+                "reflexive": "none",
+                "preposition": null,
+                "translation": "ir"
+              },
+              {
+                "reflexive": "none",
+                "preposition": null,
+                "translation": "conducir",
+                "auxiliary": "haben"
+              }
+            ]
+          }
+        ]
+      },
+      "correct": {
+        "analysis": "German verb fahren. Go by vehicle (sein) and drive a vehicle (haben).",
+        "entries": [
+          {
+            "lemma": "fahren",
+            "pos": "verb",
+            "noun": null,
+            "verb": {
+              "present2sg": "fährst",
+              "present3sg": "fährt",
+              "preterite3sg": "fuhr",
+              "participle": "gefahren",
+              "auxiliary": "sein",
+              "separablePrefix": null,
+              "verbClass": "strong"
+            },
+            "adjective": null,
+            "senses": [
+              {
+                "translations": [
+                  "ir",
+                  "viajar"
+                ],
+                "note": "en vehículo",
+                "reflexive": "none",
+                "preposition": null,
+                "auxiliary": null,
+                "exampleDe": "Wir fahren morgen nach Hamburg.",
+                "exampleEs": "Mañana vamos a Hamburgo."
+              },
+              {
+                "translations": [
+                  "conducir"
+                ],
+                "note": null,
+                "reflexive": "none",
+                "preposition": null,
+                "auxiliary": "haben",
+                "exampleDe": "Sie hat das Auto ihres Vaters gefahren.",
+                "exampleEs": "Ha conducido el coche de su padre."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "Bank",
+      "input": "Bank",
+      "kind": "trap",
+      "expected": {
+        "lexemes": [
+          {
+            "lemma": "Bank",
+            "pos": "noun",
+            "signature": "e|Bänke",
+            "senses": [
+              {
+                "reflexive": "none",
+                "preposition": null,
+                "translation": "banco"
+              }
+            ]
+          },
+          {
+            "lemma": "Bank",
+            "pos": "noun",
+            "signature": "e|Banken",
+            "senses": [
+              {
+                "reflexive": "none",
+                "preposition": null,
+                "translation": "banco"
+              }
+            ]
+          }
+        ]
+      },
+      "correct": {
+        "analysis": "German noun Bank: two lexemes, Bänke (seat) and Banken (financial institution). Spanish reading: none.",
+        "entries": [
+          {
+            "lemma": "Bank",
+            "pos": "noun",
+            "noun": {
+              "gender": "e",
+              "plural": "Bänke",
+              "genitiveSingular": "Bank",
+              "number": "both",
+              "nDeclension": false
+            },
+            "verb": null,
+            "adjective": null,
+            "senses": [
+              {
+                "translations": [
+                  "banco"
+                ],
+                "note": "asiento",
+                "reflexive": "none",
+                "preposition": null,
+                "auxiliary": null,
+                "exampleDe": "Wir sitzen auf einer Bank im Park.",
+                "exampleEs": "Nos sentamos en un banco del parque."
+              }
+            ]
+          },
+          {
+            "lemma": "Bank",
+            "pos": "noun",
+            "noun": {
+              "gender": "e",
+              "plural": "Banken",
+              "genitiveSingular": "Bank",
+              "number": "both",
+              "nDeclension": false
+            },
+            "verb": null,
+            "adjective": null,
+            "senses": [
+              {
+                "translations": [
+                  "banco"
+                ],
+                "note": "entidad financiera",
+                "reflexive": "none",
+                "preposition": null,
+                "auxiliary": null,
+                "exampleDe": "Die Bank öffnet um neun Uhr.",
+                "exampleEs": "El banco abre a las nueve."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "übersetzen",
+      "input": "übersetzen",
+      "kind": "trap",
+      "expected": {
+        "lexemes": [
+          {
+            "lemma": "übersetzen",
+            "pos": "verb",
+            "signature": "",
+            "senses": [
+              {
+                "reflexive": "none",
+                "preposition": null,
+                "translation": "traducir"
+              }
+            ]
+          },
+          {
+            "lemma": "übersetzen",
+            "pos": "verb",
+            "signature": "über",
+            "senses": [
+              {
+                "reflexive": "none",
+                "preposition": null,
+                "translation": "cruzar"
+              }
+            ]
+          }
+        ]
+      },
+      "correct": {
+        "analysis": "German verb übersetzen: inseparable (traducir) and separable über (cruzar en barca), two lexemes.",
+        "entries": [
+          {
+            "lemma": "übersetzen",
+            "pos": "verb",
+            "noun": null,
+            "verb": {
+              "present2sg": "übersetzt",
+              "present3sg": "übersetzt",
+              "preterite3sg": "übersetzte",
+              "participle": "übersetzt",
+              "auxiliary": "haben",
+              "separablePrefix": null,
+              "verbClass": "weak"
+            },
+            "adjective": null,
+            "senses": [
+              {
+                "translations": [
+                  "traducir"
+                ],
+                "note": null,
+                "reflexive": "none",
+                "preposition": null,
+                "auxiliary": null,
+                "exampleDe": "Kannst du diesen Text übersetzen?",
+                "exampleEs": "¿Puedes traducir este texto?"
+              }
+            ]
+          },
+          {
+            "lemma": "übersetzen",
+            "pos": "verb",
+            "noun": null,
+            "verb": {
+              "present2sg": "setzt über",
+              "present3sg": "setzt über",
+              "preterite3sg": "setzte über",
+              "participle": "übergesetzt",
+              "auxiliary": "sein",
+              "separablePrefix": "über",
+              "verbClass": "weak"
+            },
+            "adjective": null,
+            "senses": [
+              {
+                "translations": [
+                  "cruzar"
+                ],
+                "note": "en barca",
+                "reflexive": "none",
+                "preposition": null,
+                "auxiliary": null,
+                "exampleDe": "Wir setzen mit der Fähre ans andere Ufer über.",
+                "exampleEs": "Cruzamos en ferry a la otra orilla."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "bekommen",
+      "input": "bekommen",
+      "kind": "trap",
+      "expected": {
+        "lexemes": [
+          {
+            "lemma": "bekommen",
+            "pos": "verb",
+            "signature": "",
+            "senses": [
+              {
+                "reflexive": "none",
+                "preposition": null,
+                "translation": "recibir"
+              }
+            ]
+          }
+        ],
+        "forbiddenTranslations": [
+          "convertirse"
+        ]
+      },
+      "correct": {
+        "analysis": "German verb bekommen: recibir. False friend of English become.",
+        "entries": [
+          {
+            "lemma": "bekommen",
+            "pos": "verb",
+            "noun": null,
+            "verb": {
+              "present2sg": "bekommst",
+              "present3sg": "bekommt",
+              "preterite3sg": "bekam",
+              "participle": "bekommen",
+              "auxiliary": "haben",
+              "separablePrefix": null,
+              "verbClass": "strong"
+            },
+            "adjective": null,
+            "senses": [
+              {
+                "translations": [
+                  "recibir",
+                  "conseguir"
+                ],
+                "note": null,
+                "reflexive": "none",
+                "preposition": null,
+                "auxiliary": null,
+                "exampleDe": "Ich habe deinen Brief bekommen.",
+                "exampleEs": "He recibido tu carta."
+              }
+            ]
+          }
+        ]
+      },
+      "broken": {
+        "problem": "false-meaning",
+        "output": {
+          "analysis": "Broken answer for tests.",
+          "entries": [
+            {
+              "lemma": "bekommen",
+              "pos": "verb",
+              "noun": null,
+              "verb": {
+                "present2sg": "bekommst",
+                "present3sg": "bekommt",
+                "preterite3sg": "bekam",
+                "participle": "bekommen",
+                "auxiliary": "haben",
+                "separablePrefix": null,
+                "verbClass": "strong"
+              },
+              "adjective": null,
+              "senses": [
+                {
+                  "translations": [
+                    "recibir",
+                    "conseguir"
+                  ],
+                  "note": null,
+                  "reflexive": "none",
+                  "preposition": null,
+                  "auxiliary": null,
+                  "exampleDe": "Ich habe deinen Brief bekommen.",
+                  "exampleEs": "He recibido tu carta."
+                },
+                {
+                  "translations": [
+                    "convertirse"
+                  ],
+                  "note": null,
+                  "reflexive": "none",
+                  "preposition": null,
+                  "auxiliary": null,
+                  "exampleDe": "Er bekommt Arzt.",
+                  "exampleEs": "Se convierte en médico."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "Haus",
+      "input": "Haus",
+      "kind": "normal",
+      "expected": {
+        "lexemes": [
+          {
+            "lemma": "Haus",
+            "pos": "noun",
+            "signature": "s|Häuser",
+            "senses": [
+              {
+                "reflexive": "none",
+                "preposition": null,
+                "translation": "casa"
+              }
+            ]
+          }
+        ]
+      },
+      "correct": {
+        "analysis": "German noun das Haus.",
+        "entries": [
+          {
+            "lemma": "Haus",
+            "pos": "noun",
+            "noun": {
+              "gender": "s",
+              "plural": "Häuser",
+              "genitiveSingular": "Hauses",
+              "number": "both",
+              "nDeclension": false
+            },
+            "verb": null,
+            "adjective": null,
+            "senses": [
+              {
+                "translations": [
+                  "casa"
+                ],
+                "note": null,
+                "reflexive": "none",
+                "preposition": null,
+                "auxiliary": null,
+                "exampleDe": "Das Haus hat einen großen Garten.",
+                "exampleEs": "La casa tiene un jardín grande."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "schön",
+      "input": "schön",
+      "kind": "normal",
+      "expected": {
+        "lexemes": [
+          {
+            "lemma": "schön",
+            "pos": "adjective",
+            "signature": "",
+            "senses": [
+              {
+                "reflexive": "none",
+                "preposition": null,
+                "translation": "bonito"
+              }
+            ]
+          }
+        ]
+      },
+      "correct": {
+        "analysis": "German adjective schön.",
+        "entries": [
+          {
+            "lemma": "schön",
+            "pos": "adjective",
+            "noun": null,
+            "verb": null,
+            "adjective": {
+              "comparative": "schöner",
+              "superlative": "schönste",
+              "declinable": true
+            },
+            "senses": [
+              {
+                "translations": [
+                  "bonito",
+                  "hermoso"
+                ],
+                "note": null,
+                "reflexive": "none",
+                "preposition": null,
+                "auxiliary": null,
+                "exampleDe": "Das ist ein schönes Bild.",
+                "exampleEs": "Es un cuadro bonito."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "gehen",
+      "input": "gehen",
+      "kind": "normal",
+      "expected": {
+        "lexemes": [
+          {
+            "lemma": "gehen",
+            "pos": "verb",
+            "signature": "",
+            "senses": [
+              {
+                "reflexive": "none",
+                "preposition": null,
+                "translation": "ir"
+              }
+            ]
+          }
+        ]
+      },
+      "correct": {
+        "analysis": "German verb gehen, perfect with sein.",
+        "entries": [
+          {
+            "lemma": "gehen",
+            "pos": "verb",
+            "noun": null,
+            "verb": {
+              "present2sg": "gehst",
+              "present3sg": "geht",
+              "preterite3sg": "ging",
+              "participle": "gegangen",
+              "auxiliary": "sein",
+              "separablePrefix": null,
+              "verbClass": "strong"
+            },
+            "adjective": null,
+            "senses": [
+              {
+                "translations": [
+                  "ir",
+                  "andar"
+                ],
+                "note": null,
+                "reflexive": "none",
+                "preposition": null,
+                "auxiliary": null,
+                "exampleDe": "Ich gehe jeden Tag zu Fuß zur Arbeit.",
+                "exampleEs": "Voy a pie al trabajo todos los días."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "aufstehen",
+      "input": "aufstehen",
+      "kind": "normal",
+      "expected": {
+        "lexemes": [
+          {
+            "lemma": "aufstehen",
+            "pos": "verb",
+            "signature": "auf",
+            "senses": [
+              {
+                "reflexive": "none",
+                "preposition": null,
+                "translation": "levantarse"
+              }
+            ]
+          }
+        ]
+      },
+      "correct": {
+        "analysis": "German separable verb aufstehen.",
+        "entries": [
+          {
+            "lemma": "aufstehen",
+            "pos": "verb",
+            "noun": null,
+            "verb": {
+              "present2sg": "stehst auf",
+              "present3sg": "steht auf",
+              "preterite3sg": "stand auf",
+              "participle": "aufgestanden",
+              "auxiliary": "sein",
+              "separablePrefix": "auf",
+              "verbClass": "strong"
+            },
+            "adjective": null,
+            "senses": [
+              {
+                "translations": [
+                  "levantarse"
+                ],
+                "note": null,
+                "reflexive": "none",
+                "preposition": null,
+                "auxiliary": null,
+                "exampleDe": "Ich stehe jeden Tag um sechs Uhr auf.",
+                "exampleEs": "Me levanto todos los días a las seis."
+              }
+            ]
+          }
+        ]
+      },
+      "broken": {
+        "problem": "participle-prefix",
+        "output": {
+          "analysis": "Broken answer for tests.",
+          "entries": [
+            {
+              "lemma": "aufstehen",
+              "pos": "verb",
+              "noun": null,
+              "verb": {
+                "present2sg": "stehst auf",
+                "present3sg": "steht auf",
+                "preterite3sg": "stand auf",
+                "participle": "gestanden",
+                "auxiliary": "sein",
+                "separablePrefix": "auf",
+                "verbClass": "strong"
+              },
+              "adjective": null,
+              "senses": [
+                {
+                  "translations": [
+                    "levantarse"
+                  ],
+                  "note": null,
+                  "reflexive": "none",
+                  "preposition": null,
+                  "auxiliary": null,
+                  "exampleDe": "Ich stehe jeden Tag um sechs Uhr auf.",
+                  "exampleEs": "Me levanto todos los días a las seis."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "Mädchen",
+      "input": "Mädchen",
+      "kind": "normal",
+      "expected": {
+        "lexemes": [
+          {
+            "lemma": "Mädchen",
+            "pos": "noun",
+            "signature": "s|Mädchen",
+            "senses": [
+              {
+                "reflexive": "none",
+                "preposition": null,
+                "translation": "niña"
+              }
+            ]
+          }
+        ]
+      },
+      "correct": {
+        "analysis": "German noun das Mädchen; same form in plural.",
+        "entries": [
+          {
+            "lemma": "Mädchen",
+            "pos": "noun",
+            "noun": {
+              "gender": "s",
+              "plural": "Mädchen",
+              "genitiveSingular": "Mädchens",
+              "number": "both",
+              "nDeclension": false
+            },
+            "verb": null,
+            "adjective": null,
+            "senses": [
+              {
+                "translations": [
+                  "niña",
+                  "chica"
+                ],
+                "note": null,
+                "reflexive": "none",
+                "preposition": null,
+                "auxiliary": null,
+                "exampleDe": "Das Mädchen spielt im Garten.",
+                "exampleEs": "La niña juega en el jardín."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "schnell",
+      "input": "schnell",
+      "kind": "normal",
+      "expected": {
+        "lexemes": [
+          {
+            "lemma": "schnell",
+            "pos": "adjective",
+            "signature": "",
+            "senses": [
+              {
+                "reflexive": "none",
+                "preposition": null,
+                "translation": "rápido"
+              }
+            ]
+          }
+        ]
+      },
+      "correct": {
+        "analysis": "German adjective schnell.",
+        "entries": [
+          {
+            "lemma": "schnell",
+            "pos": "adjective",
+            "noun": null,
+            "verb": null,
+            "adjective": {
+              "comparative": "schneller",
+              "superlative": "schnellste",
+              "declinable": true
+            },
+            "senses": [
+              {
+                "translations": [
+                  "rápido",
+                  "veloz"
+                ],
+                "note": null,
+                "reflexive": "none",
+                "preposition": null,
+                "auxiliary": null,
+                "exampleDe": "Das Auto ist sehr schnell.",
+                "exampleEs": "El coche es muy rápido."
+              }
+            ]
+          }
+        ]
+      },
+      "broken": {
+        "problem": "packed-translation",
+        "output": {
+          "analysis": "Broken answer for tests.",
+          "entries": [
+            {
+              "lemma": "schnell",
+              "pos": "adjective",
+              "noun": null,
+              "verb": null,
+              "adjective": {
+                "comparative": "schneller",
+                "superlative": "schnellste",
+                "declinable": true
+              },
+              "senses": [
+                {
+                  "translations": [
+                    "rápido/veloz"
+                  ],
+                  "note": null,
+                  "reflexive": "none",
+                  "preposition": null,
+                  "auxiliary": null,
+                  "exampleDe": "Das Auto ist sehr schnell.",
+                  "exampleEs": "El coche es muy rápido."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

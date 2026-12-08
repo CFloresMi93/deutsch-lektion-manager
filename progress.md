@@ -648,3 +648,20 @@
 ### Notas para la siguiente iteración
 - T034 (`POST /words/enrich`): devolver los lexemas con `findLexemes(userId, ids)` de `src/services/lexeme-records.ts` y añadir la ruta a `src/routers/words.router.ts` (antes de cualquier ruta dinámica).
 - Las correcciones (T041) deben aplicarse en `findLexemes`, que es por donde pasan búsqueda, lexema por id y enrich.
+
+## 2026-12-08 — Iteración 11 (build T033)
+
+### Cambios
+- `src/ai/prompts/enrich.ts`: prompt v2 en inglés (rol, dos lecturas, solo clases abiertas, clases cerradas solo con lema y `pos`, regla de sentidos reflexivos y con preposición, hasta 4 sentidos, gramática) con los 8 ejemplos trampa como datos (`ENRICH_TRAP_EXAMPLES`); `buildEnrichRequest` y `buildEnrichRetryRequest` (reintento de una entrada con sus errores, para T034).
+- `src/ai/schemas/enrich.ts`: esquema Zod de salida (`analysis` antes de `entries`; cada entrada tiene la forma de `LexemeDraft`), `ENRICH_RESPONSE_SCHEMA`, `parseEnrichOutput`, `isClosedClassEntry`. `src/ai/schemas/gemini.ts` (`toGeminiSchema`, con `propertyOrdering`) lo comparte ahora el servicio v1.
+- `lexemesService.validationContext()`: preposiciones guardadas para `validateLexeme`.
+- `evals/enrich.json`: 14 casos (8 trampa + Haus, schön, gehen, aufstehen, Mädchen, schnell), con salida correcta y, en 5, salida rota. Decisiones D057–D059.
+- Tests: `tests/ai/enrich-prompt.test.ts` (AC-ENRIQ-08) y `tests/ai/enrich-evals.test.ts` (AC-ENRIQ-10), con `tests/support/enrich-evals.ts` (`runEval`: Gemini falso → esquema → validación → guardado → comparación). El Gemini falso acepta ya cualquier JSON.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 353 OK, 14 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F081 y F083 pasan a `true`.
+
+### Notas para la siguiente iteración
+- T034: componer `buildEnrichRequest` + `parseEnrichOutput` + `validateLexeme` (con `lexemesService.validationContext()`) + `buildEnrichRetryRequest` para cada entrada rota + enlace de `isClosedClassEntry` al lexema sembrado + `saveMany`. `tests/support/enrich-evals.ts` ya hace ese camino sin reintento: sirve de guía y las salidas de `evals/enrich.json` sirven para los tests de la ruta (verlassen → `enrich-verlassen.json`, aufstehen roto → reintento).
+- El servicio v1 `src/services/ai.service.ts` y `src/validators/ai.validators.ts` solo los usan tests; T034 puede retirarlos junto con `DEFAULT_GEMINI_OUTPUT` del Gemini falso.

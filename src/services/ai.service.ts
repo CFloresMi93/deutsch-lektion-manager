@@ -1,5 +1,5 @@
-import { z } from "zod";
 import { geminiClient } from "../ai/client";
+import { toGeminiSchema } from "../ai/schemas/gemini";
 import {
   type WordInput,
   type WordOutput,
@@ -119,28 +119,7 @@ VERIFICACIÓN FINAL (compruébalo antes de responder y corrige si algo falla)
 7. ¿Ningún significado usa "o", "/" o explicaciones, y todos llevan sus tildes?
 `;
 
-// Gemini genera las propiedades en orden alfabético salvo que se indique
-// `propertyOrdering`. Lo fijamos al orden de definición en Zod para que genere
-// 'analysis' antes que 'entries', y 'type' antes que sus objetos satélite.
-function withPropertyOrdering(schema: any): any {
-  if (Array.isArray(schema)) return schema.map(withPropertyOrdering);
-  if (!schema || typeof schema !== "object") return schema;
-
-  const result: any = {};
-  for (const [key, value] of Object.entries(schema)) {
-    result[key] = withPropertyOrdering(value);
-  }
-  if (result.type === "object" && result.properties) {
-    result.propertyOrdering = Object.keys(result.properties);
-  }
-  return result;
-}
-
-// Convertimos el esquema Zod a un formato compatible con responseSchema de Gemini
-// (Extraemos solo la definición del objeto sin la meta-información de $schema)
-const { $schema, ...cleanResponseSchema } = withPropertyOrdering(
-  z.toJSONSchema(WordOutputSchema, { target: "openApi3" }),
-);
+const cleanResponseSchema = toGeminiSchema(WordOutputSchema);
 
 class AIService {
   async enrichWord(input: WordInput): Promise<WordOutput> {

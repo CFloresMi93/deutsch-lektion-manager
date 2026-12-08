@@ -8,14 +8,10 @@
   "iteration": 3,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T025",
-    "title": "Mapeador único de Lexeme, Sense y CollectionItem",
-    "phase": "P3"
-  },
-  "iterationStartedAt": "2026-12-08T21:17:25.700Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "He terminado T024, con commit y push en `dev`. Añadí la utilidad única de normalización de texto (`src/lib/text.ts`) y la validación determinista de lexemas (`src/ai/validate/lexeme.ts`), que fusiona dos sentidos cuando tienen el mismo uso y alguna traducción en común.\nPasan el typecheck, los 210 tests (39 nuevos), `contract --check` y el smoke, y F079 queda en `true`. Lo que decidí está en D030 y D031.\nFalta conectar la lista de preposiciones conocidas cuando se siembren las clases cerradas (T029). Las columnas de búsqueda de T027 tienen que dar lo mismo que `searchKey`.",
-  "head": "63fb6e01b3b214353521ca6971abfa7aeeeaecc6",
-  "updated": "2026-12-08T21:17:25.700Z"
+  "lastSummary": "T025 terminada. He creado el mapeador único (`src/services/lexeme.mapper.ts`), que convierte las filas de la base en `Lexeme`, `Sense` y `CollectionItem`. Sus esquemas Zod quedan registrados en el contrato.\nEl test construye las filas a partir de cuatro ejemplos de `specs/ejemplos-api/` y el resultado coincide exactamente con cada ejemplo. Las filas llegan con los sentidos desordenados y con gramática que no corresponde a su categoría. Resultado: typecheck sin errores, 232 tests OK, contrato al día y smoke OK. F071 pasa a `true`.\nLo siguiente es T027 (migración v2): sus tablas deben encajar con los tipos de fila del mapeador (decisión D032).",
+  "head": "648a52337b7c91fead66df6e18fe057c415386d9",
+  "updated": "2026-12-08T21:20:32.237Z"
 }

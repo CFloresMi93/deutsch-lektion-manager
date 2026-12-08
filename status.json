@@ -8,14 +8,10 @@
   "iteration": 13,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T035",
-    "title": "Escenario automático v2",
-    "phase": "P3"
-  },
-  "iterationStartedAt": "2026-12-08T22:13:37.526Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "- **Pendiente para P4:** la ruta aún no responde 503 `AI_UNAVAILABLE` ni gasta cuota; eso llega con el control de IA.\n- **Límite que fija la spec:** una palabra que ya tiene algún lexema guardado nunca vuelve a la IA. Por ejemplo, «sein» solo devuelve el posesivo sembrado, nunca el verbo.\nLo siguiente son las tareas que quedan de P3.",
-  "head": "f60924cf016a28b60ae5df650b9468fb79e9170a",
-  "updated": "2026-12-08T22:13:37.526Z"
+  "lastSummary": "He reescrito el escenario automático para la v2. `bun run escenario` recorre 19 pasos, todos en OK, y termina con 0. Prueba verlassen con el Gemini falso y sus dos sentidos, crea «Ir al médico» con «confiar en» y Arzt, y la lee con `GET /collections/:id` y con `GET /collections/items`. Después quita un sentido, comprueba que el otro usuario la lee pero que añadir, quitar y renombrar le dan 404, y termina con el recorrido de Comunidad.\nTodas las comprobaciones pasan: typecheck, contrato al día, `./init.sh` (SMOKE OK) y 372 tests en verde (12 saltados). F094 queda en `true` y con T035 terminan todas las tareas de P3. El commit ya está subido a `dev`.\nLo siguiente es la evaluación de P3 o empezar P4.",
+  "head": "3bdf69688d4b5f8c8564c39d57d5477111f54de5",
+  "updated": "2026-12-08T22:19:44.558Z"
 }

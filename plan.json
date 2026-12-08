@@ -1808,6 +1808,30 @@
       "phase": "P3",
       "task": "T030",
       "text": "AC-CONTRATO-08 está en P3, pero pide que el contrato describa todas las rutas de specs/api-v2.md, incluidas las de P4 a P7. Lectura elegida: en cada fase el contrato describe las rutas ya construidas y ninguna retirada; la comprobación completa se cierra en P7 (T052)."
+    },
+    {
+      "id": "N012",
+      "keys": [],
+      "opened": "2026-12-08",
+      "status": "open",
+      "resolution": "",
+      "resolved": "",
+      "kind": "spec-issue",
+      "phase": "P3",
+      "task": "T031",
+      "text": "Código 404 al escribir en una colección ajena: specs/api-v2.md (compartido con la app) dice «responde 404 NOT_FOUND», pero colecciones.md pide «el mismo code y mensaje que PATCH y DELETE» y en N006 dijiste que cada ruta conserva su código. Hoy POST /collections/:id/items responde COLLECTION_NOT_FOUND y DELETE /collections/:id/items/:senseId responde COLLECTION_NOT_REMOVE «Collection cannot be removed» (D051), no NOT_FOUND. Si la app de Unity mira el code, no coincidirá con api-v2.md. ¿Cambiamos las dos rutas de items a NOT_FOUND o se quedan así?"
+    },
+    {
+      "id": "N013",
+      "keys": [],
+      "opened": "2026-12-08",
+      "status": "open",
+      "resolution": "",
+      "resolved": "",
+      "kind": "spec-issue",
+      "phase": "P3",
+      "task": "T034",
+      "text": "POST /words/enrich devuelve sin IA cualquier lexema con ese lema (pasos 2 y 3 de enriquecimiento.md). Por eso el verbo «sein» nunca llega a la base: «sein» devuelve solo el posesivo sembrado y no se llama a la IA. Lo mismo pasa con otros usos de palabras sembradas (p. ej. «da» como adverbio). ¿Lo dejamos así o, cuando solo hay lexemas sembrados de clase cerrada, también se pregunta a la IA por las clases abiertas?"
     }
   ]
 }

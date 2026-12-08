@@ -694,3 +694,17 @@
 
 ### Notas para la siguiente iteración
 - Las fases siguientes que añadan rutas a la demo (P4: cuota y trabajos de IA) pueden ampliar este mismo escenario con pasos nuevos.
+
+## 2026-12-08 — Iteración 14 (eval P3)
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 372 OK, 12 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → 19 OK.
+- Peticiones propias con `app.request()` sobre PGlite (diccionario, enriquecimiento, items, límites de validación, propiedad y rutas retiradas) y una muestra de regresión de P0–P2 (login, Comunidad, enlazar, PATCH ajeno, JSON mal formado, borrado en cascada de enlaces): todo correcto.
+- Resultado: EVAL_PASS. Informe en `docs/progreso/P3-20261208-2330/README.md`. Ninguna feature vuelve a `false` (F062 sigue en `false` por N011).
+
+### Spec issues
+- N012: api-v2.md pide 404 `NOT_FOUND` en las escrituras sobre una colección ajena; las rutas de items usan `COLLECTION_NOT_FOUND` / `COLLECTION_NOT_REMOVE` (D051, por N006).
+- N013: «sein» (verbo) no puede entrar por enrich porque el lema coincide con el posesivo sembrado (pasos 2 y 3 de la spec).
+
+### Needs Carlos
+- Responder N012 y N013.

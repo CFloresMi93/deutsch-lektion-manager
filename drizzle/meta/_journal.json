@@ -78,6 +78,13 @@
       "when": 1796765189440,
       "tag": "0010_lexemes_and_senses",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796766072049,
+      "tag": "0011_seed_closed_classes",
+      "breakpoints": true
     }
   ]
 }

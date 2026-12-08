@@ -538,7 +538,7 @@
   },
   {
     "id": "F066",
-    "passes": false,
+    "passes": true,
     "spec": "modelo-datos.md#AC-MODELO-02",
     "phase": "P3",
     "description": "Sobre una base vacía, las migraciones crean las tablas v2 y las clases cerradas sembradas (al menos 5 artículos, 16 pronombres, 33 preposiciones y 27 conjunciones).",
@@ -570,7 +570,7 @@
   },
   {
     "id": "F070",
-    "passes": false,
+    "passes": true,
     "spec": "modelo-datos.md#AC-MODELO-06",
     "phase": "P3",
     "description": "La preposición sembrada «zu» tiene governedCase dative y contractions {dem: zum, der: zur}; «in» tiene two-way y {dem: im, das: ins}.",
@@ -594,12 +594,12 @@
   },
   {
     "id": "F073",
-    "passes": false,
+    "passes": true,
     "spec": "modelo-datos.md#Datos",
     "phase": "P3",
     "description": "Las semillas de test v2 incluyen los lexemas y sentidos de specs/ejemplos-api/ (verlassen con dos sentidos, las dos Bank, Arzt, anrufen, krank, Leute, fahren con «ir» y «conducir», warten auf, Bus, Zug) y las clases cerradas sembradas.",
     "verify": "env -u DATABASE_URL bun test; bun run typecheck",
-    "evalNote": "Las semillas de lexemas de specs/ejemplos-api/ están (tests/db/seeds.test.ts); falta la parte de clases cerradas sembradas, que llega con T029."
+    "evalNote": "Las semillas de test reutilizan las clases cerradas sembradas por la migración (tests/db/seeds.test.ts y tests/db/closed-classes.test.ts)."
   },
   {
     "id": "F074",

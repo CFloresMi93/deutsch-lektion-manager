@@ -1,0 +1,1082 @@
+{
+  "id": "75c04fd6-4a48-45b6-a5ad-2cac14667b02",
+  "prevId": "c3b7fc33-b701-47c3-858f-c1859a451ecd",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.adjective_forms": {
+      "name": "adjective_forms",
+      "schema": "",
+      "columns": {
+        "lexeme_id": {
+          "name": "lexeme_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "comparative": {
+          "name": "comparative",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "superlative": {
+          "name": "superlative",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "declinable": {
+          "name": "declinable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "adjective_forms_lexeme_id_lexemes_id_fk": {
+          "name": "adjective_forms_lexeme_id_lexemes_id_fk",
+          "tableFrom": "adjective_forms",
+          "columnsFrom": [
+            "lexeme_id"
+          ],
+          "tableTo": "lexemes",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.api_keys": {
+      "name": "api_keys",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key_prefix": {
+          "name": "key_prefix",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key_hash": {
+          "name": "key_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "idx_user_id": {
+          "name": "idx_user_id",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "api_keys_user_id_users_id_fk": {
+          "name": "api_keys_user_id_users_id_fk",
+          "tableFrom": "api_keys",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "tableTo": "users",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "unq_key_prefix": {
+          "name": "unq_key_prefix",
+          "columns": [
+            "key_prefix"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.collection_items": {
+      "name": "collection_items",
+      "schema": "",
+      "columns": {
+        "collection_id": {
+          "name": "collection_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sense_id": {
+          "name": "sense_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "added_at": {
+          "name": "added_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_collection_item_sense": {
+          "name": "idx_collection_item_sense",
+          "columns": [
+            {
+              "expression": "sense_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "collection_items_collection_id_collections_id_fk": {
+          "name": "collection_items_collection_id_collections_id_fk",
+          "tableFrom": "collection_items",
+          "columnsFrom": [
+            "collection_id"
+          ],
+          "tableTo": "collections",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "collection_items_sense_id_senses_id_fk": {
+          "name": "collection_items_sense_id_senses_id_fk",
+          "tableFrom": "collection_items",
+          "columnsFrom": [
+            "sense_id"
+          ],
+          "tableTo": "senses",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "collection_items_collection_id_sense_id_pk": {
+          "name": "collection_items_collection_id_sense_id_pk",
+          "columns": [
+            "collection_id",
+            "sense_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.collections": {
+      "name": "collections",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_collection_user_maker": {
+          "name": "idx_collection_user_maker",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "collections_user_id_users_id_fk": {
+          "name": "collections_user_id_users_id_fk",
+          "tableFrom": "collections",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "tableTo": "users",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.conjunction_info": {
+      "name": "conjunction_info",
+      "schema": "",
+      "columns": {
+        "lexeme_id": {
+          "name": "lexeme_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "word_order": {
+          "name": "word_order",
+          "type": "word_order",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "conjunction_info_lexeme_id_lexemes_id_fk": {
+          "name": "conjunction_info_lexeme_id_lexemes_id_fk",
+          "tableFrom": "conjunction_info",
+          "columnsFrom": [
+            "lexeme_id"
+          ],
+          "tableTo": "lexemes",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.lexemes": {
+      "name": "lexemes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "lemma": {
+          "name": "lemma",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lemma_search": {
+          "name": "lemma_search",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "generated": {
+            "type": "stored",
+            "as": "search_key(lemma)"
+          }
+        },
+        "pos": {
+          "name": "pos",
+          "type": "pos",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "signature": {
+          "name": "signature",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "seeded": {
+          "name": "seeded",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_lexeme_lemma_search": {
+          "name": "idx_lexeme_lemma_search",
+          "columns": [
+            {
+              "expression": "lemma_search",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "idx_lexeme_lemma_search_trgm": {
+          "name": "idx_lexeme_lemma_search_trgm",
+          "columns": [
+            {
+              "expression": "\"lemma_search\" gin_trgm_ops",
+              "isExpression": true,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "gin",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "unq_lexeme_lemma_pos_signature": {
+          "name": "unq_lexeme_lemma_pos_signature",
+          "columns": [
+            "lemma",
+            "pos",
+            "signature"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.noun_forms": {
+      "name": "noun_forms",
+      "schema": "",
+      "columns": {
+        "lexeme_id": {
+          "name": "lexeme_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "gender": {
+          "name": "gender",
+          "type": "gender",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "plural": {
+          "name": "plural",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "genitive_singular": {
+          "name": "genitive_singular",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "number": {
+          "name": "number",
+          "type": "noun_number",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'both'"
+        },
+        "n_declension": {
+          "name": "n_declension",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "noun_forms_lexeme_id_lexemes_id_fk": {
+          "name": "noun_forms_lexeme_id_lexemes_id_fk",
+          "tableFrom": "noun_forms",
+          "columnsFrom": [
+            "lexeme_id"
+          ],
+          "tableTo": "lexemes",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "chk_noun_gender": {
+          "name": "chk_noun_gender",
+          "value": "\"noun_forms\".\"gender\" is not null or \"noun_forms\".\"number\" = 'plural'"
+        },
+        "chk_noun_plural": {
+          "name": "chk_noun_plural",
+          "value": "\"noun_forms\".\"plural\" is not null or \"noun_forms\".\"number\" = 'singular'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.preposition_info": {
+      "name": "preposition_info",
+      "schema": "",
+      "columns": {
+        "lexeme_id": {
+          "name": "lexeme_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "governed_case": {
+          "name": "governed_case",
+          "type": "governed_cases",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "contractions": {
+          "name": "contractions",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "preposition_info_lexeme_id_lexemes_id_fk": {
+          "name": "preposition_info_lexeme_id_lexemes_id_fk",
+          "tableFrom": "preposition_info",
+          "columnsFrom": [
+            "lexeme_id"
+          ],
+          "tableTo": "lexemes",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.senses": {
+      "name": "senses",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "lexeme_id": {
+          "name": "lexeme_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "order": {
+          "name": "order",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "translations": {
+          "name": "translations",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "translations_search": {
+          "name": "translations_search",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "generated": {
+            "type": "stored",
+            "as": "search_keys(translations)"
+          }
+        },
+        "note": {
+          "name": "note",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reflexive": {
+          "name": "reflexive",
+          "type": "reflexive_cases",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'none'"
+        },
+        "prep_lexeme_id": {
+          "name": "prep_lexeme_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "prep_case": {
+          "name": "prep_case",
+          "type": "prep_case",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aux_override": {
+          "name": "aux_override",
+          "type": "auxiliary",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "example_de": {
+          "name": "example_de",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "example_es": {
+          "name": "example_es",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "owner_user_id": {
+          "name": "owner_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_sense_lexeme": {
+          "name": "idx_sense_lexeme",
+          "columns": [
+            {
+              "expression": "lexeme_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "idx_sense_owner": {
+          "name": "idx_sense_owner",
+          "columns": [
+            {
+              "expression": "owner_user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "idx_sense_translations_search_trgm": {
+          "name": "idx_sense_translations_search_trgm",
+          "columns": [
+            {
+              "expression": "\"translations_search\" gin_trgm_ops",
+              "isExpression": true,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "gin",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "senses_lexeme_id_lexemes_id_fk": {
+          "name": "senses_lexeme_id_lexemes_id_fk",
+          "tableFrom": "senses",
+          "columnsFrom": [
+            "lexeme_id"
+          ],
+          "tableTo": "lexemes",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "senses_prep_lexeme_id_lexemes_id_fk": {
+          "name": "senses_prep_lexeme_id_lexemes_id_fk",
+          "tableFrom": "senses",
+          "columnsFrom": [
+            "prep_lexeme_id"
+          ],
+          "tableTo": "lexemes",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "senses_owner_user_id_users_id_fk": {
+          "name": "senses_owner_user_id_users_id_fk",
+          "tableFrom": "senses",
+          "columnsFrom": [
+            "owner_user_id"
+          ],
+          "tableTo": "users",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "chk_sense_translations": {
+          "name": "chk_sense_translations",
+          "value": "cardinality(\"senses\".\"translations\") between 1 and 3"
+        },
+        "chk_sense_preposition": {
+          "name": "chk_sense_preposition",
+          "value": "(\"senses\".\"prep_lexeme_id\" is null) = (\"senses\".\"prep_case\" is null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.user_collections_saved": {
+      "name": "user_collections_saved",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "collection_id": {
+          "name": "collection_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "user_collections_saved_user_id_users_id_fk": {
+          "name": "user_collections_saved_user_id_users_id_fk",
+          "tableFrom": "user_collections_saved",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "tableTo": "users",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "user_collections_saved_collection_id_collections_id_fk": {
+          "name": "user_collections_saved_collection_id_collections_id_fk",
+          "tableFrom": "user_collections_saved",
+          "columnsFrom": [
+            "collection_id"
+          ],
+          "tableTo": "collections",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "user_collections_saved_user_id_collection_id_pk": {
+          "name": "user_collections_saved_user_id_collection_id_pk",
+          "columns": [
+            "user_id",
+            "collection_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.users": {
+      "name": "users",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password": {
+          "name": "password",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "unq_email": {
+          "name": "unq_email",
+          "columns": [
+            "email"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.verb_forms": {
+      "name": "verb_forms",
+      "schema": "",
+      "columns": {
+        "lexeme_id": {
+          "name": "lexeme_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "present_2sg": {
+          "name": "present_2sg",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "present_3sg": {
+          "name": "present_3sg",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "preterite_3sg": {
+          "name": "preterite_3sg",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "participle": {
+          "name": "participle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "auxiliary": {
+          "name": "auxiliary",
+          "type": "auxiliary",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "separable_prefix": {
+          "name": "separable_prefix",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "verb_class": {
+          "name": "verb_class",
+          "type": "verb_class",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "verb_forms_lexeme_id_lexemes_id_fk": {
+          "name": "verb_forms_lexeme_id_lexemes_id_fk",
+          "tableFrom": "verb_forms",
+          "columnsFrom": [
+            "lexeme_id"
+          ],
+          "tableTo": "lexemes",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "chk_verb_forms_not_empty": {
+          "name": "chk_verb_forms_not_empty",
+          "value": "\"verb_forms\".\"present_2sg\" <> '' and \"verb_forms\".\"present_3sg\" <> '' and \"verb_forms\".\"preterite_3sg\" <> '' and \"verb_forms\".\"participle\" <> ''"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.auxiliary": {
+      "name": "auxiliary",
+      "schema": "public",
+      "values": [
+        "haben",
+        "sein"
+      ]
+    },
+    "public.gender": {
+      "name": "gender",
+      "schema": "public",
+      "values": [
+        "r",
+        "e",
+        "s"
+      ]
+    },
+    "public.governed_cases": {
+      "name": "governed_cases",
+      "schema": "public",
+      "values": [
+        "accusative",
+        "dative",
+        "genitive",
+        "two-way"
+      ]
+    },
+    "public.noun_number": {
+      "name": "noun_number",
+      "schema": "public",
+      "values": [
+        "both",
+        "singular",
+        "plural"
+      ]
+    },
+    "public.pos": {
+      "name": "pos",
+      "schema": "public",
+      "values": [
+        "noun",
+        "verb",
+        "adjective",
+        "adverb",
+        "preposition",
+        "conjunction",
+        "pronoun",
+        "article",
+        "expression",
+        "other"
+      ]
+    },
+    "public.prep_case": {
+      "name": "prep_case",
+      "schema": "public",
+      "values": [
+        "accusative",
+        "dative",
+        "genitive"
+      ]
+    },
+    "public.reflexive_cases": {
+      "name": "reflexive_cases",
+      "schema": "public",
+      "values": [
+        "none",
+        "accusative",
+        "dative"
+      ]
+    },
+    "public.verb_class": {
+      "name": "verb_class",
+      "schema": "public",
+      "values": [
+        "weak",
+        "strong",
+        "mixed",
+        "modal",
+        "irregular"
+      ]
+    },
+    "public.word_order": {
+      "name": "word_order",
+      "schema": "public",
+      "values": [
+        "coordinating",
+        "adverb-v2",
+        "subordinating"
+      ]
+    }
+  },
+  "schemas": {},
+  "views": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

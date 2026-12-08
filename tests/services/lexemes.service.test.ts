@@ -117,11 +117,11 @@ describe("lexemesService.save", () => {
     const error = await lexemesService
       .saveMany([
         { ...bank("Bänke"), lemma: "Tisch", noun: { gender: "r", plural: "Tische", genitiveSingular: "Tisches", number: "both", nDeclension: false } },
-        { ...verlassen([sense(["pensar en"], { preposition: { word: "an", case: "accusative" } })]), lemma: "denken" },
+        { ...verlassen([sense(["pensar en"], { preposition: { word: "entgegen", case: "dative" } })]), lemma: "denken" },
       ])
       .catch((e: unknown) => e);
     expect((error as AppError).code).toBe("UNKNOWN_PREPOSITION");
-    expect((error as AppError).message).toBe("Unknown preposition «an»");
+    expect((error as AppError).message).toBe("Unknown preposition «entgegen»");
     expect(await db.select().from(lexemes)).toHaveLength(before);
     expect(await db.select().from(nounForms).innerJoin(lexemes, eq(lexemes.id, nounForms.lexemeId)).where(eq(lexemes.lemma, "Tisch"))).toHaveLength(0);
   });

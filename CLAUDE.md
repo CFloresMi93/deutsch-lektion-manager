@@ -20,6 +20,7 @@ REST API for Carlos's German vocabulary Unity app (`CFloresMi93/deutsch-lektion-
 - Typecheck: `bun run typecheck` (added in T001)
 - Tests: `bun test`
 - Contract: `bun run contract` (regenerate), `bun run contract --check` (exit 1 if stale)
+- Closed classes: `bun run seed:closed-classes` regenerates `drizzle/0011_seed_closed_classes.sql` from `src/db/seed/closed-classes.ts`; `--check` exits 1 if stale
 - Smoke check: `./init.sh`
 - Automatic scenario: `bun run escenario` (PGlite in memory, no network, OK/FALLO per step)
 - Run against a real DB: not in the loop. Carlos runs `bun run dev:server` with his own env file.
@@ -49,3 +50,4 @@ REST API for Carlos's German vocabulary Unity app (`CFloresMi93/deutsch-lektion-
 - Contract: routes go in `src/contract/routes.ts` through `defineRoute()` (adds validator 400 and authGuard 401/400 itself); response schemas in `src/contract/schemas.ts` are strict objects matching today's JSON. `scripts/contract.ts --check --file <path>` checks another file (tests).
 - Contract: response schemas registered in `contractSchemas` (bottom of `src/contract/schemas.ts`) become `components.schemas` + `$ref`; register any new shared shape there.
 - Tests: API tests call `apiRequest()` from `tests/support/contract-request.ts` (never `app.request()`): it fails if the route, status or body is not in the contract, so declare new responses in `src/contract/routes.ts` first.
+- DB: a fresh migrated database already holds the seeded closed classes (`seeded = true`: mit, zu, auf, an, weil...). Count only `seeded = false` lexemes when a test expects an empty vocabulary; fixture prepositions reuse the seeded lexeme and sense (same translations). Never edit 0011 by hand: change `closed-classes.ts` and regenerate (a deployed migration must not change; add a new data migration instead).

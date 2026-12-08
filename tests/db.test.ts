@@ -70,10 +70,10 @@ describe("PGlite test database", () => {
     expect(JSON.stringify(body)).toContain('"up"');
   });
 
-  test("useFreshDatabase gives an empty, migrated database", async () => {
+  test("useFreshDatabase gives a migrated database with only the seeded closed classes", async () => {
     await db.insert(users).values({ name: "Temp", email: "temp@test.local", password: "x" });
     await useFreshDatabase();
     expect(await db.select().from(users)).toHaveLength(0);
-    expect(await db.select().from(lexemes)).toHaveLength(0);
+    expect(await db.select().from(lexemes).where(eq(lexemes.seeded, false))).toHaveLength(0);
   });
 });

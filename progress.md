@@ -582,3 +582,19 @@
 ### Notas para la siguiente iteración
 - T029: al terminar, comprobar también F073 (clases cerradas sembradas) y ponerla en `true`. Las semillas de test vuelven a guardar mit, zu, auf y für: el servicio reutiliza el lexema sembrado y, si no comparten traducción, añade el sentido de la fixture al final.
 - Enriquecimiento (T034): pasar el `LexemeDraft` validado a `lexemesService.saveMany`; `saveMany` ya comprueba las invariantes y une sentidos.
+
+## 2026-12-08 — Iteración 7 (build T029)
+
+### Cambios
+- `src/db/seed/closed-classes.ts`: 5 artículos, 16 pronombres (personales, sich y posesivos), 33 preposiciones con su caso y las 16 contracciones, y 27 conjunciones con su orden; un sentido con 1–3 traducciones cada uno (nota en sein/ihr/Ihr posesivos). `DECLINED_FORMS`: mapa de formas declinadas (den, einem, mir, euch, ihre…) a la clave del lexema sembrado.
+- `src/db/seed/closed-classes-sql.ts` y `scripts/seed-closed-classes.ts` (`bun run seed:closed-classes`, `--check`): generan la migración de datos `drizzle/0011_seed_closed_classes.sql` (creada con `drizzle-kit generate --custom`). Decisiones D044–D046.
+- `signatureOf` pasa a `src/lib/lexeme-signature.ts` y admite el subtipo de pronombre; `LexemeInput` acepta `pronoun: { type }`.
+- Tests: `tests/db/closed-classes.test.ts` nuevo; ajustados `tests/db.test.ts` (base nueva = solo clases sembradas), `tests/db/seeds.test.ts` (las preposiciones y la conjunción de las semillas reutilizan las sembradas) y la prueba de preposición desconocida (ahora «entgegen», porque «an» ya está sembrada).
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 252 OK; `bun run contract --check` y `bun run seed:closed-classes --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK; `drizzle-kit generate` → sin cambios pendientes.
+- F066, F070 y F073 pasan a `true`.
+
+### Notas para la siguiente iteración
+- T034 (`POST /words/enrich`): resolver primero con `DECLINED_FORMS` y con los lexemas `seeded` sin llamar a la IA; el `ValidationContext.prepositions` puede salir de `PREPOSITIONS` o de la base.
+- Para cambiar una clase cerrada ya desplegada hará falta una migración de datos nueva (0011 no debe cambiar una vez aplicada en producción).

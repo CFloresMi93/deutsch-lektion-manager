@@ -70,11 +70,23 @@ describe("lexemes of specs/ejemplos-api/", () => {
     expect(rows[1]).toMatchObject({ reflexive: "accusative", prepLexemeId: seeded.lexemeIds.get("auf"), prepCase: "accusative" });
   });
 
+  test("fixture prepositions and conjunctions reuse the seeded closed classes and their sense", async () => {
+    const closed = SEED_LEXEMES.filter((e) => e.pos === "preposition" || e.pos === "conjunction");
+    expect(closed.length).toBeGreaterThan(0);
+    for (const entry of closed) {
+      const lexemeId = seeded.lexemeIds.get(entry.lemma)!;
+      const [lexeme] = await db.select().from(lexemes).where(eq(lexemes.id, lexemeId));
+      expect(lexeme?.seeded, entry.lemma).toBe(true);
+      expect(await db.select().from(senses).where(eq(senses.lexemeId, lexemeId)), entry.lemma).toHaveLength(1);
+    }
+  });
+
   test("seeding again reuses every lexeme and sense", async () => {
     const before = (await db.select().from(senses)).length;
+    const lexemesBefore = (await db.select().from(lexemes)).length;
     const again = await seedLexemes();
     expect(again.senseIds).toEqual(seeded.senseIds);
     expect((await db.select().from(senses)).length).toBe(before);
-    expect((await db.select().from(lexemes)).length).toBe(SEED_LEXEMES.length);
+    expect((await db.select().from(lexemes)).length).toBe(lexemesBefore);
   });
 });

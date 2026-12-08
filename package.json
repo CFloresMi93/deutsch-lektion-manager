@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "escenario": "bun run scripts/escenario.ts",
     "smoke": "bun run scripts/smoke.ts",
-    "contract": "bun run scripts/contract.ts"
+    "contract": "bun run scripts/contract.ts",
+    "seed:closed-classes": "bun run scripts/seed-closed-classes.ts"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",

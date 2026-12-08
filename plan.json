@@ -744,7 +744,7 @@
     },
     {
       "id": "T029",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T028"
       ],
@@ -752,7 +752,7 @@
         "F066",
         "F070"
       ],
-      "result": "",
+      "result": "tests/db/closed-classes.test.ts: migración igual al generador, 5 artículos, 16 pronombres, 33 preposiciones y 27 conjunciones sobre base vacía, cada fila igual al archivo, zu dativo {dem: zum, der: zur}, in two-way {dem: im, das: ins}, las 16 contracciones y las formas declinadas. typecheck 0, bun test 252 OK, contract --check y seed:closed-classes --check al día, SMOKE OK, ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P3",
@@ -1554,6 +1554,24 @@
       "date": "2026-12-08",
       "task": "T028",
       "text": "Las semillas de test se guardan con el servicio (seedLexemes llama a saveMany), así que sembrar dos veces, o sembrar después de las clases cerradas de T029, reutiliza los lexemas en vez de fallar. Se añaden für, Haus, Milch (sin plural), Bus, Zug, verlassen, sein (irregular) y schnell a las semillas."
+    },
+    {
+      "id": "D044",
+      "date": "2026-12-08",
+      "task": "T029",
+      "text": "La migración de datos drizzle/0011_seed_closed_classes.sql se genera desde src/db/seed/closed-classes.ts con bun run seed:closed-classes (--check avisa si está desfasada) y un test compara archivo y generador. Son cuatro INSERT (lexemes, preposition_info, conjunction_info, senses) que enlazan por (lemma, pos, signature): sin ids fijos."
+    },
+    {
+      "id": "D045",
+      "date": "2026-12-08",
+      "task": "T029",
+      "text": "La firma del pronombre (personal, reflexive, possessive) entra en signatureOf, que pasa a src/lib/lexeme-signature.ts (puro, sin base de datos) y el servicio la reexporta; LexemeInput admite pronoun: { type }. Así ihr personal e ihr posesivo son dos lexemas también al guardar por el servicio."
+    },
+    {
+      "id": "D046",
+      "date": "2026-12-08",
+      "task": "T029",
+      "text": "Las formas declinadas (DECLINED_FORMS) son un Map en código, no una tabla: forma exacta (distingue mayúsculas: ihre → ihr posesivo, Ihre → Ihr) → clave (lemma, pos, signature) del lexema sembrado. ein, kein y los posesivos usan las terminaciones e/en/em/er/es (euer con raíz eur). Lo consultará POST /words/enrich (T034)."
     }
   ],
   "pending": [

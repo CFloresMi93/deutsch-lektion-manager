@@ -9,6 +9,7 @@ import { and, eq, isNull, max } from "drizzle-orm";
 import { db, runInTransaction } from "../lib/client";
 import { AppError, HTTP_STATUS } from "../lib/appError";
 import { normalizeText, searchKey } from "../lib/text";
+import { signatureOf } from "../lib/lexeme-signature";
 import {
   adjectiveForms,
   conjunctionInfo,
@@ -22,6 +23,7 @@ import {
   MAX_TRANSLATIONS,
   type GovernedCase,
   type LexemeDraft,
+  type PronounType,
   type SenseDraft,
   type WordOrder,
 } from "../ai/validate/lexeme";
@@ -30,6 +32,8 @@ import {
 export interface LexemeInput extends LexemeDraft {
   preposition?: { governedCase: GovernedCase; contractions: Record<string, string> } | null;
   conjunction?: { wordOrder: WordOrder } | null;
+  /** Only part of the signature (no grammar table). */
+  pronoun?: { type: PronounType } | null;
 }
 
 export interface SavedLexeme {
@@ -49,16 +53,12 @@ const GRAMMAR_POS = {
   adjective: "adjective",
   preposition: "preposition",
   conjunction: "conjunction",
+  pronoun: "pronoun",
 } as const;
 
 const grammarOf = (input: LexemeInput, key: keyof typeof GRAMMAR_POS) => input[key] ?? null;
 
-/** Unique-key signature (specs/modelo-datos.md): noun `<gender>|<plural>`, verb separable prefix, rest empty. */
-export function signatureOf(input: Pick<LexemeInput, "noun" | "verb">): string {
-  if (input.noun) return `${input.noun.gender ?? ""}|${input.noun.plural ?? ""}`;
-  if (input.verb) return input.verb.separablePrefix ?? "";
-  return "";
-}
+export { signatureOf };
 
 /** Model invariants that the database also enforces; returns one readable message per violation. */
 export function lexemeInvariantErrors(input: LexemeInput): string[] {

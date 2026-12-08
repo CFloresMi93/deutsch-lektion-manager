@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import { eq, sql } from "drizzle-orm";
 import { db, runInTransaction } from "../src/lib/client";
-import { users, words } from "../src/db/_index";
+import { lexemes, users } from "../src/db/_index";
 import { currentClient, useFreshDatabase } from "./support/pglite-client";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -13,9 +13,9 @@ beforeAll(async () => {
 describe("PGlite test database", () => {
   test("AC-PRUEBAS-03: all drizzle migrations applied and tables exist", async () => {
     const expected = [
-      "users", "api_keys", "collections", "collection_words", "user_collections_saved",
-      "words", "meanings", "nouns", "verbs", "verb_prepositions",
-      "adjectives", "prepositions", "conjunctions",
+      "users", "api_keys", "collections", "user_collections_saved", "collection_items",
+      "lexemes", "noun_forms", "verb_forms", "adjective_forms", "preposition_info",
+      "conjunction_info", "senses",
     ];
     const res = await currentClient().query<{ table_name: string }>(
       "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'",
@@ -35,11 +35,11 @@ describe("PGlite test database", () => {
     expect(res.rows[0]?.s).toBeGreaterThan(0);
   });
 
-  test("AC-PRUEBAS-04: words without id get a valid UUID by default", async () => {
-    const [row] = await db.insert(words).values({ word: "Bahnhof", type: "noun" }).returning();
+  test("AC-PRUEBAS-04: lexemes without id get a valid UUID by default", async () => {
+    const [row] = await db.insert(lexemes).values({ lemma: "Bahnhof", pos: "noun", signature: "r|Bahnhöfe" }).returning();
     expect(row?.id).toMatch(UUID_RE);
     const raw = await currentClient().query<{ id: string }>(
-      "INSERT INTO words (word, type) VALUES ('Straße', 'noun') RETURNING id",
+      "INSERT INTO lexemes (lemma, pos) VALUES ('Straße', 'noun') RETURNING id",
     );
     expect(raw.rows[0]?.id).toMatch(UUID_RE);
     expect(raw.rows[0]?.id).not.toBe(row?.id);
@@ -74,6 +74,6 @@ describe("PGlite test database", () => {
     await db.insert(users).values({ name: "Temp", email: "temp@test.local", password: "x" });
     await useFreshDatabase();
     expect(await db.select().from(users)).toHaveLength(0);
-    expect(await db.select().from(words)).toHaveLength(0);
+    expect(await db.select().from(lexemes)).toHaveLength(0);
   });
 });

@@ -2,17 +2,37 @@ import { AppError, HTTP_STATUS } from "../lib/appError";
 import { db, runInTransaction } from "../lib/client";
 import {
   collections,
-  collectionWords,
+  collectionItems,
   userCollectionSaved,
 } from "../db/models/collections";
 import { users } from "../db/models/users";
-import { eq, and, ilike, inArray, ne, or, desc, asc, count, sql } from "drizzle-orm";
+import {
+  adjectiveForms,
+  conjunctionInfo,
+  lexemes,
+  nounForms,
+  prepositionInfo,
+  verbForms,
+} from "../db/models/lexemes";
+import { senses } from "../db/models/senses";
+import { toCollectionItem } from "./lexeme.mapper";
+import { eq, and, ilike, ne, or, desc, asc, count, sql, type SQL } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 
 class CollectionError extends AppError {}
 
 //#region Types
 type CollectionInsert = typeof collections.$inferInsert;
 //#endregion
+
+/** Number of items (senses) of each collection: `wordCount` everywhere (AC-DICC-09). */
+const wordCount = sql<number>`(select count(*) from ${collectionItems} where ${collectionItems.collectionId} = ${collections.id})`.mapWith(Number);
+
+/** The lexeme a sense's preposition points to (only its lemma is read). */
+const prepLexemes = alias(lexemes, "prep_lexemes");
+
+const notFound = () =>
+  new CollectionError("Collection not found", HTTP_STATUS.NOT_FOUND, "COLLECTION_NOT_FOUND");
 
 class CollectionsService {
   async insert(data: CollectionInsert) {
@@ -28,107 +48,83 @@ class CollectionsService {
     return row;
   }
 
-  async getById(userId: string, collectionId: string) {
-    const collection = await db.query.collections.findFirst({
-      where: eq(collections.id, collectionId),
-      with: {
-        collectionWords: {
-          with: {
-            word: {
-              columns: {
-                id: true,
-                word: true,
-              },
-              with: {
-                meanings: {
-                  columns: {
-                    meaning: true,
-                  },
-                  orderBy: (meanings) => meanings.order,
-                },
-              },
-            },
-          },
-        },
-      },
-    });
+  /**
+   * Collections in the API shape (specs/api-v2.md `Collection`) matching `where`,
+   * seen by `userId` (`owner`), with their author's name and item count.
+   */
+  private async findCollections(userId: string, where: SQL | undefined, savedBy?: string) {
+    const base = db
+      .select({
+        id: collections.id,
+        name: collections.name,
+        description: collections.description,
+        userId: collections.userId,
+        createdAt: collections.createdAt,
+        wordCount,
+        authorName: users.name,
+      })
+      .from(collections)
+      .innerJoin(users, eq(users.id, collections.userId))
+      .$dynamic();
 
-    if (!collection) {
-      throw new CollectionError(
-        "Collection not found",
-        HTTP_STATUS.NOT_FOUND,
-        "COLLECTION_NOT_FOUND",
-      );
-    }
+    const query = savedBy
+      ? base.innerJoin(
+          userCollectionSaved,
+          and(eq(userCollectionSaved.collectionId, collections.id), eq(userCollectionSaved.userId, savedBy)),
+        )
+      : base;
 
-    const words = collection.collectionWords.map((cw) => ({
-      id: cw.word.id,
-      word: cw.word.word,
-      meanings: cw.word.meanings.map((m) => m.meaning),
-    }));
-    const isOwner = collection.userId === userId;
-    const { id, name, description, createdAt, userId : newUserId } = collection;
-
-    return {
-      id,
-      userId: newUserId,
-      name,
-      description,
-      words,
-      createdAt,
-      owner: isOwner,
-    };
+    const rows = await query.where(where).orderBy(asc(collections.createdAt), asc(collections.id));
+    return rows.map(({ authorName, ...row }) => ({ ...row, owner: row.userId === userId, authorName }));
   }
 
-  async getByUserId(userId: string) {
-    const allCollections = await runInTransaction(async () => {
-      const userCollectionsData = await db.query.collections.findMany({
-        where: eq(collections.userId, userId),
-        with: {
-          collectionWords: true,
-        },
-      });
+  /** Items of a collection, oldest first, each with its lexeme (no senses) and sense. */
+  private async findItems(collectionId: string) {
+    const rows = await db
+      .select({
+        collectionId: collectionItems.collectionId,
+        addedAt: collectionItems.addedAt,
+        lexeme: lexemes,
+        noun: nounForms,
+        verb: verbForms,
+        adjective: adjectiveForms,
+        preposition: prepositionInfo,
+        conjunction: conjunctionInfo,
+        sense: senses,
+        prepLemma: prepLexemes.lemma,
+      })
+      .from(collectionItems)
+      .innerJoin(senses, eq(senses.id, collectionItems.senseId))
+      .innerJoin(lexemes, eq(lexemes.id, senses.lexemeId))
+      .leftJoin(nounForms, eq(nounForms.lexemeId, lexemes.id))
+      .leftJoin(verbForms, eq(verbForms.lexemeId, lexemes.id))
+      .leftJoin(adjectiveForms, eq(adjectiveForms.lexemeId, lexemes.id))
+      .leftJoin(prepositionInfo, eq(prepositionInfo.lexemeId, lexemes.id))
+      .leftJoin(conjunctionInfo, eq(conjunctionInfo.lexemeId, lexemes.id))
+      .leftJoin(prepLexemes, eq(prepLexemes.id, senses.prepLexemeId))
+      .where(eq(collectionItems.collectionId, collectionId))
+      .orderBy(asc(collectionItems.addedAt), asc(collectionItems.senseId));
 
-      const favCollectionsObject = await db.query.userCollectionSaved.findMany({
-        where: eq(userCollectionSaved.userId, userId),
-        with: {
-          collections: {
-            with: {
-              collectionWords: true,
-            },
-          },
-        },
-      });
+    return rows.map(({ collectionId, addedAt, sense, prepLemma, ...lexeme }) =>
+      toCollectionItem({ collectionId, addedAt, lexeme, sense: { ...sense, prepLemma } }),
+    );
+  }
 
-      // Author names in one query (the collections -> users relation joins on
-      // the wrong column, so it is not used here).
-      const authorIds = [
-        ...new Set([userId, ...favCollectionsObject.map((item) => item.collections.userId)]),
-      ];
-      const authors = await db
-        .select({ id: users.id, name: users.name })
-        .from(users)
-        .where(inArray(users.id, authorIds));
-      const authorNames = new Map(authors.map((a) => [a.id, a.name]));
-      const authorName = (id: string) => authorNames.get(id) ?? "";
-
-      return [
-        ...userCollectionsData.map((c) => ({
-          ...c,
-          wordCount: c.collectionWords.length,
-          owner: true,
-          authorName: authorName(c.userId),
-        })),
-        ...favCollectionsObject.map((item) => ({
-          ...item.collections,
-          wordCount: item.collections.collectionWords.length,
-          owner: false,
-          authorName: authorName(item.collections.userId),
-        })),
-      ];
+  /** GET /collections/:id: any authenticated user can read any collection. */
+  async getById(userId: string, collectionId: string) {
+    return await runInTransaction(async () => {
+      const [collection] = await this.findCollections(userId, eq(collections.id, collectionId));
+      if (!collection) throw notFound();
+      return { collection, items: await this.findItems(collectionId) };
     });
+  }
 
-    return allCollections;
+  /** Own collections (owner: true), then the saved ones (owner: false). */
+  async getByUserId(userId: string) {
+    return await runInTransaction(async () => [
+      ...(await this.findCollections(userId, eq(collections.userId, userId))),
+      ...(await this.findCollections(userId, undefined, userId)),
+    ]);
   }
 
   async updateById(
@@ -202,7 +198,7 @@ class CollectionsService {
           description: collections.description,
           createdAt: collections.createdAt,
           authorName: users.name,
-          wordCount: sql<number>`(select count(*) from ${collectionWords} where ${collectionWords.collectionId} = ${collections.id})`.mapWith(Number),
+          wordCount,
           saved: sql<boolean>`exists (select 1 from ${userCollectionSaved} where ${userCollectionSaved.collectionId} = ${collections.id} and ${userCollectionSaved.userId} = ${userId})`.mapWith((v: unknown) => v === true || v === "t"),
         })
         .from(collections)
@@ -223,19 +219,10 @@ class CollectionsService {
    */
   async addToMyFavourites(userId: string, collectionId: string) {
     return await runInTransaction(async () => {
-      const collection = await db.query.collections.findFirst({
-        where: eq(collections.id, collectionId),
-        with: { collectionWords: true },
-      });
+      const [collection] = await this.findCollections(userId, eq(collections.id, collectionId));
+      if (!collection) throw notFound();
 
-      if (!collection)
-        throw new CollectionError(
-          "Collection not found",
-          HTTP_STATUS.NOT_FOUND,
-          "COLLECTION_NOT_FOUND",
-        );
-
-      if (collection.userId === userId)
+      if (collection.owner)
         throw new CollectionError(
           "You cannot save your own collection",
           HTTP_STATUS.BAD_REQUEST,
@@ -247,17 +234,7 @@ class CollectionsService {
         .values({ userId, collectionId })
         .onConflictDoNothing();
 
-      const [author] = await db
-        .select({ name: users.name })
-        .from(users)
-        .where(eq(users.id, collection.userId));
-
-      return {
-        ...collection,
-        wordCount: collection.collectionWords.length,
-        owner: false,
-        authorName: author?.name ?? "",
-      };
+      return collection;
     });
   }
 

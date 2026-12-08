@@ -2,11 +2,11 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import { and, eq } from "drizzle-orm";
 import { db } from "../../src/lib/client";
-import { collections, collectionWords, userCollectionSaved } from "../../src/db/models/collections";
+import { collections, collectionItems, userCollectionSaved } from "../../src/db/models/collections";
 import { apiRequest } from "../support/contract-request";
 import { useFreshDatabase } from "../support/pglite-client";
 import { createUserWithApiKey } from "../support/auth";
-import { createCollection, seedWords } from "../support/seed";
+import { addSensesToCollection, createCollection, seedLexemes } from "../support/seed";
 
 type User = Awaited<ReturnType<typeof createUserWithApiKey>>;
 
@@ -25,9 +25,9 @@ async function send(user: User, method: string, path: string, body?: unknown) {
   return { status: res.status, body: (await res.json()) as any };
 }
 
-const wordIdsIn = async (collectionId: string) =>
-  (await db.select().from(collectionWords).where(eq(collectionWords.collectionId, collectionId)))
-    .map((r) => r.wordId)
+const senseIdsIn = async (collectionId: string) =>
+  (await db.select().from(collectionItems).where(eq(collectionItems.collectionId, collectionId)))
+    .map((r) => r.senseId)
     .sort();
 
 const collectionRow = async (collectionId: string) =>
@@ -40,6 +40,10 @@ const linkCount = async (userId: string, collectionId: string) =>
       .from(userCollectionSaved)
       .where(and(eq(userCollectionSaved.userId, userId), eq(userCollectionSaved.collectionId, collectionId)))
   ).length;
+
+/** Sense keys of a GET /collections/:id body, in item order. */
+const itemKeys = (body: any) =>
+  body.data.items.map((item: any) => [...ids].find(([, id]) => id === item.sense.id)?.[0]);
 
 /** Bruno's collection, saved by Anna through the API. */
 async function linkedCollection(name: string, words: string[]) {
@@ -59,26 +63,24 @@ beforeAll(async () => {
   await useFreshDatabase();
   anna = await createUserWithApiKey("Anna");
   bruno = await createUserWithApiKey("Bruno");
-  ids = await seedWords();
+  ({ senseIds: ids } = await seedLexemes());
 });
 
 describe("AC-COM-09: a linked collection reads up to date", () => {
   test("Anna sees the word Bruno adds after she saved it, without saving again", async () => {
-    const col = await linkedCollection("Reisen", ["Bahnhof"]);
+    const col = await linkedCollection("Reisen", ["mit"]);
 
     const before = await send(anna, "GET", `/collections/${col.id}`);
     expect(before.status).toBe(200);
-    expect(before.body.data.words.map((w: any) => w.word)).toEqual(["Bahnhof"]);
+    expect(itemKeys(before.body)).toEqual(["mit"]);
 
-    // Bruno adds two words (the v1 add-word route is retired; the link must read live)
-    await db.insert(collectionWords).values(
-      ["fahren", "Fenster"].map((w) => ({ collectionId: col.id, wordId: ids.get(w)! })),
-    );
+    // Bruno adds two senses (directly until the add-items route of T031; the link must read live)
+    await addSensesToCollection(col.id, ["fahren.ir", "Arzt"].map((w) => ids.get(w)!));
 
     const after = await send(anna, "GET", `/collections/${col.id}`);
     expect(after.status).toBe(200);
-    expect(after.body.data).toMatchObject({ id: col.id, userId: bruno.user.id, owner: false });
-    expect(after.body.data.words.map((w: any) => w.word).sort()).toEqual(["Bahnhof", "Fenster", "fahren"]);
+    expect(after.body.data.collection).toMatchObject({ id: col.id, userId: bruno.user.id, owner: false, wordCount: 3 });
+    expect(itemKeys(after.body)).toEqual(["mit", "fahren.ir", "Arzt"]);
 
     // GET /collections shows the new count, and the link was not recreated
     const mine = await send(anna, "GET", "/collections");
@@ -87,22 +89,22 @@ describe("AC-COM-09: a linked collection reads up to date", () => {
   });
 
   test("a word Bruno erases disappears from Anna's view too", async () => {
-    const col = await linkedCollection("Haus", ["Fenster", "gut"]);
+    const col = await linkedCollection("Haus", ["Arzt", "krank"]);
 
     await db
-      .delete(collectionWords)
-      .where(and(eq(collectionWords.collectionId, col.id), eq(collectionWords.wordId, ids.get("gut")!)));
+      .delete(collectionItems)
+      .where(and(eq(collectionItems.collectionId, col.id), eq(collectionItems.senseId, ids.get("krank")!)));
 
     const after = await send(anna, "GET", `/collections/${col.id}`);
-    expect(after.body.data.words.map((w: any) => w.word)).toEqual(["Fenster"]);
+    expect(itemKeys(after.body)).toEqual(["Arzt"]);
   });
 });
 
 describe("AC-COM-10: Anna cannot edit a linked collection", () => {
   test("PATCH and DELETE answer 404 and change nothing", async () => {
-    const col = await linkedCollection("Nur lesen", ["gut", "Fenster"]);
+    const col = await linkedCollection("Nur lesen", ["krank", "Arzt"]);
     const rowBefore = await collectionRow(col.id);
-    const wordsBefore = await wordIdsIn(col.id);
+    const wordsBefore = await senseIdsIn(col.id);
 
     const patch = await send(anna, "PATCH", `/collections/${col.id}`, { name: "Mine now", description: null });
     expect(patch.status).toBe(404);
@@ -114,11 +116,11 @@ describe("AC-COM-10: Anna cannot edit a linked collection", () => {
 
     // Nothing changed: same row, same words, the link is still there
     expect(await collectionRow(col.id)).toEqual(rowBefore!);
-    expect(await wordIdsIn(col.id)).toEqual(wordsBefore);
+    expect(await senseIdsIn(col.id)).toEqual(wordsBefore);
     expect(await linkCount(anna.user.id, col.id)).toBe(1);
 
     const read = await send(anna, "GET", `/collections/${col.id}`);
     expect(read.status).toBe(200);
-    expect(read.body.data).toMatchObject({ name: "Nur lesen", owner: false });
+    expect(read.body.data.collection).toMatchObject({ name: "Nur lesen", owner: false });
   });
 });

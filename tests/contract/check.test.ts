@@ -59,17 +59,17 @@ describe("contract --check", () => {
   });
 
   test("AC-CONTRATO-02: a changed shared schema without regenerating exits 1 and names the routes that use it", async () => {
-    // The file on disk has an older CollectionSummary (one field less): the same
+    // The file on disk has an older Collection (one field less): the same
     // situation as editing a schema in contractSchemas and not regenerating.
     const doc: any = buildOpenApi(contractRoutes);
-    delete doc.components.schemas.CollectionSummary.properties.authorName;
+    delete doc.components.schemas.Collection.properties.authorName;
     const stale = join(tmp, "stale-shared.json");
     await Bun.write(stale, serializeContract(doc));
 
     const { code, out } = runCheck(["--file", stale]);
     expect(code).toBe(1);
-    expect(out).toContain("components.schemas.CollectionSummary: differs");
-    expect(out).toContain("GET /collections: uses changed schema CollectionSummary");
+    expect(out).toContain("components.schemas.Collection: differs");
+    expect(out).toContain("GET /collections: uses changed schema Collection");
     expect(out).not.toContain("GET /health");
     expect(out).not.toContain("components: differs");
   });
@@ -77,23 +77,14 @@ describe("contract --check", () => {
   test("diffContracts follows $ref between schemas to name indirect users", () => {
     const expected: any = buildOpenApi(contractRoutes);
     const actual = structuredClone(expected);
-    // GET /collections uses CollectionWord only through CollectionSummary.
-    actual.components.schemas.CollectionWord.properties.extra = { type: "string" };
+    // GET /collections/{id} uses Sense only through CollectionItem and CollectionDetail.
+    actual.components.schemas.Sense.properties.extra = { type: "string" };
     expect(diffContracts(expected, actual)).toEqual([
-      "components.schemas.CollectionWord: differs",
-      "GET /collections: uses changed schema CollectionSummary",
-      "POST /collections/{id}/save: uses changed schema CollectionSummary",
+      "components.schemas.Sense: differs",
+      "POST /collections: uses changed schema CollectionDetail",
+      "GET /collections/{id}: uses changed schema CollectionDetail",
+      "PATCH /collections/{id}: uses changed schema CollectionDetail",
     ]);
-
-    // Noun is used through GroupedWords, and GroupedWords through WordEnrichment.
-    const nounChanged = structuredClone(expected);
-    nounChanged.components.schemas.Noun.properties.extra = { type: "string" };
-    const lines = diffContracts(expected, nounChanged);
-    expect(lines[0]).toBe("components.schemas.Noun: differs");
-    for (const route of ["POST /words/enrich"]) {
-      expect(lines.some((line) => line.startsWith(`${route}: uses changed schema`))).toBe(true);
-    }
-    expect(lines.some((line) => line.startsWith("GET /collections"))).toBe(false);
   });
 
   test("a missing contract file exits 1", () => {

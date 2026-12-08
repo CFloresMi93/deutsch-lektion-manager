@@ -57,6 +57,27 @@
       "when": 1788029425718,
       "tag": "0007_fix_english_spelling",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796765142681,
+      "tag": "0008_drop_v1_vocabulary",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796765146147,
+      "tag": "0009_search_key_functions",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796765189440,
+      "tag": "0010_lexemes_and_senses",
+      "breakpoints": true
     }
   ]
 }

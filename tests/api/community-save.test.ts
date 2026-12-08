@@ -2,11 +2,11 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import { and, eq } from "drizzle-orm";
 import { db } from "../../src/lib/client";
-import { collections, collectionWords, userCollectionSaved } from "../../src/db/models/collections";
+import { collections, collectionItems, userCollectionSaved } from "../../src/db/models/collections";
 import { apiRequest } from "../support/contract-request";
 import { useFreshDatabase } from "../support/pglite-client";
 import { createUserWithApiKey } from "../support/auth";
-import { createCollection, seedWords } from "../support/seed";
+import { createCollection, seedLexemes } from "../support/seed";
 
 type User = Awaited<ReturnType<typeof createUserWithApiKey>>;
 
@@ -47,14 +47,14 @@ beforeAll(async () => {
   await useFreshDatabase();
   anna = await createUserWithApiKey("Anna");
   bruno = await createUserWithApiKey("Bruno");
-  ids = await seedWords();
+  ({ senseIds: ids } = await seedLexemes());
 });
 
 describe("POST /collections/:id/save", () => {
   test("AC-COM-05: the saved collection shows in GET /collections (owner: false) and community (saved: true)", async () => {
     const col = await createCollection(bruno.user.id, "Jerga del Oktoberfest", [
-      ids.get("Milch")!,
-      ids.get("Fenster")!,
+      ids.get("Leute")!,
+      ids.get("Arzt")!,
     ]);
     expect((await communityItem(anna, col.id)).saved).toBe(false);
 
@@ -77,7 +77,7 @@ describe("POST /collections/:id/save", () => {
   });
 
   test("AC-COM-06: saving twice answers 200 with the same body and keeps one row", async () => {
-    const col = await createCollection(bruno.user.id, "Twice", [ids.get("gut")!]);
+    const col = await createCollection(bruno.user.id, "Twice", [ids.get("krank")!]);
     const first = await save(anna, col.id);
     const second = await save(anna, col.id);
     expect(first.status).toBe(200);
@@ -105,7 +105,7 @@ describe("POST /collections/:id/save", () => {
 
 describe("DELETE /collections/:id/save", () => {
   test("AC-COM-08: removes the link only; repeating it answers 404", async () => {
-    const col = await createCollection(bruno.user.id, "En la Oficina", [ids.get("Milch")!, ids.get("gut")!]);
+    const col = await createCollection(bruno.user.id, "En la Oficina", [ids.get("Leute")!, ids.get("krank")!]);
     expect((await save(anna, col.id)).status).toBe(200);
 
     const { status, body } = await unsave(anna, col.id);
@@ -119,7 +119,7 @@ describe("DELETE /collections/:id/save", () => {
     // Bruno's collection and its words are untouched
     const [row] = await db.select().from(collections).where(eq(collections.id, col.id));
     expect(row?.name).toBe("En la Oficina");
-    const words = await db.select().from(collectionWords).where(eq(collectionWords.collectionId, col.id));
+    const words = await db.select().from(collectionItems).where(eq(collectionItems.collectionId, col.id));
     expect(words).toHaveLength(2);
 
     const again = await unsave(anna, col.id);

@@ -694,7 +694,7 @@
     },
     {
       "id": "T027",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T023",
         "T025"
@@ -708,7 +708,7 @@
         "F072",
         "F092"
       ],
-      "result": "",
+      "result": "Modelos Drizzle v2 y migraciones 0008 (borra tablas y enums v1, vacía colecciones), 0009 (funciones search_key) y 0010 (tablas v2). Código v1 de palabras fuera; GET /collections/:id devuelve { collection, items } con el mapeador y wordCount cuenta collection_items. Tests nuevos tests/db/cutover.test.ts (base PGlite con datos v1 migra y la API key sigue sirviendo) y tests/db/lexemes.test.ts (dos Bank, rechazo del duplicado, cascadas, columnas de búsqueda iguales a searchKey). typecheck 0; bun test 229 OK; contract --check al día; SMOKE OK; ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P3",
@@ -1506,6 +1506,36 @@
       "date": "2026-12-08",
       "task": "T026",
       "text": "El test de AC-IA-11 busca importaciones de @google/genai (from, import(), require) en src/, scripts/ y la raíz, fuera de src/ai/. No cuenta el mock.module(\"@google/genai\") de scripts/support/offline-app.ts: es el Gemini falso de los scripts sin red, no un uso del SDK."
+    },
+    {
+      "id": "D036",
+      "date": "2026-12-08",
+      "task": "T027",
+      "text": "lemma_search y translations_search son columnas generadas (GENERATED ALWAYS AS ... STORED) que llaman a dos funciones SQL IMMUTABLE, search_key(text) y search_keys(text[]), creadas en una migración propia (0009). Reproducen searchKey() de src/lib/text.ts (un test compara ambas). translations_search une la clave de cada traducción con « | ». Columnas generadas mejor que triggers: la base las rellena siempre y Drizzle las deja fuera de los insert."
+    },
+    {
+      "id": "D037",
+      "date": "2026-12-08",
+      "task": "T027",
+      "text": "La migración de corte se genera en tres pasos (0008 borra tablas y enums v1, 0009 funciones de búsqueda a mano, 0010 crea las tablas v2) porque drizzle-kit pregunta de forma interactiva si una tabla o enum nuevo es un renombrado cuando en el mismo paso se borra otro. Se reutilizan los enums v1 con los mismos valores (gender, reflexive_cases, governed_cases); auxiliary se borra y se vuelve a crear sin both. Los valores de los enums salen de las constantes de src/ai/validate/lexeme.ts."
+    },
+    {
+      "id": "D038",
+      "date": "2026-12-08",
+      "task": "T027",
+      "text": "collections y user_collections_saved tienen la misma estructura en la v2, así que la migración las vacía (TRUNCATE al final de 0008) en lugar de borrarlas y crearlas: es el borrado que pide specs/modelo-datos.md sin migrar datos y deja users y api_keys intactos."
+    },
+    {
+      "id": "D039",
+      "date": "2026-12-08",
+      "task": "T027",
+      "text": "GET /collections/:id devuelve { collection, items } con el mensaje «Collection found» del ejemplo; POST /collections y PATCH /collections/:id, que antes devolvían el detalle con words, devuelven ahora el mismo detalle v2. El objeto Collection (GET /collections, save, detalle) pierde collectionWords y es el componente Collection del contrato; la fila de DELETE pasa a llamarse CollectionRow. Además de la PK y las FK, la base comprueba con CHECK el género y plural según number, la pareja prep_lexeme_id/prep_case, 1–3 traducciones y formas verbales no vacías."
+    },
+    {
+      "id": "D040",
+      "date": "2026-12-08",
+      "task": "T027",
+      "text": "Hasta T028, tests/support/seed.ts inserta los lexemas de tests/fixtures/lexemes.ts directamente en las tablas (seedLexemes devuelve ids de sentidos por clave) y addSensesToCollection sustituye a addWordsToCollection de D029. Los tests de POST /words/enrich v1 (ai, enrich-rollback, grouped-words) y de GET /words/search se quitan con sus rutas (D026); vuelven con T032 y T034."
     }
   ],
   "pending": [

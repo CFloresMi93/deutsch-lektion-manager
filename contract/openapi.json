@@ -1,50 +1,6 @@
 {
   "components": {
     "schemas": {
-      "Adjective": {
-        "additionalProperties": false,
-        "properties": {
-          "comparative": {
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          },
-          "isIrregular": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "meanings": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "superlative": {
-            "type": "string"
-          },
-          "word": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "word",
-          "meanings",
-          "comparative",
-          "superlative",
-          "isIrregular"
-        ],
-        "type": "object"
-      },
       "ApiKey": {
         "additionalProperties": false,
         "properties": {
@@ -82,107 +38,8 @@
       "Collection": {
         "additionalProperties": false,
         "properties": {
-          "createdAt": {
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": "string"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "id": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "userId": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "userId",
-          "name",
-          "description",
-          "createdAt"
-        ],
-        "type": "object"
-      },
-      "CollectionDetail": {
-        "additionalProperties": false,
-        "properties": {
-          "createdAt": {
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": "string"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "id": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "owner": {
-            "type": "boolean"
-          },
-          "userId": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          },
-          "words": {
-            "items": {
-              "$ref": "#/components/schemas/PlainWord"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "id",
-          "userId",
-          "name",
-          "description",
-          "words",
-          "createdAt",
-          "owner"
-        ],
-        "type": "object"
-      },
-      "CollectionSummary": {
-        "additionalProperties": false,
-        "properties": {
           "authorName": {
             "type": "string"
-          },
-          "collectionWords": {
-            "items": {
-              "$ref": "#/components/schemas/CollectionWord"
-            },
-            "type": "array"
           },
           "createdAt": {
             "format": "date-time",
@@ -227,30 +84,97 @@
           "name",
           "description",
           "createdAt",
-          "collectionWords",
           "wordCount",
           "owner",
           "authorName"
         ],
         "type": "object"
       },
-      "CollectionWord": {
+      "CollectionDetail": {
         "additionalProperties": false,
         "properties": {
+          "collection": {
+            "$ref": "#/components/schemas/Collection"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CollectionItem"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "collection",
+          "items"
+        ],
+        "type": "object"
+      },
+      "CollectionItem": {
+        "additionalProperties": false,
+        "properties": {
+          "addedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "type": "string"
+          },
           "collectionId": {
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
           },
-          "wordId": {
+          "lexeme": {
+            "$ref": "#/components/schemas/LexemeHeader"
+          },
+          "sense": {
+            "$ref": "#/components/schemas/Sense"
+          }
+        },
+        "required": [
+          "collectionId",
+          "addedAt",
+          "lexeme",
+          "sense"
+        ],
+        "type": "object"
+      },
+      "CollectionRow": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "userId": {
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
           }
         },
         "required": [
-          "collectionId",
-          "wordId"
+          "id",
+          "userId",
+          "name",
+          "description",
+          "createdAt"
         ],
         "type": "object"
       },
@@ -324,189 +248,288 @@
         ],
         "type": "object"
       },
-      "Conjunction": {
+      "LexemeAdjective": {
         "additionalProperties": false,
         "properties": {
-          "effectOnSyntax": {
-            "enum": [
-              "position_0",
-              "position_1",
-              "position_2"
-            ],
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          },
-          "meanings": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "word": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "word",
-          "meanings",
-          "effectOnSyntax"
-        ],
-        "type": "object"
-      },
-      "GroupedWords": {
-        "additionalProperties": false,
-        "properties": {
-          "adjectives": {
-            "items": {
-              "$ref": "#/components/schemas/Adjective"
-            },
-            "type": "array"
-          },
-          "adverbs": {
-            "items": {
-              "$ref": "#/components/schemas/PlainWord"
-            },
-            "type": "array"
-          },
-          "articles": {
-            "items": {
-              "$ref": "#/components/schemas/PlainWord"
-            },
-            "type": "array"
-          },
-          "conjunctions": {
-            "items": {
-              "$ref": "#/components/schemas/Conjunction"
-            },
-            "type": "array"
-          },
-          "nouns": {
-            "items": {
-              "$ref": "#/components/schemas/Noun"
-            },
-            "type": "array"
-          },
-          "prefixes": {
-            "items": {
-              "$ref": "#/components/schemas/PlainWord"
-            },
-            "type": "array"
-          },
-          "prepositions": {
-            "items": {
-              "$ref": "#/components/schemas/Preposition"
-            },
-            "type": "array"
-          },
-          "pronouns": {
-            "items": {
-              "$ref": "#/components/schemas/PlainWord"
-            },
-            "type": "array"
-          },
-          "unknown": {
-            "items": {
-              "$ref": "#/components/schemas/PlainWord"
-            },
-            "type": "array"
-          },
-          "verbs": {
-            "items": {
-              "$ref": "#/components/schemas/Verb"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "nouns",
-          "verbs",
-          "adjectives",
-          "adverbs",
-          "prepositions",
-          "conjunctions",
-          "pronouns",
-          "articles",
-          "prefixes",
-          "unknown"
-        ],
-        "type": "object"
-      },
-      "Noun": {
-        "additionalProperties": false,
-        "properties": {
-          "gender": {
-            "enum": [
-              "r",
-              "e",
-              "s"
-            ],
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          },
-          "isNDeclension": {
+          "comparative": {
             "anyOf": [
               {
-                "type": "boolean"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ]
           },
-          "meanings": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
+          "declinable": {
+            "type": "boolean"
           },
-          "plural": {
-            "type": "string"
-          },
-          "word": {
+          "superlative": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "comparative",
+          "superlative",
+          "declinable"
+        ],
+        "type": "object"
+      },
+      "LexemeConjunction": {
+        "additionalProperties": false,
+        "properties": {
+          "wordOrder": {
+            "enum": [
+              "coordinating",
+              "adverb-v2",
+              "subordinating"
+            ],
             "type": "string"
           }
         },
         "required": [
-          "id",
-          "word",
-          "meanings",
-          "gender",
-          "plural",
-          "isNDeclension"
+          "wordOrder"
         ],
         "type": "object"
       },
-      "PlainWord": {
+      "LexemeHeader": {
         "additionalProperties": false,
         "properties": {
+          "adjective": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LexemeAdjective"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "conjunction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LexemeConjunction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
           },
-          "meanings": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "word": {
+          "lemma": {
             "type": "string"
+          },
+          "noun": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LexemeNoun"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "overridden": {
+            "type": "boolean"
+          },
+          "pos": {
+            "enum": [
+              "noun",
+              "verb",
+              "adjective",
+              "adverb",
+              "preposition",
+              "conjunction",
+              "pronoun",
+              "article",
+              "expression",
+              "other"
+            ],
+            "type": "string"
+          },
+          "preposition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LexemePreposition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verb": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LexemeVerb"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "id",
-          "word",
-          "meanings"
+          "lemma",
+          "pos",
+          "noun",
+          "verb",
+          "adjective",
+          "preposition",
+          "conjunction",
+          "overridden"
+        ],
+        "type": "object"
+      },
+      "LexemeNoun": {
+        "additionalProperties": false,
+        "properties": {
+          "gender": {
+            "anyOf": [
+              {
+                "enum": [
+                  "r",
+                  "e",
+                  "s"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "genitiveSingular": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nDeclension": {
+            "type": "boolean"
+          },
+          "number": {
+            "enum": [
+              "both",
+              "singular",
+              "plural"
+            ],
+            "type": "string"
+          },
+          "plural": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "gender",
+          "plural",
+          "genitiveSingular",
+          "number",
+          "nDeclension"
+        ],
+        "type": "object"
+      },
+      "LexemePreposition": {
+        "additionalProperties": false,
+        "properties": {
+          "contractions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "governedCase": {
+            "enum": [
+              "accusative",
+              "dative",
+              "genitive",
+              "two-way"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "governedCase",
+          "contractions"
+        ],
+        "type": "object"
+      },
+      "LexemeVerb": {
+        "additionalProperties": false,
+        "properties": {
+          "auxiliary": {
+            "enum": [
+              "haben",
+              "sein"
+            ],
+            "type": "string"
+          },
+          "participle": {
+            "type": "string"
+          },
+          "present2sg": {
+            "type": "string"
+          },
+          "present3sg": {
+            "type": "string"
+          },
+          "preterite3sg": {
+            "type": "string"
+          },
+          "separablePrefix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verbClass": {
+            "enum": [
+              "weak",
+              "strong",
+              "mixed",
+              "modal",
+              "irregular"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "present2sg",
+          "present3sg",
+          "preterite3sg",
+          "participle",
+          "auxiliary",
+          "separablePrefix",
+          "verbClass"
         ],
         "type": "object"
       },
@@ -528,41 +551,6 @@
         ],
         "type": "object"
       },
-      "Preposition": {
-        "additionalProperties": false,
-        "properties": {
-          "governedCase": {
-            "enum": [
-              "accusative",
-              "dative",
-              "genitive",
-              "two-way"
-            ],
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          },
-          "meanings": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "word": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "word",
-          "meanings",
-          "governedCase"
-        ],
-        "type": "object"
-      },
       "SavedLink": {
         "additionalProperties": false,
         "properties": {
@@ -580,6 +568,135 @@
         "required": [
           "userId",
           "collectionId"
+        ],
+        "type": "object"
+      },
+      "Sense": {
+        "additionalProperties": false,
+        "properties": {
+          "auxiliary": {
+            "anyOf": [
+              {
+                "enum": [
+                  "haben",
+                  "sein"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exampleDe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exampleEs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "order": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "preposition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SensePreposition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "private": {
+            "type": "boolean"
+          },
+          "reflexive": {
+            "enum": [
+              "none",
+              "accusative",
+              "dative"
+            ],
+            "type": "string"
+          },
+          "translations": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "order",
+          "translations",
+          "note",
+          "reflexive",
+          "preposition",
+          "auxiliary",
+          "exampleDe",
+          "exampleEs",
+          "private"
+        ],
+        "type": "object"
+      },
+      "SensePreposition": {
+        "additionalProperties": false,
+        "properties": {
+          "case": {
+            "enum": [
+              "accusative",
+              "dative",
+              "genitive"
+            ],
+            "type": "string"
+          },
+          "lexemeId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "word": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lexemeId",
+          "word",
+          "case"
         ],
         "type": "object"
       },
@@ -663,225 +780,6 @@
           "updatedAt"
         ],
         "type": "object"
-      },
-      "Verb": {
-        "additionalProperties": false,
-        "properties": {
-          "auxiliary": {
-            "enum": [
-              "haben",
-              "sein",
-              "both"
-            ],
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          },
-          "isSeparable": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "meanings": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "perfectParticiple": {
-            "type": "string"
-          },
-          "prefix": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "present3sg": {
-            "type": "string"
-          },
-          "preterite3sg": {
-            "type": "string"
-          },
-          "reflexive": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "verbPrepositions": {
-            "items": {
-              "$ref": "#/components/schemas/VerbPreposition"
-            },
-            "type": "array"
-          },
-          "verbType": {
-            "enum": [
-              "regular",
-              "irregular",
-              "modal"
-            ],
-            "type": "string"
-          },
-          "word": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "word",
-          "meanings",
-          "verbType",
-          "isSeparable",
-          "prefix",
-          "present3sg",
-          "preterite3sg",
-          "perfectParticiple",
-          "auxiliary",
-          "reflexive",
-          "verbPrepositions"
-        ],
-        "type": "object"
-      },
-      "VerbPreposition": {
-        "additionalProperties": false,
-        "properties": {
-          "fixedCase": {
-            "enum": [
-              "accusative",
-              "dative",
-              "genitive"
-            ],
-            "type": "string"
-          },
-          "governedCase": {
-            "enum": [
-              "accusative",
-              "dative",
-              "genitive",
-              "two-way"
-            ],
-            "type": "string"
-          },
-          "meaning": {
-            "type": "string"
-          },
-          "originalMeaning": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "prepositionId": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          },
-          "verbId": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          },
-          "word": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "verbId",
-          "prepositionId",
-          "word",
-          "fixedCase",
-          "meaning",
-          "originalMeaning"
-        ],
-        "type": "object"
-      },
-      "WordEnrichment": {
-        "additionalProperties": false,
-        "properties": {
-          "source": {
-            "enum": [
-              "database",
-              "ai"
-            ],
-            "type": "string"
-          },
-          "words": {
-            "$ref": "#/components/schemas/GroupedWords"
-          }
-        },
-        "required": [
-          "source",
-          "words"
-        ],
-        "type": "object"
-      },
-      "WordSearchResult": {
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          },
-          "meanings": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "relevance": {
-            "maximum": 9007199254740991,
-            "minimum": -9007199254740991,
-            "type": "integer"
-          },
-          "type": {
-            "enum": [
-              "noun",
-              "verb",
-              "adjective",
-              "adverb",
-              "preposition",
-              "prefix",
-              "pronoun",
-              "article",
-              "conjunction",
-              "unknown"
-            ],
-            "type": "string"
-          },
-          "word": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "word",
-          "type",
-          "relevance",
-          "meanings"
-        ],
-        "type": "object"
       }
     },
     "securitySchemes": {
@@ -910,7 +808,7 @@
                   "properties": {
                     "data": {
                       "items": {
-                        "$ref": "#/components/schemas/CollectionSummary"
+                        "$ref": "#/components/schemas/Collection"
                       },
                       "type": "array"
                     },
@@ -1383,7 +1281,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/Collection"
+                      "$ref": "#/components/schemas/CollectionRow"
                     },
                     "message": {
                       "type": "string"
@@ -1704,7 +1602,7 @@
             "ApiKeyAuth": []
           }
         ],
-        "summary": "One collection with its words; owner tells if it is the user's",
+        "summary": "One collection (owner tells if it is the user's) with its items, oldest first; any user can read it",
         "tags": [
           "collections"
         ]
@@ -2110,7 +2008,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/CollectionSummary"
+                      "$ref": "#/components/schemas/Collection"
                     },
                     "message": {
                       "type": "string"
@@ -3100,381 +2998,6 @@
         "summary": "Register a user with a solved proof-of-work challenge",
         "tags": [
           "users"
-        ]
-      }
-    },
-    "/words/enrich": {
-      "post": {
-        "operationId": "postWordsEnrich",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "properties": {
-                  "context": {
-                    "description": "Contexto opcional o frase donde aparece la palabra",
-                    "type": "string"
-                  },
-                  "word": {
-                    "description": "La palabra en alemán o español que se desea analizar",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "word"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/WordEnrichment"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "message",
-                    "data"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Word resolved"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "error": {
-                          "additionalProperties": false,
-                          "properties": {
-                            "message": {
-                              "type": "string"
-                            },
-                            "name": {
-                              "const": "ZodError",
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "name",
-                            "message"
-                          ],
-                          "type": "object"
-                        },
-                        "success": {
-                          "const": false,
-                          "type": "boolean"
-                        }
-                      },
-                      "required": [
-                        "success",
-                        "error"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "message"
-                      ],
-                      "type": "object"
-                    }
-                  ]
-                }
-              }
-            },
-            "description": "Invalid input (also an empty or malformed JSON body), or malformed API key"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "message"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired API key"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "code": {
-                      "enum": [
-                        "UNKNOWN"
-                      ],
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "message",
-                    "code"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "The AI found no real German word for the input"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "code": {
-                      "enum": [
-                        "DUPLICATE_RECORD"
-                      ],
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "message",
-                    "code"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "A record with these values already exists"
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "code": {
-                      "enum": [
-                        "INTERNAL_ERROR"
-                      ],
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "message",
-                    "code"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Unexpected server error"
-          }
-        },
-        "security": [
-          {
-            "ApiKeyAuth": []
-          }
-        ],
-        "summary": "Resolve a word from the database, or create it with Gemini when missing",
-        "tags": [
-          "words"
-        ]
-      }
-    },
-    "/words/search": {
-      "get": {
-        "operationId": "getWordsSearch",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "q",
-            "required": true,
-            "schema": {
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "exclusiveMinimum": 0,
-              "maximum": 50,
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "data": {
-                      "items": {
-                        "$ref": "#/components/schemas/WordSearchResult"
-                      },
-                      "type": "array"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "message",
-                    "data"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Search results"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "error": {
-                          "additionalProperties": false,
-                          "properties": {
-                            "message": {
-                              "type": "string"
-                            },
-                            "name": {
-                              "const": "ZodError",
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "name",
-                            "message"
-                          ],
-                          "type": "object"
-                        },
-                        "success": {
-                          "const": false,
-                          "type": "boolean"
-                        }
-                      },
-                      "required": [
-                        "success",
-                        "error"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "message"
-                      ],
-                      "type": "object"
-                    }
-                  ]
-                }
-              }
-            },
-            "description": "Invalid input, or malformed API key"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "message"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired API key"
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "code": {
-                      "enum": [
-                        "INTERNAL_ERROR"
-                      ],
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "message",
-                    "code"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Unexpected server error"
-          }
-        },
-        "security": [
-          {
-            "ApiKeyAuth": []
-          }
-        ],
-        "summary": "Words containing the query, by relevance (empty under 2 characters)",
-        "tags": [
-          "words"
         ]
       }
     }

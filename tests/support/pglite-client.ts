@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import * as schemas from "../../src/db/_index";
 import { createTransactionRunner } from "../../src/lib/transaction";
 
-const MIGRATIONS_FOLDER = fileURLToPath(new URL("../../drizzle", import.meta.url));
+export const MIGRATIONS_FOLDER = fileURLToPath(new URL("../../drizzle", import.meta.url));
 
 function wrap(client: PGlite) {
   return drizzle(client, { schema: schemas });
@@ -30,13 +30,24 @@ CREATE FUNCTION uuidv7() RETURNS uuid AS $$
       52, 1), 53, 1), 'hex')::uuid;
 $$ LANGUAGE sql VOLATILE;`;
 
-async function createMigrated(): Promise<PGlite> {
+/** Empty in-memory database with pg_trgm and uuidv7(), no migrations applied. */
+export async function createDatabase(): Promise<PGlite> {
   const client = await PGlite.create({ extensions: { pg_trgm } });
   const has = await client.query<{ n: number }>(
     "SELECT count(*)::int AS n FROM pg_proc WHERE proname = 'uuidv7'",
   );
   if ((has.rows[0]?.n ?? 0) === 0) await client.exec(UUIDV7_FALLBACK);
-  await migrate(wrap(client), { migrationsFolder: MIGRATIONS_FOLDER });
+  return client;
+}
+
+/** Applies the migrations of `folder` (default: drizzle/) that are not applied yet. */
+export async function migrateDatabase(client: PGlite, folder = MIGRATIONS_FOLDER) {
+  await migrate(wrap(client), { migrationsFolder: folder });
+}
+
+async function createMigrated(): Promise<PGlite> {
+  const client = await createDatabase();
+  await migrateDatabase(client);
   return client;
 }
 
@@ -52,10 +63,15 @@ async function getTemplate(): Promise<PGlite> {
 /** Replaces the active database with a fresh, migrated, empty one. */
 export async function useFreshDatabase(): Promise<PGlite> {
   const client = (await (await getTemplate()).clone()) as PGlite;
+  await useDatabase(client);
+  return client;
+}
+
+/** Makes `client` the active database (it is closed when replaced). */
+export async function useDatabase(client: PGlite) {
   const previous = current;
   current = { client, db: wrap(client) };
-  if (previous) await previous.client.close();
-  return client;
+  if (previous && previous.client !== client) await previous.client.close();
 }
 
 /** Raw PGlite client of the active database (for direct SQL in tests). */

@@ -1,10 +1,25 @@
 import { pgEnum } from "drizzle-orm/pg-core";
+import {
+  AUXILIARIES,
+  GENDERS,
+  GOVERNED_CASES,
+  NOUN_NUMBERS,
+  POS_VALUES,
+  PREPOSITION_CASES,
+  REFLEXIVES,
+  VERB_CLASSES,
+  WORD_ORDERS,
+} from "../ai/validate/lexeme";
 
-export const wordsTypes = pgEnum('words_types', ['noun', 'verb', 'adjective', 'adverb', 'preposition', 'prefix', 'pronoun', 'article', 'conjunction', 'unknown'])
-export const genders = pgEnum('gender', ['r', 'e', 's'])
-export const verbType = pgEnum('verb_type', ['regular', 'irregular', 'modal'])
-export const auxiliaries = pgEnum('auxiliary', ['haben', 'sein', "both"])
-export const reflexiveCases = pgEnum('reflexive_cases', ['none', 'accusative', 'dative'])
-export const governedCases = pgEnum('governed_cases', ['accusative', 'dative', 'genitive', 'two-way'])
-export const effectsOnSyntax = pgEnum('effects_on_syntax', ["position_0", "position_1", "position_2"])
-export const fixedCases = pgEnum("fixed_cases", ['accusative', 'dative', 'genitive'])
+// Value lists come from the lexeme validation (single source for the API, the
+// validation and the database). gender, reflexive_cases and governed_cases keep
+// their v1 names and values, so the v2 cut-over reuses them.
+export const pos = pgEnum("pos", POS_VALUES);
+export const genders = pgEnum("gender", GENDERS);
+export const nounNumbers = pgEnum("noun_number", NOUN_NUMBERS);
+export const auxiliaries = pgEnum("auxiliary", AUXILIARIES);
+export const verbClasses = pgEnum("verb_class", VERB_CLASSES);
+export const reflexiveCases = pgEnum("reflexive_cases", REFLEXIVES);
+export const governedCases = pgEnum("governed_cases", GOVERNED_CASES);
+export const prepositionCases = pgEnum("prep_case", PREPOSITION_CASES);
+export const wordOrders = pgEnum("word_order", WORD_ORDERS);

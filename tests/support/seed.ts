@@ -1,51 +1,96 @@
-// Test helpers: seed the fixture vocabulary and create collections with words.
+// Test helpers: seed the v2 fixture vocabulary and create collections with senses.
 import { db } from "../../src/lib/client";
-import { collections, collectionWords } from "../../src/db/models/collections";
-import { verbPrepositions } from "../../src/db/models/words_categories/verbs";
-import { wordsService } from "../../src/services/words.service";
-import { SEED_VERB_PREPOSITIONS, SEED_WORDS, type SeedWord } from "../fixtures/words";
+import { collections, collectionItems } from "../../src/db/models/collections";
+import {
+  adjectiveForms,
+  conjunctionInfo,
+  lexemes,
+  nounForms,
+  prepositionInfo,
+  verbForms,
+} from "../../src/db/models/lexemes";
+import { senses } from "../../src/db/models/senses";
+import { SEED_LEXEMES, type SeedLexeme } from "../fixtures/lexemes";
 
-/**
- * Inserts the words (through the real words service, so category tables are
- * filled the same way as in production) plus their fixed verb prepositions.
- * Returns the word ids keyed by German word.
- */
-export async function seedWords(
-  words: SeedWord[] = SEED_WORDS,
-  verbPreps: ReadonlyArray<(typeof SEED_VERB_PREPOSITIONS)[number]> = SEED_VERB_PREPOSITIONS,
-) {
-  const rows = await wordsService.insertRaw(words);
-  const ids = new Map<string, string>(rows.map((r) => [r.word, r.id]));
-
-  const prepRows = verbPreps
-    .filter((vp) => ids.has(vp.verb) && ids.has(vp.preposition))
-    .map((vp) => ({
-      verbId: ids.get(vp.verb)!,
-      prepositionId: ids.get(vp.preposition)!,
-      fixedCase: vp.fixedCase,
-      meaning: vp.meaning,
-    }));
-  if (prepRows.length) await db.insert(verbPrepositions).values(prepRows);
-
-  return ids;
+/** Unique-key signature of a lexeme (specs/modelo-datos.md): noun gender|plural, verb separable prefix. */
+function signatureOf(entry: SeedLexeme): string {
+  if (entry.noun) return `${entry.noun.gender ?? ""}|${entry.noun.plural ?? ""}`;
+  if (entry.verb) return entry.verb.separablePrefix ?? "";
+  return "";
 }
 
-/** Creates a collection owned by `userId` holding the given word ids. */
+/**
+ * Inserts the lexemes with their grammar rows and senses (direct inserts until
+ * the lexeme service of T028). Returns the sense ids keyed by `SeedSense.key`
+ * and the lexeme ids keyed by `<lemma>` (the last one wins for homographs).
+ */
+export async function seedLexemes(entries: SeedLexeme[] = SEED_LEXEMES) {
+  const senseIds = new Map<string, string>();
+  const lexemeIds = new Map<string, string>();
+
+  for (const entry of entries) {
+    const [lexeme] = await db
+      .insert(lexemes)
+      .values({ lemma: entry.lemma, pos: entry.pos, signature: signatureOf(entry) })
+      .returning();
+    if (!lexeme) throw new Error(`test lexeme ${entry.lemma} not created`);
+    const lexemeId = lexeme.id;
+    lexemeIds.set(entry.lemma, lexemeId);
+
+    if (entry.noun) await db.insert(nounForms).values({ lexemeId, ...entry.noun });
+    if (entry.verb) await db.insert(verbForms).values({ lexemeId, ...entry.verb });
+    if (entry.adjective) await db.insert(adjectiveForms).values({ lexemeId, ...entry.adjective });
+    if (entry.preposition) await db.insert(prepositionInfo).values({ lexemeId, ...entry.preposition });
+    if (entry.conjunction) await db.insert(conjunctionInfo).values({ lexemeId, ...entry.conjunction });
+
+    for (const [order, sense] of entry.senses.entries()) {
+      const prepLexemeId = sense.preposition ? lexemeIds.get(sense.preposition.lemma) : null;
+      if (prepLexemeId === undefined) throw new Error(`seed the preposition ${sense.preposition?.lemma} first`);
+      const [row] = await db
+        .insert(senses)
+        .values({
+          lexemeId,
+          order,
+          translations: sense.translations,
+          note: sense.note ?? null,
+          reflexive: sense.reflexive ?? "none",
+          prepLexemeId,
+          prepCase: sense.preposition?.case ?? null,
+          auxOverride: sense.auxiliary ?? null,
+          exampleDe: sense.exampleDe ?? null,
+          exampleEs: sense.exampleEs ?? null,
+        })
+        .returning();
+      if (!row) throw new Error(`test sense ${sense.key} not created`);
+      senseIds.set(sense.key, row.id);
+    }
+  }
+
+  return { senseIds, lexemeIds };
+}
+
+/** Creates a collection owned by `userId` holding the given sense ids (in that order). */
 export async function createCollection(
   userId: string,
   name: string,
-  wordIds: string[] = [],
+  senseIds: string[] = [],
   description: string | null = null,
 ) {
   const [collection] = await db.insert(collections).values({ userId, name, description }).returning();
   if (!collection) throw new Error("test collection not created");
-  await addWordsToCollection(collection.id, wordIds);
+  await addSensesToCollection(collection.id, senseIds);
   return collection;
 }
 
-/** Links word ids to an existing collection (the v1 add-word route is retired). */
-export async function addWordsToCollection(collectionId: string, wordIds: string[]) {
-  if (wordIds.length) {
-    await db.insert(collectionWords).values(wordIds.map((wordId) => ({ collectionId, wordId })));
+/**
+ * Adds senses to an existing collection, one millisecond apart so `addedAt`
+ * keeps the given order (the v2 add-items route arrives with T031).
+ */
+export async function addSensesToCollection(collectionId: string, senseIds: string[]) {
+  const start = Date.now();
+  if (senseIds.length) {
+    await db.insert(collectionItems).values(
+      senseIds.map((senseId, i) => ({ collectionId, senseId, addedAt: new Date(start + i) })),
+    ).onConflictDoNothing();
   }
 }

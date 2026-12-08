@@ -549,3 +549,21 @@
 
 ### Notas para la siguiente iteración
 - Las llamadas nuevas a la IA usan `geminiClient.generateText(<función>, …)`. El freno global (AC-IA-04) debe engancharse en `executeWithFallback` cuando todos los modelos den `RESOURCE_EXHAUSTED`.
+
+## 2026-12-08 — Iteración 5 (build T027)
+
+### Cambios
+- Esquema v2 en `src/db/models/lexemes.ts` (lexemes y las cinco tablas de gramática) y `src/db/models/senses.ts`; `collection_items` en `collections.ts`. Enums con los valores de `src/ai/validate/lexeme.ts`.
+- Migraciones: `0008_drop_v1_vocabulary` (borra las tablas y enums v1 sin uso y vacía `collections` y `user_collections_saved`), `0009_search_key_functions` (funciones SQL `search_key`/`search_keys`, a mano) y `0010_lexemes_and_senses` (tablas v2; `lemma_search` y `translations_search` son columnas generadas). Decisiones D036–D038.
+- Fuera el código v1 de palabras (servicios, controladores, routers, validador y esquemas del contrato); `GET /words/search` y `POST /words/enrich` vuelven con T032 y T034 (D026).
+- `collections.service`: `Collection` v2 con `wordCount` = items; `GET /collections/:id` (y POST/PATCH) devuelve `{ collection, items }` con el mapeador, ordenado por `addedAt` (D039).
+- Tests: semillas v2 en `tests/fixtures/lexemes.ts` y `seedLexemes()` (inserción directa hasta T028, D040); `tests/db/cutover.test.ts` y `tests/db/lexemes.test.ts` nuevos; tests de colecciones, comunidad, rutas, contrato y escenario pasados a sentidos. Quitados los tests de las rutas de palabras v1.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 229 OK; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK; `drizzle-kit generate` → sin cambios pendientes.
+- F050, F051, F065, F067, F069, F072 y F092 pasan a `true`. F005 y F008 llevan una nota: sus rutas están fuera hasta T032/T034.
+
+### Notas para la siguiente iteración
+- T028: mover `signatureOf()` de `tests/support/seed.ts` al servicio de lexemas y hacer que `seedLexemes()` guarde con ese servicio. La base ya rechaza con CHECK (código 23514) las incoherencias de AC-MODELO-04, pero el servicio debe dar antes el error claro.
+- La consulta de items con gramática y preposición está en `collections.service.ts` (`findItems`); T031/T032 pueden extraerla cuando haya un segundo uso.
+- Producción: al arrancar, 0008 vacía las colecciones v1 (decidido en la especificación: no se migran datos).

@@ -5,8 +5,6 @@ import { HTTP_STATUS } from "./lib/appError";
 import { handleControllerError } from "./lib/controllerError";
 import usersRouter from "./routers/users.router";
 import collectionsRouter from "./routers/collections.router";
-import wordsRouter from "./routers/words.router";
-import wordEnrichmentRouter from "./routers/word-enrichment.router";
 import statusRouter from "./routers/status.router";
 
 export const app = new Hono();
@@ -37,8 +35,6 @@ app.route("/status", statusRouter);
 
 app.route("/users", usersRouter);
 app.route("/collections", collectionsRouter);
-app.route("/words", wordsRouter);
-app.route("/words", wordEnrichmentRouter);
 
 app.notFound((c) => c.json({ message: "Route not found" }, HTTP_STATUS.NOT_FOUND));
 

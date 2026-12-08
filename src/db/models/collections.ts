@@ -1,7 +1,7 @@
 import { pgTable, uuid, text, timestamp, varchar, check, unique, boolean, integer, index, primaryKey } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 import { users } from "./users";
-import { words } from "./words";
+import { senses } from "./senses";
 
 export const collections = pgTable("collections", {
     id: uuid("id").primaryKey().default(sql`uuidv7()`),
@@ -21,7 +21,7 @@ export const collectionsRelations = relations(collections, ({ one, many }) => ({
         references: [users.id]
     }),
     userCollectionSaved: many(userCollectionSaved),
-    collectionWords: many(collectionWords)
+    collectionItems: many(collectionItems)
 }))
 
 //#region USERS <--> COLLECTIONS
@@ -46,23 +46,25 @@ export const userCollectionSavedRelations = relations(userCollectionSaved, ({ on
 
 //#endregion
 
-//#region COLLECTIONS <--> WORDS
+//#region COLLECTIONS <--> SENSES
 
-export const collectionWords = pgTable("collection_words", {
+export const collectionItems = pgTable("collection_items", {
     collectionId: uuid("collection_id").notNull().references(() => collections.id, { onDelete: "cascade" }),
-    wordId: uuid("word_id").notNull().references(() => words.id, { onDelete: "cascade" })
+    senseId: uuid("sense_id").notNull().references(() => senses.id, { onDelete: "cascade" }),
+    addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
-    primaryKey({ columns: [t.collectionId, t.wordId] })
+    primaryKey({ columns: [t.collectionId, t.senseId] }),
+    index("idx_collection_item_sense").on(t.senseId),
 ])
 
-export const collectionWordsRelations = relations(collectionWords, ({ one }) => ({
+export const collectionItemsRelations = relations(collectionItems, ({ one }) => ({
     collection: one(collections, {
-        fields: [collectionWords.collectionId],
+        fields: [collectionItems.collectionId],
         references: [collections.id]
     }),
-    word: one(words, {
-        fields: [collectionWords.wordId],
-        references: [words.id]
+    sense: one(senses, {
+        fields: [collectionItems.senseId],
+        references: [senses.id]
     })
 }))
 

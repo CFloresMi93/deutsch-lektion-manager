@@ -50,7 +50,7 @@ describe("AC-CONTRATO-05: x-api-key exactly on authGuard routes", () => {
     expect(doc.paths["/status"].get.security).toBeUndefined();
 
     const protectedOps = contractRoutes.filter((r) => /^\/(words|collections|ai)(\/|$)/.test(r.path));
-    expect(protectedOps.length).toBe(10);
+    expect(protectedOps.length).toBe(8);
     for (const r of [...protectedOps, { method: "PATCH", path: "/users/me" }]) {
       expect(doc.paths[toOpenApiPath(r.path)][r.method.toLowerCase()].security).toEqual([
         { [API_KEY_SCHEME]: [] },

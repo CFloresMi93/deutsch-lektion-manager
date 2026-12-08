@@ -116,15 +116,7 @@ export const ROUTE_CASES: RouteCase[] = [
     badRequest: ({ headers }) => call("PATCH", "/users/me", { headers, body: {} }),
   },
 
-  // ---- words
-  {
-    method: "GET",
-    path: "/words/search",
-    ok: { status: 200, send: ({ headers }) => call("GET", "/words/search?q=bahn&limit=5", { headers }),
-      check: (b) => expect(b.data.map((w: any) => w.word)).toContain("Straßenbahn"),
-    },
-    badRequest: ({ headers }) => call("GET", "/words/search?q=bahn&limit=0", { headers }),
-  },
+
   // ---- collections (each case works on its own collection)
   {
     method: "POST",
@@ -132,7 +124,7 @@ export const ROUTE_CASES: RouteCase[] = [
     ok: {
       status: 201,
       send: ({ headers }) => call("POST", "/collections", { headers, body: { name: "Küche", description: "Kochen" } }),
-      check: (b) => expect(b.data).toMatchObject({ name: "Küche", description: "Kochen" }),
+      check: (b) => expect(b.data).toMatchObject({ collection: { name: "Küche", description: "Kochen", wordCount: 0 }, items: [] }),
     },
     badRequest: ({ headers }) => call("POST", "/collections", { headers, body: { name: "" } }),
   },
@@ -198,10 +190,10 @@ export const ROUTE_CASES: RouteCase[] = [
     ok: {
       status: 200,
       send: async ({ headers, userId, ids }) => {
-        const col = await createCollection(userId, "Read me", [ids.get("Milch")!]);
+        const col = await createCollection(userId, "Read me", [ids.get("Leute")!]);
         return call("GET", `/collections/${col.id}`, { headers });
       },
-      check: (b) => expect(b.data).toMatchObject({ name: "Read me" }),
+      check: (b) => expect(b.data.collection).toMatchObject({ name: "Read me", wordCount: 1 }),
     },
     badRequest: ({ headers }) => call("GET", "/collections/not-a-uuid", { headers }),
   },
@@ -214,7 +206,7 @@ export const ROUTE_CASES: RouteCase[] = [
         const col = await createCollection(userId, "Old name", [], "old");
         return call("PATCH", `/collections/${col.id}`, { headers, body: { name: "New name", description: null } });
       },
-      check: (b) => expect(b.data).toMatchObject({ name: "New name", description: null }),
+      check: (b) => expect(b.data.collection).toMatchObject({ name: "New name", description: null }),
     },
     badRequest: async ({ headers, userId }) => {
       const col = await createCollection(userId, "Patch nothing");
@@ -232,17 +224,5 @@ export const ROUTE_CASES: RouteCase[] = [
       },
     },
     badRequest: ({ headers }) => call("DELETE", "/collections/123", { headers }),
-  },
-
-  // ---- AI enrichment (fake Gemini from tests/support/fake-gemini.ts)
-  {
-    method: "POST",
-    path: "/words/enrich",
-    ok: {
-      status: 200,
-      send: ({ headers }) => call("POST", "/words/enrich", { headers, body: { word: "warten" } }),
-      check: (b) => expect(b.data.words.verbs.map((w: any) => w.word)).toContain("warten"),
-    },
-    badRequest: ({ headers }) => call("POST", "/words/enrich", { headers, body: { word: 42 } }),
   },
 ];

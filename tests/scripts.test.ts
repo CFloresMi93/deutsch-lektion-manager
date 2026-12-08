@@ -26,8 +26,8 @@ describe("offline scripts", () => {
     for (const step of [
       "OK    login de anna",
       "OK    crear colección",
-      "OK    añadir palabras",
-      "OK    leer la colección con sus palabras",
+      "OK    añadir sentidos",
+      "OK    leer la colección con sus sentidos",
     ]) {
       expect(out).toContain(step);
     }

@@ -1,10 +1,10 @@
 // Automatic scenario (`bun run escenario`): in-memory PGlite, no network. Seeds two
-// users and words of every type, then walks the collections flow and the P2 community flow over HTTP
+// users and the v2 test vocabulary (lexemes and senses), then walks the collections flow and the P2 community flow over HTTP
 // (app.request) and prints OK/FALLO per step. Exits 0 only if every step passes.
 import { call } from "./support/offline-app";
 import { createUser } from "../tests/support/auth";
-import { addWordsToCollection, seedWords } from "../tests/support/seed";
-import { SEED_WORDS } from "../tests/fixtures/words";
+import { addSensesToCollection, seedLexemes } from "../tests/support/seed";
+import { SEED_LEXEMES } from "../tests/fixtures/lexemes";
 
 type Ctx = Record<string, any>;
 const ctx: Ctx = {};
@@ -26,12 +26,12 @@ function expectStatus(res: { status: number; body: any }, expected: number) {
   }
 }
 
-await step("sembrar dos usuarios y palabras de todos los tipos", async () => {
-  ctx.ids = await seedWords();
+await step("sembrar dos usuarios y lexemas de todas las clases", async () => {
+  ctx.ids = (await seedLexemes()).senseIds;
   ctx.anna = await createUser("Anna", "anna@escenario.local");
   ctx.ben = await createUser("Ben", "ben@escenario.local");
-  const types = new Set(SEED_WORDS.map((w) => w.type));
-  return `${ctx.ids.size} palabras, tipos: ${[...types].join(", ")}`;
+  const pos = new Set(SEED_LEXEMES.map((l) => l.pos));
+  return `${SEED_LEXEMES.length} lexemas, ${ctx.ids.size} sentidos, clases: ${[...pos].join(", ")}`;
 });
 
 for (const who of ["anna", "ben"] as const) {
@@ -51,25 +51,28 @@ await step("crear colección", async () => {
     body: { name: "Verkehr", description: "Palabras de transporte" },
   });
   expectStatus(res, 201);
-  ctx.collectionId = res.body.data.id;
+  ctx.collectionId = res.body.data.collection.id;
   return `id ${ctx.collectionId}`;
 });
 
-const WORDS = ["Bahnhof", "Straßenbahn", "fahren", "mit", "schnell", "heute"];
+// Sense keys of tests/fixtures/lexemes.ts
+const SENSES = ["Arzt", "fahren.ir", "fahren.conducir", "mit", "krank", "heute"];
 
-await step("añadir palabras", async () => {
-  // Seeded directly: the v1 add-word route is retired and the v2 one arrives with the sense model
-  await addWordsToCollection(ctx.collectionId, WORDS.map((w) => ctx.ids.get(w)));
-  return `${WORDS.length} palabras`;
+await step("añadir sentidos", async () => {
+  // Seeded directly until the v2 add-items route (T031)
+  await addSensesToCollection(ctx.collectionId, SENSES.map((key) => ctx.ids.get(key)));
+  return `${SENSES.length} sentidos`;
 });
 
-await step("leer la colección con sus palabras", async () => {
+await step("leer la colección con sus sentidos", async () => {
   const res = await call("GET", `/collections/${ctx.collectionId}`, { headers: ctx.annaHeaders });
   expectStatus(res, 200);
-  const got = res.body.data.words.map((w: { word: string }) => w.word).sort();
-  const want = [...WORDS].sort();
-  if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`palabras ${got.join(", ")}`);
-  return got.join(", ");
+  const items = res.body.data.items as Array<{ lexeme: { lemma: string }; sense: { id: string; translations: string[] } }>;
+  const got = items.map((item) => item.sense.id);
+  const want = SENSES.map((key) => ctx.ids.get(key));
+  if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`sentidos ${items.map((i) => i.lexeme.lemma).join(", ")}`);
+  if (res.body.data.collection.wordCount !== SENSES.length) throw new Error(`wordCount=${res.body.data.collection.wordCount}`);
+  return items.map((i) => `${i.lexeme.lemma} «${i.sense.translations[0]}»`).join(", ");
 });
 
 await step("la colección de un usuario no aparece como propia del otro", async () => {

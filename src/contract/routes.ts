@@ -3,7 +3,6 @@
 // Used by the OpenAPI generator (scripts/contract.ts) and by the tests; the
 // server never serves it.
 import { z } from "zod";
-import { WordInputSchema } from "../validators/ai.validators";
 import {
   collectionIdParamSchema,
   communityQuerySchema,
@@ -16,12 +15,11 @@ import {
   loginSchema,
   updateUserSchema,
 } from "../validators/users.validator";
-import { wordSearchQuerySchema } from "../validators/words.validator";
 import {
   authResultSchema,
   collectionDetailSchema,
   collectionRowSchema,
-  collectionSummarySchema,
+  collectionSchema,
   communityPageSchema,
   savedLinkSchema,
   errorBody,
@@ -32,8 +30,6 @@ import {
   successBody,
   userSchema,
   validationErrorBody,
-  wordEnrichmentSchema,
-  wordSearchResultSchema,
 } from "./schemas";
 
 export type HttpMethod = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
@@ -59,14 +55,6 @@ export interface ContractRoute {
   /** Every status code the route can answer, with its body. */
   responses: Record<number, ContractResponse>;
 }
-
-/** Unique constraint violation (handleControllerError, Postgres 23505). */
-const duplicateRecord: Record<number, ContractResponse> = {
-  409: {
-    description: "A record with these values already exists",
-    schema: errorBody(["DUPLICATE_RECORD"]),
-  },
-};
 
 const internalError: Record<number, ContractResponse> = {
   500: {
@@ -245,7 +233,7 @@ export const contractRoutes: ContractRoute[] = [
     responses: {
       200: {
         description: "Collections retrieved",
-        schema: successBody(z.array(collectionSummarySchema)),
+        schema: successBody(z.array(collectionSchema)),
       },
       ...internalError,
     },
@@ -275,7 +263,7 @@ export const contractRoutes: ContractRoute[] = [
     responses: {
       200: {
         description: "Collection saved, in the GET /collections item shape (owner: false)",
-        schema: successBody(collectionSummarySchema),
+        schema: successBody(collectionSchema),
       },
       400: {
         description: "The collection belongs to the user",
@@ -304,7 +292,7 @@ export const contractRoutes: ContractRoute[] = [
   defineRoute({
     method: "GET",
     path: "/collections/:id",
-    summary: "One collection with its words; owner tells if it is the user's",
+    summary: "One collection (owner tells if it is the user's) with its items, oldest first; any user can read it",
     tag: "collections",
     auth: true,
     request: { params: collectionIdParamSchema },
@@ -343,41 +331,6 @@ export const contractRoutes: ContractRoute[] = [
         description: "Collection not found, or owned by another user",
         schema: errorBody(["COLLECTION_NOT_REMOVE"]),
       },
-      ...internalError,
-    },
-  }),
-  //#endregion
-
-  //#region words (all protected)
-  defineRoute({
-    method: "GET",
-    path: "/words/search",
-    summary: "Words containing the query, by relevance (empty under 2 characters)",
-    tag: "words",
-    auth: true,
-    request: { query: wordSearchQuerySchema },
-    responses: {
-      200: {
-        description: "Search results",
-        schema: successBody(z.array(wordSearchResultSchema)),
-      },
-      ...internalError,
-    },
-  }),
-  defineRoute({
-    method: "POST",
-    path: "/words/enrich",
-    summary: "Resolve a word from the database, or create it with Gemini when missing",
-    tag: "words",
-    auth: true,
-    request: { json: WordInputSchema },
-    responses: {
-      200: { description: "Word resolved", schema: successBody(wordEnrichmentSchema) },
-      404: {
-        description: "The AI found no real German word for the input",
-        schema: errorBody(["UNKNOWN"]),
-      },
-      ...duplicateRecord,
       ...internalError,
     },
   }),

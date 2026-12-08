@@ -1,12 +1,12 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import { inArray } from "drizzle-orm";
 import { db } from "../../src/lib/client";
-import { collections, collectionWords } from "../../src/db/models/collections";
+import { collections, collectionItems } from "../../src/db/models/collections";
 import { collectionsService } from "../../src/services/collections.service";
 import { apiRequest } from "../support/contract-request";
 import { useFreshDatabase } from "../support/pglite-client";
 import { createUserWithApiKey } from "../support/auth";
-import { seedWords } from "../support/seed";
+import { seedLexemes } from "../support/seed";
 
 type User = Awaited<ReturnType<typeof createUserWithApiKey>>;
 
@@ -17,7 +17,7 @@ async function insertCollection(
   userId: string,
   name: string,
   createdAt: string,
-  options: { description?: string | null; wordIds?: string[]; id?: string } = {},
+  options: { description?: string | null; senseIds?: string[]; id?: string } = {},
 ) {
   const [row] = await db
     .insert(collections)
@@ -30,9 +30,9 @@ async function insertCollection(
     })
     .returning();
   if (!row) throw new Error("test collection not created");
-  const wordIds = options.wordIds ?? [];
-  if (wordIds.length) {
-    await db.insert(collectionWords).values(wordIds.map((wordId) => ({ collectionId: row.id, wordId })));
+  const senseIds = options.senseIds ?? [];
+  if (senseIds.length) {
+    await db.insert(collectionItems).values(senseIds.map((senseId) => ({ collectionId: row.id, senseId })));
   }
   return row;
 }
@@ -62,16 +62,16 @@ describe("GET /collections/community: listing and search", () => {
     anna = await createUserWithApiKey("Anna");
     bruno = await createUserWithApiKey("Bruno");
     clara = await createUserWithApiKey("Clara");
-    ids = await seedWords();
+    ({ senseIds: ids } = await seedLexemes());
     oktoberfest = await insertCollection(bruno.user.id, "Jerga del Oktoberfest", "2026-01-01T10:00:00Z", {
       description: "Palabras de fiesta",
-      wordIds: [ids.get("Fenster")!, ids.get("gut")!],
+      senseIds: [ids.get("Arzt")!, ids.get("krank")!],
     });
     oficina = await insertCollection(clara.user.id, "En la Oficina", "2026-02-01T10:00:00Z", {
       description: "Vocabulario del trabajo",
     });
     annas = await insertCollection(anna.user.id, "Mis palabras", "2026-03-01T10:00:00Z", {
-      wordIds: [ids.get("Fenster")!],
+      senseIds: [ids.get("Arzt")!],
     });
   });
 
@@ -157,11 +157,11 @@ describe("GET /collections/community: listing and search", () => {
   test("AC-COM-12: /community does not shadow /:id and is not read as an id", async () => {
     const own = await apiRequest(`/collections/${annas.id}`, { headers: anna.headers });
     expect(own.status).toBe(200);
-    expect(((await own.json()) as any).data).toMatchObject({ id: annas.id, owner: true });
+    expect(((await own.json()) as any).data.collection).toMatchObject({ id: annas.id, owner: true });
 
     const foreign = await apiRequest(`/collections/${oficina.id}`, { headers: anna.headers });
     expect(foreign.status).toBe(200);
-    expect(((await foreign.json()) as any).data).toMatchObject({ id: oficina.id, owner: false });
+    expect(((await foreign.json()) as any).data.collection).toMatchObject({ id: oficina.id, owner: false });
 
     const { status, body } = await community(anna);
     expect(status).toBe(200);

@@ -40,7 +40,7 @@
     "description": "GET /words/search?q=bahn sobre las semillas devuelve las palabras que contienen «bahn» (pg_trgm funciona en PGlite).",
     "verify": "bun test tests/api/words.test.ts",
     "passes": true,
-    "evalNote": "Criterio cambiado en la v2 de las specs (08/12/2026): la versión vigente es F052. Esta describe la v1 y deja de evaluarse desde P3."
+    "evalNote": "T027: GET /words/search sale del router y del contrato hasta T032 (D026); su test se rehace allí sobre lexemas."
   },
   {
     "id": "F006",
@@ -65,7 +65,7 @@
     "description": "POST /words/enrich y POST /ai/enrich-word responden con los datos del Gemini falso, que registra una llamada por petición.",
     "verify": "bun test tests/api/ai.test.ts",
     "passes": true,
-    "evalNote": "Criterio cambiado en la v2 de las specs (08/12/2026): la versión vigente es F053. Esta describe la v1 y deja de evaluarse desde P3."
+    "evalNote": "T027: POST /words/enrich sale del router y del contrato hasta T034 (D026); el Gemini falso sigue probado en tests/ai y tests/isolation.test.ts."
   },
   {
     "id": "F009",
@@ -410,7 +410,7 @@
   },
   {
     "id": "F050",
-    "passes": false,
+    "passes": true,
     "spec": "pruebas.md#AC-PRUEBAS-03",
     "phase": "P3",
     "description": "Las migraciones de drizzle/ se aplican completas en PGlite y existen las tablas del modelo v2 (las de specs/modelo-datos.md).",
@@ -418,7 +418,7 @@
   },
   {
     "id": "F051",
-    "passes": false,
+    "passes": true,
     "spec": "pruebas.md#AC-PRUEBAS-04",
     "phase": "P3",
     "description": "Una fila insertada en lexemes sin id recibe un UUID válido por defecto.",
@@ -530,7 +530,7 @@
   },
   {
     "id": "F065",
-    "passes": false,
+    "passes": true,
     "spec": "modelo-datos.md#AC-MODELO-01",
     "phase": "P3",
     "description": "Sobre una base PGlite con tablas y datos v1, las migraciones dejan solo las tablas v2 más users y api_keys, y el usuario y su API key siguen sirviendo para GET /collections.",
@@ -546,7 +546,7 @@
   },
   {
     "id": "F067",
-    "passes": false,
+    "passes": true,
     "spec": "modelo-datos.md#AC-MODELO-03",
     "phase": "P3",
     "description": "Se guardan dos lexemas «Bank» con plural «Bänke» y «Banken»; un segundo «Bank» con el mismo género y plural se rechaza por la restricción única.",
@@ -562,7 +562,7 @@
   },
   {
     "id": "F069",
-    "passes": false,
+    "passes": true,
     "spec": "modelo-datos.md#AC-MODELO-05",
     "phase": "P3",
     "description": "Borrar un lexema borra sus formas y sentidos; borrar un sentido lo quita de las colecciones que lo tenían.",
@@ -586,7 +586,7 @@
   },
   {
     "id": "F072",
-    "passes": false,
+    "passes": true,
     "spec": "modelo-datos.md#AC-MODELO-08",
     "phase": "P3",
     "description": "lemma_search y translations_search se rellenan solos al insertar o actualizar («Bänke» → «baenke»; «médico» se encuentra buscando «medico»).",
@@ -746,7 +746,7 @@
   },
   {
     "id": "F092",
-    "passes": false,
+    "passes": true,
     "spec": "diccionario-colecciones.md#AC-DICC-09",
     "phase": "P3",
     "description": "wordCount en GET /collections y en GET /collections/community es el número de items de cada colección.",

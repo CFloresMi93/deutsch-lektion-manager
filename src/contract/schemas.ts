@@ -78,119 +78,6 @@ export const powChallengeSchema = z.strictObject({
   difficulty: z.number().int(),
 });
 
-//#region words
-
-const wordTypeSchema = z.enum([
-  "noun",
-  "verb",
-  "adjective",
-  "adverb",
-  "preposition",
-  "prefix",
-  "pronoun",
-  "article",
-  "conjunction",
-  "unknown",
-]);
-const governedCaseSchema = z.enum(["accusative", "dative", "genitive", "two-way"]);
-
-/** Fields every complete word shares (words.service buildResponse). */
-const baseWordFields = {
-  id: z.uuid(),
-  word: z.string(),
-  // ordered by `meanings.order`
-  meanings: z.array(z.string()),
-};
-
-/** Word with no category data: adverbs, pronouns, articles, prefixes, unknown. */
-export const plainWordSchema = z.strictObject(baseWordFields);
-
-export const nounSchema = z.strictObject({
-  ...baseWordFields,
-  gender: z.enum(["r", "e", "s"]),
-  plural: z.string(),
-  isNDeclension: z.boolean().nullable(),
-});
-
-export const verbPrepositionSchema = z.strictObject({
-  verbId: z.uuid(),
-  prepositionId: z.uuid(),
-  // the preposition's own word ("mit")
-  word: z.string(),
-  // absent when the preposition has no `prepositions` category row
-  governedCase: governedCaseSchema.optional(),
-  fixedCase: z.enum(["accusative", "dative", "genitive"]),
-  // meaning of the verb + preposition construction
-  meaning: z.string(),
-  // the preposition's own most frequent meaning ("con"), if any
-  originalMeaning: z.string().nullable(),
-});
-
-export const verbSchema = z.strictObject({
-  ...baseWordFields,
-  verbType: z.enum(["regular", "irregular", "modal"]),
-  isSeparable: z.boolean().nullable(),
-  prefix: z.string().nullable(),
-  present3sg: z.string(),
-  preterite3sg: z.string(),
-  perfectParticiple: z.string(),
-  auxiliary: z.enum(["haben", "sein", "both"]),
-  reflexive: z.boolean().nullable(),
-  verbPrepositions: z.array(verbPrepositionSchema),
-});
-
-export const adjectiveSchema = z.strictObject({
-  ...baseWordFields,
-  comparative: z.string(),
-  superlative: z.string(),
-  isIrregular: z.boolean().nullable(),
-});
-
-export const prepositionSchema = z.strictObject({
-  ...baseWordFields,
-  governedCase: governedCaseSchema,
-});
-
-export const conjunctionSchema = z.strictObject({
-  ...baseWordFields,
-  effectOnSyntax: z.enum(["position_0", "position_1", "position_2"]),
-});
-
-/**
- * Complete words grouped by type (words.service buildResponse): every key is
- * always present, possibly with an empty list.
- */
-export const groupedWordsSchema = z.strictObject({
-  nouns: z.array(nounSchema),
-  verbs: z.array(verbSchema),
-  adjectives: z.array(adjectiveSchema),
-  adverbs: z.array(plainWordSchema),
-  prepositions: z.array(prepositionSchema),
-  conjunctions: z.array(conjunctionSchema),
-  pronouns: z.array(plainWordSchema),
-  articles: z.array(plainWordSchema),
-  prefixes: z.array(plainWordSchema),
-  unknown: z.array(plainWordSchema),
-});
-
-/** GET /words/search item. */
-export const wordSearchResultSchema = z.strictObject({
-  id: z.uuid(),
-  word: z.string(),
-  type: wordTypeSchema,
-  // 3 = starts with the query, 1 = contains it
-  relevance: z.number().int(),
-  meanings: z.array(z.string()),
-});
-
-/** POST /words/enrich: words already stored, or just created from the AI. */
-export const wordEnrichmentSchema = z.strictObject({
-  source: z.enum(["database", "ai"]),
-  words: groupedWordsSchema,
-});
-
-//#endregion
-
 //#region collections
 
 /** A `collections` table row. */
@@ -202,33 +89,18 @@ export const collectionRowSchema = z.strictObject({
   createdAt: isoDateTime,
 });
 
-/** A `collection_words` row. */
-export const collectionWordRowSchema = z.strictObject({
-  collectionId: z.uuid(),
-  wordId: z.uuid(),
-});
-
-/** One collection with its words (collections.service getById). */
-export const collectionDetailSchema = z.strictObject({
-  id: z.uuid(),
-  userId: z.uuid(),
-  name: z.string(),
-  description: z.string().nullable(),
-  words: z.array(plainWordSchema),
-  createdAt: isoDateTime,
-  // true when the authenticated user created it
-  owner: z.boolean(),
-});
-
-/** GET /collections item: own collections (owner true) and saved ones (owner false). */
-export const collectionSummarySchema = z.strictObject({
+/**
+ * A collection as the API shows it (GET /collections item, POST /collections/:id/save,
+ * GET /collections/:id `collection`). `wordCount` counts its items (senses).
+ */
+export const collectionSchema = z.strictObject({
   id: z.uuid(),
   userId: z.uuid(),
   name: z.string(),
   description: z.string().nullable(),
   createdAt: isoDateTime,
-  collectionWords: z.array(collectionWordRowSchema),
   wordCount: z.number().int(),
+  // true when the authenticated user created it
   owner: z.boolean(),
   // `name` of the collection's author (the user's own name on owner: true)
   authorName: z.string(),
@@ -348,6 +220,12 @@ export const collectionItemSchema = z.strictObject({
   sense: senseSchema,
 });
 
+/** GET /collections/:id (also POST /collections and PATCH /collections/:id): the collection and its items by `addedAt`. */
+export const collectionDetailSchema = z.strictObject({
+  collection: collectionSchema,
+  items: z.array(collectionItemSchema),
+});
+
 //#endregion
 
 //#region named schemas
@@ -365,20 +243,9 @@ const named: Record<string, z.ZodType> = {
   AuthResult: authResultSchema,
   Status: statusSchema,
   PowChallenge: powChallengeSchema,
-  Noun: nounSchema,
-  Verb: verbSchema,
-  VerbPreposition: verbPrepositionSchema,
-  Adjective: adjectiveSchema,
-  Preposition: prepositionSchema,
-  Conjunction: conjunctionSchema,
-  PlainWord: plainWordSchema,
-  GroupedWords: groupedWordsSchema,
-  WordSearchResult: wordSearchResultSchema,
-  WordEnrichment: wordEnrichmentSchema,
-  Collection: collectionRowSchema,
-  CollectionWord: collectionWordRowSchema,
+  Collection: collectionSchema,
+  CollectionRow: collectionRowSchema,
   CollectionDetail: collectionDetailSchema,
-  CollectionSummary: collectionSummarySchema,
   CommunityCollection: communityCollectionSchema,
   CommunityPage: communityPageSchema,
   SavedLink: savedLinkSchema,

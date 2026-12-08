@@ -3,7 +3,7 @@ import { app } from "../../src/app";
 import { powService } from "../../src/services/pow.service";
 import { useFreshDatabase } from "../support/pglite-client";
 import { createUserWithApiKey } from "../support/auth";
-import { seedWords } from "../support/seed";
+import { seedLexemes } from "../support/seed";
 import { ROUTE_CASES, type RouteContext } from "../support/route-cases";
 
 const originalDifficulty = powService.difficulty;
@@ -19,7 +19,7 @@ function appRoutes() {
 beforeAll(async () => {
   await useFreshDatabase();
   powService.difficulty = 2;
-  const ids = await seedWords();
+  const { senseIds: ids } = await seedLexemes();
   const { headers, user } = await createUserWithApiKey("Routes");
   ctx = { headers, userId: user.id, ids };
 });

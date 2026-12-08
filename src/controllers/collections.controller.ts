@@ -33,7 +33,7 @@ class CollectionsController {
     try {
       const collection = await collectionsService.getById(userId, id);
       return c.json(
-        { message: "Collection retrieved successfully", data: collection },
+        { message: "Collection found", data: collection },
         HTTP_STATUS.OK,
       );
     } catch (error) {

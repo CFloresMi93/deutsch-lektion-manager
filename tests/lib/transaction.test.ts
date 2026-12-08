@@ -5,17 +5,17 @@ import { beforeAll, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { inArray } from "drizzle-orm";
 import { db, runInTransaction } from "../../src/lib/client";
-import { words } from "../../src/db/_index";
+import { lexemes } from "../../src/db/_index";
 import { useFreshDatabase } from "../support/pglite-client";
 
 beforeAll(async () => {
   await useFreshDatabase();
 });
 
-const insertWord = (word: string) => db.insert(words).values({ word, type: "noun" }).returning();
+const insertWord = (lemma: string) => db.insert(lexemes).values({ lemma, pos: "adverb" }).returning();
 const stored = async (...names: string[]) =>
-  (await db.select({ word: words.word }).from(words).where(inArray(words.word, names)))
-    .map((r) => r.word)
+  (await db.select({ lemma: lexemes.lemma }).from(lexemes).where(inArray(lexemes.lemma, names)))
+    .map((r) => r.lemma)
     .sort();
 
 describe("F047: nested runInTransaction", () => {

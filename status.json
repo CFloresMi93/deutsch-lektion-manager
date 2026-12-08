@@ -8,14 +8,10 @@
   "iteration": 18,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T039",
-    "title": "Cola de trabajos en PostgreSQL",
-    "phase": "P4"
-  },
-  "iterationStartedAt": "2026-12-08T22:49:25.047Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "Terminé el freno global de IA (T038). Cuando los 6 modelos responden `RESOURCE_EXHAUSTED`, la IA queda parada hasta la siguiente medianoche del Pacífico y el estado se guarda en la base de datos. Mientras tanto, `POST /words/enrich` responde 503 `AI_UNAVAILABLE` sin llamar a Gemini, y tanto `/ai/quota` como `/status` dicen `available: false`. Antes, cualquier fallo de la IA en `/words/enrich` acababa en un 404.\nPasa todo: typecheck, 406 tests (11 saltados), contrato al día, smoke y escenario. F098 queda en verde. El commit está subido a `dev`.\nLo siguiente es T039 (cola de trabajos en PostgreSQL), que debe aplazar los trabajos hasta el reinicio mientras el freno esté activo.",
-  "head": "a9c7b2b7f7cdcba7d94da130ae8793ef6cfacefc",
-  "updated": "2026-12-08T22:49:25.047Z"
+  "lastSummary": "Sigue abierta N009, tu decisión sobre la llamada nueva en `index.ts`. Si encolas un trabajo dentro de una transacción, hay que hacerlo después del commit; lo he dejado apuntado en `CLAUDE.md`. Las decisiones están en D071–D073.\nCola de trabajos (T039) terminada, con commit y push en `dev`.\nLo siguiente es T040: mantenimiento al arrancar y tamaño de la base de datos en `/status`.",
+  "head": "931edec5af19e26fe8e13b5edf86266befc3adfd",
+  "updated": "2026-12-08T22:55:24.166Z"
 }

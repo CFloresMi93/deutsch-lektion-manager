@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 9,
+  "iteration": 10,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T032",
+    "title": "Diccionario: búsqueda y lexema por id",
+    "phase": "P3"
+  },
+  "iterationStartedAt": "2026-12-08T21:56:58.934Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "- **Gancho `onSensesAdded`:** está creado y vacío. Se llama solo con los sentidos que de verdad se añaden y lo rellenará la parte de frases.\n**Otros cambios:** reescribí los tests de propiedad y de comunidad sobre las rutas nuevas, y el escenario ya añade los sentidos por la API. Todavía no hay forma de crear un sentido privado por la API (llega con T041/T042), así que el test de sentidos privados lo inserta directamente en la base de datos.\nHice commit y push en `dev`. Lo siguiente es la próxima tarea de P3.",
   "head": "a4facfaa0c553634433a5e2b61dc6c5d98da3d50",
-  "updated": "2026-12-08T21:56:51.667Z"
+  "updated": "2026-12-08T21:56:58.934Z"
 }

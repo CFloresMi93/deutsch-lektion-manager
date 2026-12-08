@@ -916,7 +916,7 @@
     },
     {
       "id": "T036",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T026",
         "T027"
@@ -925,7 +925,7 @@
         "F097",
         "F095"
       ],
-      "result": "",
+      "result": "Migración 0012 (ai_usage, ai_cache, ai_jobs, maintenance_runs, ai_brake), src/ai/config.ts, src/ai/quota.ts y GET /ai/quota. tests/ai/quota.test.ts: la reserva 101 de chat da QUOTA_EXCEEDED y otro usuario sigue pudiendo; /ai/quota con usos reales y resetsAt de la medianoche del Pacífico (invierno y verano). typecheck 0, bun test 391 OK, contrato al día, SMOKE y ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P4",
@@ -1674,6 +1674,24 @@
       "date": "2026-12-08",
       "task": "T035",
       "text": "El escenario v2 siembra el vocabulario de prueba sin «verlassen» para que llegue de verdad por POST /words/enrich con el Gemini falso (respuesta correcta de evals/enrich.json); los sentidos se toman de las respuestas de la API (enrich y búsqueda «medico»), no de la semilla. La búsqueda de Comunidad usa «médico» (nombre de la colección)."
+    },
+    {
+      "id": "D064",
+      "date": "2026-12-08",
+      "task": "T036",
+      "text": "El freno global se guarda en una tabla de una sola fila (ai_brake, id = 1, unavailable_until): sin fila o con la hora ya pasada, la IA está disponible. T036 solo lo lee (src/ai/brake.ts) para GET /ai/quota; activarlo es de T038."
+    },
+    {
+      "id": "D065",
+      "date": "2026-12-08",
+      "task": "T036",
+      "text": "La cuota se reserva con un único INSERT … ON CONFLICT DO UPDATE … WHERE count < límite (atómico, sin pasar el límite con peticiones simultáneas); la reserva recuerda su día del Pacífico para devolver la unidad a ese día aunque la llamada termine pasada la medianoche. aiQuota.consume() envuelve reservar, llamar y devolver si falla."
+    },
+    {
+      "id": "D066",
+      "date": "2026-12-08",
+      "task": "T036",
+      "text": "El reloj de las reglas de tiempo es src/lib/clock.ts (clock.now, clock.reset) para que los tests simulen la medianoche del Pacífico. El día del Pacífico y el siguiente reinicio se calculan con Intl (src/ai/reset-time.ts), sin dependencias. ai_jobs.kind y ai_cache.function son texto (añadir un tipo de trabajo no exige migración); status de trabajos y función de cuota son enums de PostgreSQL con los valores de src/contract/values.ts."
     }
   ],
   "pending": [

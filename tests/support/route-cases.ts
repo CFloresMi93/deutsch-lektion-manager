@@ -194,6 +194,17 @@ export const ROUTE_CASES: RouteCase[] = [
   },
   {
     method: "GET",
+    path: "/ai/quota",
+    ok: {
+      status: 200,
+      send: ({ headers }) => call("GET", "/ai/quota", { headers }),
+      check: (b) => expect(b.data.functions.chat.limit).toBe(100),
+    },
+    badRequest: null,
+    noInputReason: "GET /ai/quota reads no query, params or body",
+  },
+  {
+    method: "GET",
     path: "/collections/items",
     ok: {
       status: 200,

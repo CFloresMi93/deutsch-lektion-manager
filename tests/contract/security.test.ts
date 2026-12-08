@@ -42,7 +42,7 @@ describe("AC-CONTRATO-05: x-api-key exactly on authGuard routes", () => {
     expect(mismatches).toEqual([]);
   });
 
-  test("login, register and pow challenge are public; the rest of /users, /words and /collections are protected", () => {
+  test("login, register and pow challenge are public; the rest of /users, /words, /lexemes, /collections and /ai are protected", () => {
     expect(doc.paths["/users/login"].post.security).toBeUndefined();
     expect(doc.paths["/users/register"].post.security).toBeUndefined();
     expect(doc.paths["/users/pow/challenge"].post.security).toBeUndefined();
@@ -50,7 +50,7 @@ describe("AC-CONTRATO-05: x-api-key exactly on authGuard routes", () => {
     expect(doc.paths["/status"].get.security).toBeUndefined();
 
     const protectedOps = contractRoutes.filter((r) => /^\/(words|lexemes|collections|ai)(\/|$)/.test(r.path));
-    expect(protectedOps.length).toBe(14);
+    expect(protectedOps.length).toBe(15);
     for (const r of [...protectedOps, { method: "PATCH", path: "/users/me" }]) {
       expect(doc.paths[toOpenApiPath(r.path)][r.method.toLowerCase()].security).toEqual([
         { [API_KEY_SCHEME]: [] },

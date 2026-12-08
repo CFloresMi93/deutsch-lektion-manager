@@ -708,3 +708,20 @@
 
 ### Needs Carlos
 - Responder N012 y N013.
+
+## 2026-12-08 — Iteración 15 (build T036)
+
+### Cambios
+- Migración `drizzle/0012_ai_control.sql` (generada con drizzle-kit desde `src/db/models/ai.ts`): `ai_usage`, `ai_cache`, `ai_jobs`, `maintenance_runs` y `ai_brake` (freno global, una fila), con los enums `ai_quota_function` y `ai_job_status`.
+- `src/ai/config.ts` con todas las constantes de la arquitectura (cuotas, caché, tamaño de la base, frases, chat, bloqueo y reintentos de trabajos, mantenimiento).
+- `src/ai/reset-time.ts` (día del Pacífico y siguiente medianoche en UTC, con cambios de horario), `src/lib/clock.ts` (reloj simulable), `src/ai/brake.ts` (solo lectura del freno), `src/ai/quota.ts` (`reserve` atómico, `release`, `consume`, `summary`).
+- `GET /ai/quota` (`ai.router.ts`, `ai.controller.ts`) en el contrato; sale de `PENDING_V2_ROUTES`. Decisiones D064–D066.
+- Tests: `tests/ai/quota.test.ts` nuevo; ajustados `cutover`, `routes`, `examples` y `security` por las tablas y la ruta nuevas.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 391 OK, 11 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F095 (a nivel de módulo) y F097 pasan a `true`.
+
+### Notas para la siguiente iteración
+- T037/T038: usar `aiQuota.consume()` para gastar cuota y `clock.now()` para el tiempo; el freno se activa escribiendo la fila de `ai_brake` con `nextQuotaReset(now)` y se lee con `aiBrakeState.isAvailable()`.
+- `POST /ai/chat` (T051) debe probar de nuevo AC-IA-01 por la ruta.

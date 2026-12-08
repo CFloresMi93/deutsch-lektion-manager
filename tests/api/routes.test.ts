@@ -39,7 +39,7 @@ describe("AC-PRUEBAS-09: every route of src/app.ts has a 2xx and a 400 case", ()
   test("only routes that read no input skip the 400 case", () => {
     const skipped = ROUTE_CASES.filter((c) => c.badRequest === null);
     for (const c of skipped) expect(c.noInputReason).toBeTruthy();
-    expect(skipped.map((c) => key(c.method, c.path))).toEqual(["GET /health", "POST /users/pow/challenge", "GET /collections"]);
+    expect(skipped.map((c) => key(c.method, c.path))).toEqual(["GET /health", "POST /users/pow/challenge", "GET /collections", "GET /ai/quota"]);
   });
 
   for (const c of ROUTE_CASES) {

@@ -1,4 +1,5 @@
 import { pgEnum } from "drizzle-orm/pg-core";
+import { AI_JOB_STATUSES, QUOTA_FUNCTIONS } from "../contract/values";
 import {
   AUXILIARIES,
   GENDERS,
@@ -23,3 +24,7 @@ export const reflexiveCases = pgEnum("reflexive_cases", REFLEXIVES);
 export const governedCases = pgEnum("governed_cases", GOVERNED_CASES);
 export const prepositionCases = pgEnum("prep_case", PREPOSITION_CASES);
 export const wordOrders = pgEnum("word_order", WORD_ORDERS);
+
+// AI control (specs/ia-control.md): values shared with the contract
+export const aiQuotaFunctions = pgEnum("ai_quota_function", QUOTA_FUNCTIONS);
+export const aiJobStatuses = pgEnum("ai_job_status", AI_JOB_STATUSES);

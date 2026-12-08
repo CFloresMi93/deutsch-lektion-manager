@@ -772,11 +772,12 @@
   },
   {
     "id": "F095",
-    "passes": false,
+    "passes": true,
     "spec": "ia-control.md#AC-IA-01",
     "phase": "P4",
     "description": "Tras 100 respuestas de chat no cacheadas, la petición 101 del mismo usuario responde 429 QUOTA_EXCEEDED sin llamar a Gemini; otro usuario sigue pudiendo.",
-    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck",
+    "evalNote": "A nivel de módulo (aiQuota.reserve); la ruta POST /ai/chat llega en T051."
   },
   {
     "id": "F096",
@@ -788,7 +789,7 @@
   },
   {
     "id": "F097",
-    "passes": false,
+    "passes": true,
     "spec": "ia-control.md#AC-IA-03",
     "phase": "P4",
     "description": "GET /ai/quota devuelve la forma de ai-quota.json con los usos reales y resetsAt igual a la siguiente medianoche de America/Los_Angeles en UTC.",

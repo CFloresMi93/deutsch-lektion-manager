@@ -26,6 +26,7 @@ import {
   lexemeListSchema,
   enrichResultSchema,
   lexemeSchema,
+  aiQuotaSchema,
   collectionRowSchema,
   removedItemSchema,
   collectionSchema,
@@ -298,6 +299,19 @@ export const contractRoutes: ContractRoute[] = [
     responses: {
       200: { description: "Lexeme found", schema: successBody(lexemeSchema) },
       404: { description: "Lexeme not found", schema: errorBody(["NOT_FOUND"]) },
+      ...internalError,
+    },
+  }),
+  //#endregion
+  //#region AI
+  defineRoute({
+    method: "GET",
+    path: "/ai/quota",
+    summary: "The user's AI quotas of the current Pacific day, the next reset and whether AI is available (global brake)",
+    tag: "ai",
+    auth: true,
+    responses: {
+      200: { description: "Quota", schema: successBody(aiQuotaSchema) },
       ...internalError,
     },
   }),

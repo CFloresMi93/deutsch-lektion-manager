@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 8,
+  "iteration": 9,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T031",
+    "title": "Items de colecciones: leer, añadir y quitar sentidos",
+    "phase": "P3"
+  },
+  "iterationStartedAt": "2026-12-08T21:51:45.656Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "- **Resultado:** typecheck sin errores; 276 tests pasan, 0 fallan y 19 se saltan; el contrato está al día, y el smoke check y el escenario dan OK.\n- **Features:** F063 y F064 pasan a `true`. F062 sigue en `false` porque aún faltan rutas v2 en el contrato: se cerrará cuando la lista de rutas pendientes quede vacía, hacia T051.\nCada tarea que construya una ruta v2 tiene que quitarla de esa lista (`PENDING_V2_ROUTES`), o el test de ejemplos falla. La siguiente es T031: leer, añadir y quitar sentidos de una colección.",
   "head": "8c2154d3a453e214dc729a12665fd779a9640c40",
-  "updated": "2026-12-08T21:51:39.442Z"
+  "updated": "2026-12-08T21:51:45.656Z"
 }

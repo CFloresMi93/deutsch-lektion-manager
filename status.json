@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 14,
-  "mode": "eval",
+  "iteration": 15,
+  "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T036",
+    "title": "Tablas de IA, configuración y cuotas por usuario",
+    "phase": "P4"
+  },
+  "iterationStartedAt": "2026-12-08T22:33:08.375Z",
   "lastStatus": "EVAL_PASS",
   "lastSummary": "- **N012:** `api-v2.md` dice que escribir en una colección ajena da 404 `NOT_FOUND`. Hoy añadir sentidos responde `COLLECTION_NOT_FOUND` y quitar uno responde `COLLECTION_NOT_REMOVE` («Collection cannot be removed»), según tu respuesta a N006. Si la app de Unity mira el código, no coincidirá.\n- **N013:** el verbo «sein» nunca puede entrar en el diccionario. Al pedirlo, se devuelve el posesivo «sein», que ya está en la base, y no se pregunta a la IA.\nEl informe está en `docs/progreso/P3-20261208-2330/README.md`, sin capturas porque es una API sin interfaz. Subido a `dev`.",
   "head": "8f7fb090653dcc69fd489d6ed0b0e8dc55d5fed0",
-  "updated": "2026-12-08T22:32:59.041Z"
+  "updated": "2026-12-08T22:33:08.375Z"
 }

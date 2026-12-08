@@ -8,14 +8,10 @@
   "iteration": 5,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T027",
-    "title": "Esquema v2 y migración de corte",
-    "phase": "P3"
-  },
-  "iterationStartedAt": "2026-12-08T21:23:15.183Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "Un cambio que notarás: el enriquecimiento empezaba antes por un flash-lite y ahora empieza por un Flash, como piden las especificaciones.\nHay dos tests nuevos: uno comprueba el orden de modelos de cada función y otro falla si algún archivo fuera de `src/ai/` importa el cliente de Gemini. No cuenta el Gemini falso que usan los scripts sin red, porque solo lo simula (lo anoté como decisión D035). F082 y F105 pasan a `true`, y el trabajo está subido a `dev`.\nPasa todo: typecheck, los 242 tests, el contrato, el smoke y el escenario. Lo siguiente es la próxima tarea de P3 que asigne el bucle.",
-  "head": "3463109eaf253d62d03a2397515216db37df2844",
-  "updated": "2026-12-08T21:23:15.183Z"
+  "lastSummary": "T027 está terminada y subida a `dev` (commit `bda6a95`). Esquema v2 con lexemas y sentidos, y tres migraciones: la primera borra las tablas v1, la segunda crea las funciones de búsqueda y la tercera crea las tablas nuevas. La migración de corte vacía las colecciones v1, porque la especificación dice que no se migran datos; `users` y `api_keys` quedan intactas. `GET /collections/:id` devuelve ahora `{ collection, items }`, y `wordCount` cuenta los items.\nPasan las siete features de la tarea: typecheck sin errores, 229 tests OK, contrato al día, SMOKE OK y ESCENARIO OK. `GET /words/search` y `POST /words/enrich` quedan fuera del API hasta T032 y T034, como estaba previsto (D026); por eso F005 y F008 llevan una nota. Lo siguiente es T028: el servicio de guardado de lexemas y las semillas de test guardadas con él.",
+  "head": "bda6a95d040018cce16288612e8495c6a45cbeee",
+  "updated": "2026-12-08T21:34:06.366Z"
 }

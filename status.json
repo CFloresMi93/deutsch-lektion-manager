@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 18,
+  "iteration": 19,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T040",
+    "title": "Mantenimiento al arrancar y tamaño de la base de datos",
+    "phase": "P4"
+  },
+  "iterationStartedAt": "2026-12-08T22:55:30.508Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "Sigue abierta N009, tu decisión sobre la llamada nueva en `index.ts`. Si encolas un trabajo dentro de una transacción, hay que hacerlo después del commit; lo he dejado apuntado en `CLAUDE.md`. Las decisiones están en D071–D073.\nCola de trabajos (T039) terminada, con commit y push en `dev`.\nLo siguiente es T040: mantenimiento al arrancar y tamaño de la base de datos en `/status`.",
   "head": "931edec5af19e26fe8e13b5edf86266befc3adfd",
-  "updated": "2026-12-08T22:55:24.166Z"
+  "updated": "2026-12-08T22:55:30.508Z"
 }

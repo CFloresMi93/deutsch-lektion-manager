@@ -9,9 +9,9 @@
   "mode": "eval",
   "model": "opus",
   "task": null,
-  "iterationStartedAt": "2026-12-08T23:15:27.064Z",
-  "lastStatus": "TASK_DONE",
-  "lastSummary": "Los 10 tests nuevos de AC-CORR-04, 05 y 06 pasan con la forma de `override-ai.json`, y la suite completa también (465 OK, 9 saltados). El typecheck, el contrato, el smoke y el escenario dan OK. F109, F110 y F111 quedan en verde.\nUna decisión que conviene que sepas (D081): si un usuario solo tiene sentidos privados en una palabra, la respuesta dice que está corregida (`overridden: true`), como en el ejemplo `override-ai.json`. Al hacer `DELETE` vuelve a `false`, aunque se queden los sentidos privados que estén en colecciones.\nLa fase P4 está completa: es la última de sus 7 tareas. Commit `2c6f059` subido a `dev`.",
-  "head": "2c6f05945a2c7e0fcef7a45fa90c5052d0034da3",
-  "updated": "2026-12-08T23:15:27.064Z"
+  "iterationStartedAt": null,
+  "lastStatus": "EVAL_PASS",
+  "lastSummary": "- **Cuota gastada si falla el guardado:** si la IA responde bien pero luego falla el guardado, la unidad de «rehacer» no se devuelve. Hoy no conozco ninguna forma de provocarlo.\n- **Sentido privado tras quitar la corrección:** si un sentido privado se conserva por estar en una colección, sigue saliendo en tu diccionario aunque la palabra ya no figure como corregida.\nHe subido el informe y la entrada en `progress.md` a `dev` (`test: evaluate P4`). El script pasará `dev` a `main`; la siguiente es P5.",
+  "head": "0be86069bfc860826697483fe90774a0e491db55",
+  "updated": "2026-12-08T23:19:14.406Z"
 }

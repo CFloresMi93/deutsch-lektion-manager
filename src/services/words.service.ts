@@ -1,6 +1,5 @@
 import { db, runInTransaction } from "../lib/client";
 import { words, meanings } from "../db/models/words";
-import { collectionWords } from "../db/models/collections";
 import { nouns } from "../db/models/words_categories/nouns";
 import { verbs } from "../db/models/words_categories/verbs";
 import { adjectives } from "../db/models/words_categories/adjectives";
@@ -29,12 +28,6 @@ type WordType = WordInsert["type"];
 //#endregion
 
 class WordsService {
-  async insert(data: CompleteWordInsert | CompleteWordInsert[]) {
-    const rows = await this.insertRaw(data);
-    const rowsId = rows.map((r) => r.id);
-    return this.getCompleteWordsByIds(rowsId);
-  }
-
   async insertRaw(data: CompleteWordInsert | CompleteWordInsert[]) {
     return await runInTransaction(async () => {
       const convertDataArray = Array.isArray(data) ? data : [data];
@@ -359,21 +352,6 @@ class WordsService {
     if (matches.length === 0) return this.buildResponse([]);
 
     return this.getCompleteWordsByIds(matches.map((m) => m.id));
-  }
-
-  async getWordsByCollections(collectionsIds: string[]) {
-    if (!collectionsIds || collectionsIds.length === 0) {
-      return this.buildResponse([]);
-    }
-
-    const rows = await db
-      .selectDistinct({ wordId: collectionWords.wordId })
-      .from(collectionWords)
-      .where(inArray(collectionWords.collectionId, collectionsIds));
-
-    if (rows.length === 0) return this.buildResponse([]);
-
-    return this.getCompleteWordsByIds(rows.map((r) => r.wordId));
   }
 }
 

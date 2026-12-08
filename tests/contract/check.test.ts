@@ -82,9 +82,7 @@ describe("contract --check", () => {
     expect(diffContracts(expected, actual)).toEqual([
       "components.schemas.CollectionWord: differs",
       "GET /collections: uses changed schema CollectionSummary",
-      "DELETE /collections/erase-word: uses changed schema CollectionWord",
       "POST /collections/{id}/save: uses changed schema CollectionSummary",
-      "POST /collections/{id}/words: uses changed schema CollectionWord",
     ]);
 
     // Noun is used through GroupedWords, and GroupedWords through WordEnrichment.
@@ -92,7 +90,7 @@ describe("contract --check", () => {
     nounChanged.components.schemas.Noun.properties.extra = { type: "string" };
     const lines = diffContracts(expected, nounChanged);
     expect(lines[0]).toBe("components.schemas.Noun: differs");
-    for (const route of ["POST /words", "GET /words/by-ids", "GET /words/exact", "GET /words/by-collections"]) {
+    for (const route of ["POST /words/enrich"]) {
       expect(lines.some((line) => line.startsWith(`${route}: uses changed schema`))).toBe(true);
     }
     expect(lines.some((line) => line.startsWith("GET /collections"))).toBe(false);

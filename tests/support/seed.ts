@@ -39,8 +39,13 @@ export async function createCollection(
 ) {
   const [collection] = await db.insert(collections).values({ userId, name, description }).returning();
   if (!collection) throw new Error("test collection not created");
-  if (wordIds.length) {
-    await db.insert(collectionWords).values(wordIds.map((wordId) => ({ collectionId: collection.id, wordId })));
-  }
+  await addWordsToCollection(collection.id, wordIds);
   return collection;
+}
+
+/** Links word ids to an existing collection (the v1 add-word route is retired). */
+export async function addWordsToCollection(collectionId: string, wordIds: string[]) {
+  if (wordIds.length) {
+    await db.insert(collectionWords).values(wordIds.map((wordId) => ({ collectionId, wordId })));
+  }
 }

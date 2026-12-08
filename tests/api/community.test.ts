@@ -167,10 +167,6 @@ describe("GET /collections/community: listing and search", () => {
     expect(status).toBe(200);
     expect(body.data).toHaveProperty("items");
     expect(body.data).toHaveProperty("total");
-
-    // Static sibling routes keep working too
-    const search = await apiRequest("/collections/search?name=okto", { headers: anna.headers });
-    expect(search.status).toBe(200);
   });
 });
 

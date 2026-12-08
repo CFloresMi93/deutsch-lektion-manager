@@ -7,10 +7,29 @@ import usersRouter from "./routers/users.router";
 import collectionsRouter from "./routers/collections.router";
 import wordsRouter from "./routers/words.router";
 import wordEnrichmentRouter from "./routers/word-enrichment.router";
-import aiRouter from "./routers/ai.router";
 import statusRouter from "./routers/status.router";
 
 export const app = new Hono();
+
+// v1 routes retired by specs/api-v2.md. They are gone from the routers, but two
+// of them would otherwise reach `/collections/:id` (400 for a non-UUID id), so
+// all nine answer the plain 404 explicitly, before auth and validation.
+const RETIRED_ROUTES: ReadonlyArray<readonly [method: string, path: RegExp]> = [
+  ["POST", /^\/collections\/[^/]+\/words$/],
+  ["DELETE", /^\/collections\/erase-word$/],
+  ["GET", /^\/collections\/search$/],
+  ["GET", /^\/words\/by-collections$/],
+  ["GET", /^\/words\/by-ids$/],
+  ["GET", /^\/words\/exact$/],
+  ["POST", /^\/words$/],
+  ["POST", /^\/words\/raw$/],
+  ["POST", /^\/ai\/enrich-word$/],
+];
+
+app.use(async (c, next) => {
+  const retired = RETIRED_ROUTES.some(([method, path]) => method === c.req.method && path.test(c.req.path));
+  return retired ? c.notFound() : next();
+});
 
 app.get("/health", (c) => c.json({ status: "ok" }, HTTP_STATUS.OK));
 
@@ -20,7 +39,6 @@ app.route("/users", usersRouter);
 app.route("/collections", collectionsRouter);
 app.route("/words", wordsRouter);
 app.route("/words", wordEnrichmentRouter);
-app.route("/ai", aiRouter);
 
 app.notFound((c) => c.json({ message: "Route not found" }, HTTP_STATUS.NOT_FOUND));
 

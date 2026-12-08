@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { apiRequest } from "../support/contract-request";
 import { useFreshDatabase } from "../support/pglite-client";
 import { createUserWithApiKey } from "../support/auth";
-import { DEFAULT_GEMINI_OUTPUT, fakeGemini } from "../support/fake-gemini";
+import { fakeGemini } from "../support/fake-gemini";
 
 let headers: Record<string, string>;
 
@@ -21,26 +21,15 @@ const post = (path: string, body: unknown, extra: Record<string, string> = heade
   });
 
 describe("AC-PRUEBAS-08: enrichment uses the fake Gemini", () => {
-  test("POST /ai/enrich-word returns the fake output with one call", async () => {
-    const res = await post("/ai/enrich-word", { word: "warten", context: "Ich warte auf dich" });
-    expect(res.status).toBe(200);
-    const body = (await res.json()) as any;
-    expect(body.message).toBe("Word enriched successfully");
-    expect(body.data).toEqual(DEFAULT_GEMINI_OUTPUT);
-
-    expect(fakeGemini.calls).toHaveLength(1);
-    const call = fakeGemini.calls[0]!;
-    expect(String(call.contents)).toContain("warten");
-    expect(String(call.contents)).toContain("Ich warte auf dich");
-    expect(fakeGemini.realRequests).toBe(0);
-  });
-
   test("POST /words/enrich stores the fake output and answers from the DB afterwards", async () => {
-    const res = await post("/words/enrich", { word: "warten" });
+    const res = await post("/words/enrich", { word: "warten", context: "Ich warte auf dich" });
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
     expect(body.data.source).toBe("ai");
     expect(fakeGemini.calls).toHaveLength(1);
+    const call = String(fakeGemini.calls[0]!.contents);
+    expect(call).toContain("warten");
+    expect(call).toContain("Ich warte auf dich");
 
     const verb = body.data.words.verbs.find((w: any) => w.word === "warten");
     const noun = body.data.words.nouns.find((w: any) => w.word === "Warten");
@@ -70,20 +59,20 @@ describe("AC-PRUEBAS-08: enrichment uses the fake Gemini", () => {
     fakeGemini.respondWith(({ contents }) => ({
       entries: [{
         type: "adverb",
-        wordData: { word: String(contents).includes("doch") ? "doch" : "mal", meanings: ["sí"] },
+        wordData: { word: ["doch", "mal", "ja"].find((w) => String(contents).includes(`"${w}"`)) ?? "?", meanings: ["sí"] },
         nounData: null, verbData: null, adjectiveData: null, conjunctionData: null, prepositionData: null,
       }],
     }));
-    await post("/ai/enrich-word", { word: "doch" });
-    await post("/ai/enrich-word", { word: "mal" });
     await post("/words/enrich", { word: "doch" });
+    await post("/words/enrich", { word: "mal" });
+    await post("/words/enrich", { word: "ja" });
     expect(fakeGemini.calls).toHaveLength(3);
   });
 
   test("validation and auth errors never reach Gemini", async () => {
-    expect((await post("/ai/enrich-word", { context: "no word" })).status).toBe(400);
+    expect((await post("/words/enrich", { context: "no word" })).status).toBe(400);
     expect((await post("/words/enrich", { word: 42 })).status).toBe(400);
-    expect((await post("/ai/enrich-word", { word: "warten" }, {})).status).toBe(401);
+    expect((await post("/words/enrich", { word: "warten" }, {})).status).toBe(401);
     expect(fakeGemini.calls).toHaveLength(0);
   });
 });

@@ -174,17 +174,6 @@ class CollectionsService {
     return row;
   }
 
-  async getByName(name: string) {
-    const cleanName = name.trim();
-
-    if (!cleanName) return [];
-
-    return await db
-      .select()
-      .from(collections)
-      .where(ilike(collections.name, `%${cleanName}%`));
-  }
-
   /**
    * Collections of other users (saved ones included), newest first, filtered by
    * `q` on name or description (case-insensitive, contains) and paged.
@@ -225,78 +214,6 @@ class CollectionsService {
 
       return { items, total: Number(totalRow?.total ?? 0) };
     });
-  }
-
-  async associateWordToCollection(
-    userId: string,
-    collectionId: string,
-    wordId: string | string[],
-  ) {
-    // Ownership check first so one user can't seed words into another
-    // user's collection
-    const collection = await db.query.collections.findFirst({
-      where: and(eq(collections.id, collectionId), eq(collections.userId, userId)),
-    });
-
-    if (!collection)
-      throw new CollectionError(
-        "Collection not found",
-        HTTP_STATUS.NOT_FOUND,
-        "COLLECTION_NOT_FOUND",
-      );
-
-    const row = await db
-      .insert(collectionWords)
-      .values(
-        Array.isArray(wordId)
-          ? wordId.map((id) => ({ collectionId, wordId: id }))
-          : [{ collectionId, wordId }],
-      )
-      .returning();
-
-    if (!row || row.length === 0)
-      throw new CollectionError(
-        "Word/s not associated to collection",
-        HTTP_STATUS.SERVICE_UNAVAILABLE,
-        "WORDS_NOT_ASSCOAITED_COLLECTION",
-      );
-
-    return row;
-  }
-
-  async eraseWordFromCollection(userId: string, collectionId: string, wordId: string) {
-    // Ownership check first so one user can't remove words from another
-    // user's collection. Same 404 as DELETE /collections/:id for a foreign
-    // or missing collection.
-    const collection = await db.query.collections.findFirst({
-      where: and(eq(collections.id, collectionId), eq(collections.userId, userId)),
-    });
-
-    if (!collection)
-      throw new CollectionError(
-        "Collection cannot be removed",
-        HTTP_STATUS.NOT_FOUND,
-        "COLLECTION_NOT_REMOVE",
-      );
-
-    const rows = await db
-      .delete(collectionWords)
-      .where(
-        and(
-          eq(collectionWords.collectionId, collectionId),
-          eq(collectionWords.wordId, wordId),
-        ),
-      )
-      .returning();
-
-    if (rows.length === 0)
-      throw new CollectionError(
-        "Word not found in collection",
-        HTTP_STATUS.NOT_FOUND,
-        "WORD_NOT_IN_COLLECTION",
-      );
-
-    return rows;
   }
 
   /**

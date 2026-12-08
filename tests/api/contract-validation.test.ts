@@ -39,7 +39,7 @@ describe("AC-CONTRATO-04: API responses are validated against the contract", () 
   });
 
   test("static routes win over /:id routes, and the query string is ignored", () => {
-    expect(findContractRoute("DELETE", "/collections/erase-word").path).toBe("/collections/erase-word");
+    expect(findContractRoute("GET", "/collections/community").path).toBe("/collections/community");
     expect(findContractRoute("DELETE", "/collections/abc").path).toBe("/collections/:id");
     expect(findContractRoute("GET", "/words/search?q=bahn").path).toBe("/words/search");
   });

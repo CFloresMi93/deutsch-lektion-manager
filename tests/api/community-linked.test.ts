@@ -70,21 +70,15 @@ describe("AC-COM-09: a linked collection reads up to date", () => {
     expect(before.status).toBe(200);
     expect(before.body.data.words.map((w: any) => w.word)).toEqual(["Bahnhof"]);
 
-    // Bruno adds two words through the API
-    const added = await send(bruno, "POST", `/collections/${col.id}/words`, {
-      wordId: [ids.get("fahren")!, ids.get("Fenster")!],
-    });
-    expect(added.status).toBe(201);
+    // Bruno adds two words (the v1 add-word route is retired; the link must read live)
+    await db.insert(collectionWords).values(
+      ["fahren", "Fenster"].map((w) => ({ collectionId: col.id, wordId: ids.get(w)! })),
+    );
 
     const after = await send(anna, "GET", `/collections/${col.id}`);
     expect(after.status).toBe(200);
     expect(after.body.data).toMatchObject({ id: col.id, userId: bruno.user.id, owner: false });
     expect(after.body.data.words.map((w: any) => w.word).sort()).toEqual(["Bahnhof", "Fenster", "fahren"]);
-
-    const grouped = await send(anna, "GET", `/words/by-collections?ids=${col.id}`);
-    expect(grouped.status).toBe(200);
-    expect(grouped.body.data.nouns.map((w: any) => w.word).sort()).toEqual(["Bahnhof", "Fenster"]);
-    expect(grouped.body.data.verbs.map((w: any) => w.word)).toEqual(["fahren"]);
 
     // GET /collections shows the new count, and the link was not recreated
     const mine = await send(anna, "GET", "/collections");
@@ -95,11 +89,9 @@ describe("AC-COM-09: a linked collection reads up to date", () => {
   test("a word Bruno erases disappears from Anna's view too", async () => {
     const col = await linkedCollection("Haus", ["Fenster", "gut"]);
 
-    const erased = await send(bruno, "DELETE", "/collections/erase-word", {
-      collectionId: col.id,
-      wordId: ids.get("gut")!,
-    });
-    expect(erased.status).toBe(200);
+    await db
+      .delete(collectionWords)
+      .where(and(eq(collectionWords.collectionId, col.id), eq(collectionWords.wordId, ids.get("gut")!)));
 
     const after = await send(anna, "GET", `/collections/${col.id}`);
     expect(after.body.data.words.map((w: any) => w.word)).toEqual(["Fenster"]);
@@ -107,7 +99,7 @@ describe("AC-COM-09: a linked collection reads up to date", () => {
 });
 
 describe("AC-COM-10: Anna cannot edit a linked collection", () => {
-  test("PATCH, DELETE, POST words and erase-word answer 404 and change nothing", async () => {
+  test("PATCH and DELETE answer 404 and change nothing", async () => {
     const col = await linkedCollection("Nur lesen", ["gut", "Fenster"]);
     const rowBefore = await collectionRow(col.id);
     const wordsBefore = await wordIdsIn(col.id);
@@ -115,19 +107,6 @@ describe("AC-COM-10: Anna cannot edit a linked collection", () => {
     const patch = await send(anna, "PATCH", `/collections/${col.id}`, { name: "Mine now", description: null });
     expect(patch.status).toBe(404);
     expect(patch.body.code).toBe("COLLECTION_NOT_UPDATED");
-
-    const addWords = await send(anna, "POST", `/collections/${col.id}/words`, {
-      wordId: [ids.get("Bahnhof")!],
-    });
-    expect(addWords.status).toBe(404);
-    expect(addWords.body.code).toBe("COLLECTION_NOT_FOUND");
-
-    const erase = await send(anna, "DELETE", "/collections/erase-word", {
-      collectionId: col.id,
-      wordId: ids.get("gut")!,
-    });
-    expect(erase.status).toBe(404);
-    expect(erase.body.code).toBe("COLLECTION_NOT_REMOVE");
 
     const del = await send(anna, "DELETE", `/collections/${col.id}`);
     expect(del.status).toBe(404);

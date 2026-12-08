@@ -27,8 +27,7 @@ describe("offline scripts", () => {
       "OK    login de anna",
       "OK    crear colección",
       "OK    añadir palabras",
-      "OK    leer palabras por colecciones",
-      "OK    borrar una palabra",
+      "OK    leer la colección con sus palabras",
     ]) {
       expect(out).toContain(step);
     }

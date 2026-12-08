@@ -486,3 +486,22 @@
 ### Notas para la siguiente iteración
 - Empieza por T023 (retirar rutas v1). T024, T025 y T026 son piezas puras independientes; T027 es el corte grande (migración v2): genera la migración con drizzle-kit y prueba la ruta v1→v2 sobre PGlite.
 - `drizzle.config.ts` importa `env.ts`: pon `ENV=PROD DATABASE_URL=postgres://test@127.0.0.1:1/test GEMINI_API_KEY=test` para `bun run db:generate`.
+
+## 2026-12-08 — Iteración 1 (build T023)
+
+### Cambios
+- Retiradas las nueve rutas v1 de `specs/api-v2.md`: fuera de los routers (`ai.router.ts` y `ai.controller.ts` borrados; `words.router.ts` solo con `GET /words/search`; `collections.router.ts` sin `/search`, `/:id/words` ni `/erase-word`), del contrato (`src/contract/routes.ts`, y `WordRow`/`WordAnalysis` de `schemas.ts`) y de `contract/openapi.json`.
+- Quitado el código que solo usaban ellas: `wordsService.insert`/`getWordsByCollections`, `collectionsService.getByName`/`associateWordToCollection`/`eraseWordFromCollection`, sus métodos de controller y sus validadores. `aiService`, `insertRaw`, `getWordByExact` y `getCompleteWordsByIds` siguen (los usa `/words/enrich` y los seeds).
+- `src/app.ts`: middleware con la lista `RETIRED_ROUTES` que responde 404 «Route not found» (D028); sin él, `erase-word` y `search` caían en `/collections/:id` con 400.
+- Tests: nuevo `tests/api/retired-routes.test.ts` (F093). Adaptados `route-cases.ts`, `ai.test.ts` (todo por `/words/enrich`), `collections-ownership`, `community-linked` (las altas/bajas de palabras van directas a la base), `community`, `contract-validation`, `contract/check`, `contract/security` (10 rutas protegidas), `malformed-json` (6 rutas JSON) y `contract/grouped-words` (ahora sobre `WordEnrichment`).
+- Escenario: «añadir palabras» siembra en la base (`addWordsToCollection` en `tests/support/seed.ts`), «leer la colección con sus palabras» usa `GET /collections/:id`, y sale «borrar una palabra» (D029; vuelve con el escenario v2).
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 171 OK; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F093 pasa a `true`.
+
+### Needs Carlos
+- Siguen abiertos N008, N009, N010 y N011.
+
+### Notas para la siguiente iteración
+- Las tablas v1 siguen hasta T027. Las rutas v1 que quedan: `GET /words/search`, `POST /words/enrich` y las de colecciones/comunidad.

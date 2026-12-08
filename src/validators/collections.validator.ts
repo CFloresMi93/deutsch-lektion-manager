@@ -19,18 +19,6 @@ export const collectionIdParamSchema = z.object({
   id: z.uuid(),
 });
 
-export const collectionNameQuerySchema = z.object({
-  name: z.string().min(1),
-});
-
-export const associateWordsSchema = z.object({
-  wordId: z.union([z.uuid(), z.array(z.uuid()).min(1)]),
-});
-
-export const eraseWordFromCollectionSchema = z.object({
-  collectionId: z.uuid(),
-  wordId: z.uuid()
-})
 export const COMMUNITY_DEFAULT_LIMIT = 20;
 export const COMMUNITY_MAX_LIMIT = 50;
 

@@ -3,7 +3,7 @@
 // (app.request) and prints OK/FALLO per step. Exits 0 only if every step passes.
 import { call } from "./support/offline-app";
 import { createUser } from "../tests/support/auth";
-import { seedWords } from "../tests/support/seed";
+import { addWordsToCollection, seedWords } from "../tests/support/seed";
 import { SEED_WORDS } from "../tests/fixtures/words";
 
 type Ctx = Record<string, any>;
@@ -24,10 +24,6 @@ function expectStatus(res: { status: number; body: any }, expected: number) {
   if (res.status !== expected) {
     throw new Error(`HTTP ${res.status} (esperado ${expected}): ${JSON.stringify(res.body)}`);
   }
-}
-
-function wordsOf(data: Record<string, Array<{ word: string }>>) {
-  return Object.values(data).flat().map((w) => w.word).sort();
 }
 
 await step("sembrar dos usuarios y palabras de todos los tipos", async () => {
@@ -62,18 +58,15 @@ await step("crear colección", async () => {
 const WORDS = ["Bahnhof", "Straßenbahn", "fahren", "mit", "schnell", "heute"];
 
 await step("añadir palabras", async () => {
-  const res = await call("POST", `/collections/${ctx.collectionId}/words`, {
-    headers: ctx.annaHeaders,
-    body: { wordId: WORDS.map((w) => ctx.ids.get(w)) },
-  });
-  expectStatus(res, 201);
+  // Seeded directly: the v1 add-word route is retired and the v2 one arrives with the sense model
+  await addWordsToCollection(ctx.collectionId, WORDS.map((w) => ctx.ids.get(w)));
   return `${WORDS.length} palabras`;
 });
 
-await step("leer palabras por colecciones", async () => {
-  const res = await call("GET", `/words/by-collections?ids=${ctx.collectionId}`, { headers: ctx.annaHeaders });
+await step("leer la colección con sus palabras", async () => {
+  const res = await call("GET", `/collections/${ctx.collectionId}`, { headers: ctx.annaHeaders });
   expectStatus(res, 200);
-  const got = wordsOf(res.body.data);
+  const got = res.body.data.words.map((w: { word: string }) => w.word).sort();
   const want = [...WORDS].sort();
   if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`palabras ${got.join(", ")}`);
   return got.join(", ");
@@ -85,19 +78,6 @@ await step("la colección de un usuario no aparece como propia del otro", async 
   if (res.body.data.some((c: any) => c.id === ctx.collectionId)) {
     throw new Error("Ben ve la colección de Anna como suya");
   }
-});
-
-await step("borrar una palabra", async () => {
-  const res = await call("DELETE", "/collections/erase-word", {
-    headers: ctx.annaHeaders,
-    body: { collectionId: ctx.collectionId, wordId: ctx.ids.get("heute") },
-  });
-  expectStatus(res, 200);
-  const after = await call("GET", `/words/by-collections?ids=${ctx.collectionId}`, { headers: ctx.annaHeaders });
-  expectStatus(after, 200);
-  const got = wordsOf(after.body.data);
-  if (got.includes("heute") || got.length !== WORDS.length - 1) throw new Error(`quedan ${got.join(", ")}`);
-  return `quedan ${got.length}`;
 });
 
 // P2 demo (community): Ben finds Anna's collection, links it, sees it with

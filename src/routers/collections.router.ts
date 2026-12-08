@@ -2,12 +2,9 @@ import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { collectionsController } from "../controllers/collections.controller";
 import {
-  associateWordsSchema,
   collectionIdParamSchema,
-  collectionNameQuerySchema,
   communityQuerySchema,
   createCollectionSchema,
-  eraseWordFromCollectionSchema,
   updateCollectionSchema,
 } from "../validators/collections.validator";
 import { authGuard } from "../middlewares/auth.middleware";
@@ -21,22 +18,9 @@ router.post("/", zValidator("json", createCollectionSchema), collectionsControll
 router.get("/", collectionsController.getMine);
 
 router.get(
-  "/search",
-  zValidator("query", collectionNameQuerySchema),
-  collectionsController.getByName,
-);
-
-router.get(
   "/community",
   zValidator("query", communityQuerySchema),
   collectionsController.getCommunity,
-);
-
-router.post(
-  "/:id/words",
-  zValidator("param", collectionIdParamSchema),
-  zValidator("json", associateWordsSchema),
-  collectionsController.associateWords,
 );
 
 router.post(
@@ -64,12 +48,6 @@ router.patch(
   zValidator("json", updateCollectionSchema),
   collectionsController.updateById,
 );
-
-router.delete(
-  "/erase-word",
-  zValidator("json", eraseWordFromCollectionSchema),
-  collectionsController.eraseWordFromCollection
-)
 
 router.delete(
   "/:id",

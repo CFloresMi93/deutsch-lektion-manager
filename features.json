@@ -754,7 +754,7 @@
   },
   {
     "id": "F093",
-    "passes": false,
+    "passes": true,
     "spec": "diccionario-colecciones.md#AC-DICC-10",
     "phase": "P3",
     "description": "Las nueve rutas retiradas de specs/api-v2.md responden 404 y no están en el contrato.",

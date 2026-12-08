@@ -3,14 +3,11 @@
 // Used by the OpenAPI generator (scripts/contract.ts) and by the tests; the
 // server never serves it.
 import { z } from "zod";
-import { WordInputSchema, WordOutputSchema } from "../validators/ai.validators";
+import { WordInputSchema } from "../validators/ai.validators";
 import {
-  associateWordsSchema,
   collectionIdParamSchema,
-  collectionNameQuerySchema,
   communityQuerySchema,
   createCollectionSchema,
-  eraseWordFromCollectionSchema,
   updateCollectionSchema,
 } from "../validators/collections.validator";
 import { statusQuerySchema } from "../validators/status.validator";
@@ -19,23 +16,15 @@ import {
   loginSchema,
   updateUserSchema,
 } from "../validators/users.validator";
-import {
-  getByCollectionIdsSchema,
-  insertWordsSchema,
-  wordExactQuerySchema,
-  wordIdsQuerySchema,
-  wordSearchQuerySchema,
-} from "../validators/words.validator";
+import { wordSearchQuerySchema } from "../validators/words.validator";
 import {
   authResultSchema,
   collectionDetailSchema,
   collectionRowSchema,
   collectionSummarySchema,
-  collectionWordRowSchema,
   communityPageSchema,
   savedLinkSchema,
   errorBody,
-  groupedWordsSchema,
   healthBody,
   messageBody,
   powChallengeSchema,
@@ -44,7 +33,6 @@ import {
   userSchema,
   validationErrorBody,
   wordEnrichmentSchema,
-  wordRowSchema,
   wordSearchResultSchema,
 } from "./schemas";
 
@@ -264,21 +252,6 @@ export const contractRoutes: ContractRoute[] = [
   }),
   defineRoute({
     method: "GET",
-    path: "/collections/search",
-    summary: "Search collections of every user by name (contains, case-insensitive)",
-    tag: "collections",
-    auth: true,
-    request: { query: collectionNameQuerySchema },
-    responses: {
-      200: {
-        description: "Collections retrieved",
-        schema: successBody(z.array(collectionRowSchema)),
-      },
-      ...internalError,
-    },
-  }),
-  defineRoute({
-    method: "GET",
     path: "/collections/community",
     summary: "Other users' collections, newest first, searchable by name or description, paged",
     tag: "collections",
@@ -288,30 +261,6 @@ export const contractRoutes: ContractRoute[] = [
       200: {
         description: "Page of community collections",
         schema: successBody(communityPageSchema),
-      },
-      ...internalError,
-    },
-  }),
-  defineRoute({
-    method: "POST",
-    path: "/collections/:id/words",
-    summary: "Add one or more words to an own collection",
-    tag: "collections",
-    auth: true,
-    request: { params: collectionIdParamSchema, json: associateWordsSchema },
-    responses: {
-      201: {
-        description: "Words added",
-        schema: successBody(z.array(collectionWordRowSchema)),
-      },
-      404: {
-        description: "Collection not found, or owned by another user",
-        schema: errorBody(["COLLECTION_NOT_FOUND"]),
-      },
-      ...duplicateRecord,
-      503: {
-        description: "Words cannot be added",
-        schema: errorBody(["WORDS_NOT_ASSCOAITED_COLLECTION"]),
       },
       ...internalError,
     },
@@ -383,26 +332,6 @@ export const contractRoutes: ContractRoute[] = [
   }),
   defineRoute({
     method: "DELETE",
-    path: "/collections/erase-word",
-    summary: "Remove a word from an own collection (the removed row)",
-    tag: "collections",
-    auth: true,
-    request: { json: eraseWordFromCollectionSchema },
-    responses: {
-      200: {
-        description: "Word removed",
-        schema: successBody(z.array(collectionWordRowSchema)),
-      },
-      404: {
-        description:
-          "Collection not found or owned by another user (COLLECTION_NOT_REMOVE), or the word is not in the collection (WORD_NOT_IN_COLLECTION)",
-        schema: errorBody(["COLLECTION_NOT_REMOVE", "WORD_NOT_IN_COLLECTION"]),
-      },
-      ...internalError,
-    },
-  }),
-  defineRoute({
-    method: "DELETE",
     path: "/collections/:id",
     summary: "Delete an own collection",
     tag: "collections",
@@ -421,44 +350,6 @@ export const contractRoutes: ContractRoute[] = [
 
   //#region words (all protected)
   defineRoute({
-    method: "POST",
-    path: "/words",
-    summary: "Insert words (existing word + type pairs are skipped); complete words grouped by type",
-    tag: "words",
-    auth: true,
-    request: { json: insertWordsSchema },
-    responses: {
-      201: { description: "Words created", schema: successBody(groupedWordsSchema) },
-      ...duplicateRecord,
-      ...internalError,
-    },
-  }),
-  defineRoute({
-    method: "POST",
-    path: "/words/raw",
-    summary: "Insert words (existing word + type pairs are skipped); plain word rows",
-    tag: "words",
-    auth: true,
-    request: { json: insertWordsSchema },
-    responses: {
-      201: { description: "Words created", schema: successBody(z.array(wordRowSchema)) },
-      ...duplicateRecord,
-      ...internalError,
-    },
-  }),
-  defineRoute({
-    method: "GET",
-    path: "/words/by-ids",
-    summary: "Complete words by id (comma-separated), grouped by type",
-    tag: "words",
-    auth: true,
-    request: { query: wordIdsQuerySchema },
-    responses: {
-      200: { description: "Words retrieved", schema: successBody(groupedWordsSchema) },
-      ...internalError,
-    },
-  }),
-  defineRoute({
     method: "GET",
     path: "/words/search",
     summary: "Words containing the query, by relevance (empty under 2 characters)",
@@ -470,30 +361,6 @@ export const contractRoutes: ContractRoute[] = [
         description: "Search results",
         schema: successBody(z.array(wordSearchResultSchema)),
       },
-      ...internalError,
-    },
-  }),
-  defineRoute({
-    method: "GET",
-    path: "/words/exact",
-    summary: "Complete words whose German form or a meaning equals the query, grouped by type",
-    tag: "words",
-    auth: true,
-    request: { query: wordExactQuerySchema },
-    responses: {
-      200: { description: "Words retrieved", schema: successBody(groupedWordsSchema) },
-      ...internalError,
-    },
-  }),
-  defineRoute({
-    method: "GET",
-    path: "/words/by-collections",
-    summary: "Complete words of the given collections (comma-separated ids), grouped by type",
-    tag: "words",
-    auth: true,
-    request: { query: getByCollectionIdsSchema },
-    responses: {
-      200: { description: "Words retrieved", schema: successBody(groupedWordsSchema) },
       ...internalError,
     },
   }),
@@ -516,18 +383,4 @@ export const contractRoutes: ContractRoute[] = [
   }),
   //#endregion
 
-  //#region ai
-  defineRoute({
-    method: "POST",
-    path: "/ai/enrich-word",
-    summary: "Analyse a word with Gemini without storing anything",
-    tag: "ai",
-    auth: true,
-    request: { json: WordInputSchema },
-    responses: {
-      200: { description: "Word enriched", schema: successBody(WordOutputSchema) },
-      ...internalError,
-    },
-  }),
-  //#endregion
 ];

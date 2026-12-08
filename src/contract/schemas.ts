@@ -2,7 +2,6 @@
 // dates are ISO strings). They describe the real responses; never change a
 // response to fit a schema here.
 import { z } from "zod";
-import { WordOutputSchema } from "../validators/ai.validators";
 
 /** `{ message, data }`: every successful response except `GET /health`. */
 export const successBody = <T extends z.ZodType>(data: T) =>
@@ -161,13 +160,6 @@ export const groupedWordsSchema = z.strictObject({
   unknown: z.array(plainWordSchema),
 });
 
-/** A `words` table row (POST /words/raw). */
-export const wordRowSchema = z.strictObject({
-  id: z.uuid(),
-  word: z.string(),
-  type: wordTypeSchema,
-});
-
 /** GET /words/search item. */
 export const wordSearchResultSchema = z.strictObject({
   id: z.uuid(),
@@ -279,7 +271,6 @@ const named: Record<string, z.ZodType> = {
   Conjunction: conjunctionSchema,
   PlainWord: plainWordSchema,
   GroupedWords: groupedWordsSchema,
-  WordRow: wordRowSchema,
   WordSearchResult: wordSearchResultSchema,
   WordEnrichment: wordEnrichmentSchema,
   Collection: collectionRowSchema,
@@ -289,8 +280,6 @@ const named: Record<string, z.ZodType> = {
   CommunityCollection: communityCollectionSchema,
   CommunityPage: communityPageSchema,
   SavedLink: savedLinkSchema,
-  // POST /ai/enrich-word: the Gemini analysis exactly as validated
-  WordAnalysis: WordOutputSchema,
 };
 
 for (const [id, schema] of Object.entries(named)) contractSchemas.add(schema, { id });

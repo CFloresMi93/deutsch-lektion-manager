@@ -24,7 +24,7 @@ const bodies: Array<[string, string]> = [
 
 describe("F048: empty or malformed JSON body answers 400", () => {
   test("every route with a json validator is covered", () => {
-    expect(jsonRoutes.length).toBeGreaterThanOrEqual(11);
+    expect(jsonRoutes.length).toBeGreaterThanOrEqual(6);
   });
 
   for (const route of jsonRoutes) {

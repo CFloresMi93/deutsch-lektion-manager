@@ -621,12 +621,12 @@
     },
     {
       "id": "T023",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [],
       "features": [
         "F093"
       ],
-      "result": "",
+      "result": "Quitadas del router, del contrato y de los tests las nueve rutas (y el código que solo ellas usaban: ai.router/controller, métodos de words y collections, validadores). tests/api/retired-routes.test.ts comprueba 404 «Route not found» y que no están en el contrato ni en app.routes. typecheck 0; bun test 171 OK; contract --check al día; ./init.sh SMOKE OK; escenario OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P3",
@@ -1458,6 +1458,18 @@
       "date": "2026-12-08",
       "task": "T039",
       "text": "El trabajador de la cola y el mantenimiento arrancan con una única llamada añadida a index.ts después de las migraciones: specs/01-architecture.md dice que index.ts «no cambia», pero specs/ia-control.md pide arrancarlos al iniciar el servidor; un arranque perezoso en la primera petición despertaría Neon también con /health. Apuntado como N009."
+    },
+    {
+      "id": "D028",
+      "date": "2026-12-08",
+      "task": "T023",
+      "text": "Las nueve rutas v1 retiradas se responden con un 404 «Route not found» explícito desde un middleware en src/app.ts (lista RETIRED_ROUTES, método + patrón). Sin él, DELETE /collections/erase-word y GET /collections/search caerían en /collections/:id y darían 400 de validación. Los middlewares no cuentan en app.routes, así que no reaparecen como rutas."
+    },
+    {
+      "id": "D029",
+      "date": "2026-12-08",
+      "task": "T023",
+      "text": "Hasta que llegue la ruta v2 de añadir sentidos, el escenario automático y los tests que necesitaban añadir o quitar palabras de una colección lo hacen directamente en la base (tests/support/seed.ts addWordsToCollection) y leen con GET /collections/:id. El paso «borrar una palabra» sale del escenario; vuelve con el escenario v2 (AC-DICC-11)."
     }
   ],
   "pending": [

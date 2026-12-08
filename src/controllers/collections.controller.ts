@@ -2,12 +2,9 @@ import { HTTP_STATUS } from "../lib/appError";
 import { handleControllerError } from "../lib/controllerError";
 import type { AppContext } from "../lib/appContext";
 import type {
-  associateWordsSchema,
   collectionIdParamSchema,
-  collectionNameQuerySchema,
   communityQuerySchema,
   createCollectionSchema,
-  eraseWordFromCollectionSchema,
   updateCollectionSchema,
 } from "../validators/collections.validator";
 import { collectionsService } from "../services/collections.service";
@@ -95,16 +92,6 @@ class CollectionsController {
     }
   }
 
-  async getByName(c: AppContext<{ query: typeof collectionNameQuerySchema }>) {
-    const { name } = c.req.valid("query");
-    const collections = await collectionsService.getByName(name);
-
-    return c.json(
-      { message: "Collections retrieved successfully", data: collections },
-      HTTP_STATUS.OK,
-    );
-  }
-
   async updateById(
     c: AppContext<{
       param: typeof collectionIdParamSchema;
@@ -139,62 +126,6 @@ class CollectionsController {
       );
     } catch (error) {
       return handleControllerError(c, error, "Collection cannot be deleted");
-    }
-  }
-
-  async associateWords(
-    c: AppContext<{
-      param: typeof collectionIdParamSchema;
-      json: typeof associateWordsSchema;
-    }>,
-  ) {
-    const { id } = c.req.valid("param");
-    const { wordId } = c.req.valid("json");
-    const { userId } = c.get("auth");
-
-    try {
-      const rows = await collectionsService.associateWordToCollection(
-        userId,
-        id,
-        wordId,
-      );
-      return c.json(
-        { message: "Words associated successfully", data: rows },
-        HTTP_STATUS.CREATED,
-      );
-    } catch (error) {
-      return handleControllerError(
-        c,
-        error,
-        "Words cannot be associated to collection",
-      );
-    }
-  }
-
-  async eraseWordFromCollection(
-    c: AppContext<{
-      json: typeof eraseWordFromCollectionSchema
-    }>
-  ) {
-    const { collectionId, wordId } = c.req.valid("json");
-    const { userId } = c.get("auth");
-
-    try {
-      const rows = await collectionsService.eraseWordFromCollection(
-        userId,
-        collectionId,
-        wordId,
-      );
-      return c.json(
-        {message: "Word deleted successfully", data: rows},
-        HTTP_STATUS.OK
-      )
-    } catch (error) {
-      return handleControllerError(
-        c,
-        error,
-        "Word could not be deleted"
-      )
     }
   }
 }

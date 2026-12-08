@@ -1,4 +1,4 @@
-// Test replacement for src/lib/client.ts: same exports (`db`, `runInTransaction`),
+// Test replacement for src/lib/client.ts: same exports (`db`, `runInTransaction`, `outsideTransaction`),
 // backed by in-memory PGlite instead of postgres-js. Installed by tests/preload.ts
 // through Bun's mock.module, so production code never changes.
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -98,3 +98,6 @@ export const db = new Proxy({} as TestDb, {
 // Same runner as src/lib/client.ts: a nested call is a savepoint of the active
 // transaction (PGlite has a single connection, so it could not open another one).
 export const runInTransaction = createTransactionRunner(currentDb, txStorage);
+
+/** Same as src/lib/client.ts: runs `cb` detached from the active transaction. */
+export const outsideTransaction = <T>(cb: () => T): T => txStorage.exit(cb);

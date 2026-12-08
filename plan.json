@@ -979,7 +979,7 @@
     },
     {
       "id": "T039",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T038"
       ],
@@ -989,7 +989,7 @@
         "F101",
         "F102"
       ],
-      "result": "",
+      "result": "tests/ai/jobs.test.ts (10 tests, reloj y temporizadores simulados): el trabajo encolado termina done sin otra llamada; con la cola vacía 0 consultas a ai_jobs en 10 s; falla 2 veces y acierta → done con attempts 3 (reintentos a 30 s y 2 min); 3 fallos → failed con su error; running con lock vencido se retoma al arrancar y termina done una vez; con el freno vuelve a queued con run_after 2026-12-09T08:00Z y attempts 0, y se ejecuta tras el reinicio. typecheck 0; bun test 416 OK; contract al día; production-client 3 OK; SMOKE OK; ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P4",
@@ -1716,6 +1716,24 @@
       "date": "2026-12-08",
       "task": "T038",
       "text": "El mensaje de AI_UNAVAILABLE pasa a ser el del ejemplo error-ai-unavailable.json («AI is resting until the daily quota resets»); GET /status añade ai.available ya en T038 (database.sizeBytes llega con T040)."
+    },
+    {
+      "id": "D071",
+      "date": "2026-12-08",
+      "task": "T039",
+      "text": "El intento se cuenta al tomar el trabajo (attempts + 1 en el mismo UPDATE con FOR UPDATE SKIP LOCKED); con el freno se resta al devolverlo a la cola. Así un trabajo que tumba el servicio también gasta intentos: si se retoma con attempts > 3 queda failed (LOCK_EXPIRED) en vez de repetirse sin fin. Las actualizaciones tras la ejecución solo afectan a la ejecución que lo tomó (mismo attempts y running), para que una ejecución vieja no pise a la nueva."
+    },
+    {
+      "id": "D072",
+      "date": "2026-12-08",
+      "task": "T039",
+      "text": "El aplazamiento por freno no consulta ai_brake antes de cada trabajo: el handler llama a la IA por geminiClient/runAiFunction, que ya lanzan AiUnavailableError sin llamar a Gemini; el trabajador la captura y devuelve el trabajo a queued con run_after = nextQuotaReset(now). Los trabajos sin IA no pagan esa consulta."
+    },
+    {
+      "id": "D073",
+      "date": "2026-12-08",
+      "task": "T039",
+      "text": "El trabajador (src/ai/jobs/worker.ts) recibe el registro kind → handler y los temporizadores por constructor (los tests mueven el tiempo a mano); el tiempo sale de clock.now(), nunca del now() de SQL. Se ejecuta fuera de la transacción de la petición (outsideTransaction, nuevo en src/lib/client.ts y en el cliente PGlite); enqueue debe llamarse tras el commit. index.ts llama a startAiBackgroundWork() (src/ai/background.ts) tras las migraciones, donde T040 añadirá el mantenimiento. El error guardado es el mensaje del fallo; la ruta GET /ai/jobs lo traducirá a sus códigos."
     }
   ],
   "pending": [

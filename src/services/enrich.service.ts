@@ -17,6 +17,7 @@ import { AppError, HTTP_STATUS } from "../lib/appError";
 import { db, runInTransaction } from "../lib/client";
 import { logger } from "../lib/logger";
 import { searchKey } from "../lib/text";
+import { errorMessage } from "../lib/utils";
 import { findLexemes } from "./lexeme-records";
 import type { Lexeme } from "./lexeme.mapper";
 import { lexemesService } from "./lexemes.service";
@@ -39,8 +40,6 @@ const NO_ENTRIES: AiEntries = { drafts: [], closed: [] };
 /** Declined form (dem, mich, Ihre...): exact spelling first, then lowercase. */
 const declinedFormKey = (word: string): LexemeKey | undefined =>
   DECLINED_FORMS.get(word) ?? DECLINED_FORMS.get(word.toLowerCase());
-
-const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 class EnrichService {
   async enrich(userId: string, input: string, context: string | null): Promise<EnrichResult> {

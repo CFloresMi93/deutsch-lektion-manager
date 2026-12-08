@@ -805,7 +805,7 @@
   },
   {
     "id": "F099",
-    "passes": false,
+    "passes": true,
     "spec": "ia-control.md#AC-IA-05",
     "phase": "P4",
     "description": "Un trabajo encolado se ejecuta sin que nadie lo pida de nuevo; con la cola vacía no se consulta ai_jobs durante 10 s de reloj simulado.",
@@ -813,7 +813,7 @@
   },
   {
     "id": "F100",
-    "passes": false,
+    "passes": true,
     "spec": "ia-control.md#AC-IA-06",
     "phase": "P4",
     "description": "Un trabajo que falla dos veces y acierta a la tercera termina done con attempts = 3; uno que falla tres veces queda failed con su error.",
@@ -821,7 +821,7 @@
   },
   {
     "id": "F101",
-    "passes": false,
+    "passes": true,
     "spec": "ia-control.md#AC-IA-07",
     "phase": "P4",
     "description": "Un trabajo running con locked_until vencido se vuelve a tomar al arrancar el trabajador y termina done sin duplicar su resultado.",
@@ -829,7 +829,7 @@
   },
   {
     "id": "F102",
-    "passes": false,
+    "passes": true,
     "spec": "ia-control.md#AC-IA-08",
     "phase": "P4",
     "description": "Con el freno global activo, un trabajo con IA vuelve a queued con run_after en el reinicio de la cuota y sin sumar intento.",

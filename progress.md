@@ -757,3 +757,19 @@
 - T039: con el freno activo, `geminiClient` lanza `AiUnavailableError`; el trabajador debe capturarla y devolver el trabajo a `queued` con `run_after = nextQuotaReset(clock.now())` sin sumar intento (AC-IA-08).
 - Las rutas con IA nuevas añaden `...aiUnavailable` a sus respuestas en `src/contract/routes.ts`.
 - Tests que fuercen errores de modelos con el cliente compartido dejan enfriamientos de 65 s en memoria: usar `new GeminiClient()`.
+
+## 2026-12-08 — Iteración 18 (build T039)
+
+### Cambios
+- `src/ai/jobs/store.ts` (`aiJobsStore`): toma el siguiente trabajo en un solo `UPDATE … WHERE id IN (SELECT … FOR UPDATE SKIP LOCKED)` (queued con `run_after` vencido o running con `locked_until` vencido), lo bloquea 5 min y cuenta el intento; `complete`, `retry`, `defer`, `fail` solo tocan la ejecución que lo tomó; `nextReadyAt` para el temporizador.
+- `src/ai/jobs/registry.ts` (mapa `kind → handler`) y `src/ai/jobs/worker.ts` (`JobWorker`/`jobWorker`): sin sondeo; se despierta al encolar, al arrancar y con un único temporizador; reintentos 30 s / 2 min / 10 min hasta 3 intentos; con `AiUnavailableError` vuelve a `queued` en el reinicio de la cuota sin gastar intento.
+- `src/ai/background.ts` + una llamada en `index.ts` tras las migraciones (D027). `outsideTransaction` en `src/lib/client.ts` y en el cliente PGlite. `errorMessage` compartido en `src/lib/utils.ts`.
+- Decisiones D071–D073.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 416 OK, 11 saltados; `bun run contract --check` → al día; `bun test tests/production-client.test.ts` → 3 OK; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F099–F102 pasan a `true` (`tests/ai/jobs.test.ts`).
+
+### Notas para la siguiente iteración
+- T040: añadir el mantenimiento en `startAiBackgroundWork()` (sin esperar); borrar `ai_jobs` en `done`/`failed` con `updated_at` de más de 7 días.
+- Colecciones con IA y frases: registrar su handler con `jobHandlers.register` (por ejemplo desde un módulo importado por `src/app.ts`) y encolar con `jobWorker.enqueue` fuera de la transacción. `GET /ai/jobs/:id` debe traducir `error` a `NO_VALID_WORDS`/`AI_FAILED`.

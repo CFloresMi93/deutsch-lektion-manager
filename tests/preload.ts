@@ -11,6 +11,7 @@ const pgliteClient = await import("./support/pglite-client");
 mock.module("../src/lib/client.ts", () => ({
   db: pgliteClient.db,
   runInTransaction: pgliteClient.runInTransaction,
+  outsideTransaction: pgliteClient.outsideTransaction,
 }));
 
 // 3. Swap the Gemini SDK for the fake (fixed answers, recorded calls) and make any

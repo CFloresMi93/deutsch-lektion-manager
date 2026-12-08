@@ -29,5 +29,8 @@ export const db = new Proxy(rawDb, {
 // Opens a transaction; a nested call becomes a savepoint of the active one
 export const runInTransaction = createTransactionRunner(() => rawDb, txStorage);
 
+// Runs `cb` detached from the active transaction (background work started inside a request)
+export const outsideTransaction = <T>(cb: () => T): T => txStorage.exit(cb);
+
 // Conservamos tu tipo intacto mapeando al 'rawDb' para que TypeScript no se queje en la app
 export type Database = typeof rawDb;

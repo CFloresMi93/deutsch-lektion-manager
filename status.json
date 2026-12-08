@@ -8,14 +8,10 @@
   "iteration": 16,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T037",
-    "title": "Caché global y ejecución común de funciones de IA",
-    "phase": "P4"
-  },
-  "iterationStartedAt": "2026-12-08T22:38:35.513Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "He terminado T036 y está subida a `dev`. Hay una migración nueva (`0012`) con las tablas de control de IA, la tabla del freno global, las constantes de la arquitectura en `src/ai/config.ts`, las cuotas por usuario en `src/ai/quota.ts` y la ruta `GET /ai/quota`.\nPasan el typecheck, los 391 tests, el contrato, el smoke y el escenario. Con eso, F095 y F097 quedan en verde. F095 solo está probada a nivel de módulo: la petición 101 de chat da `QUOTA_EXCEEDED` y otro usuario sigue pudiendo, pero `POST /ai/chat` no existe todavía y habrá que volver a probarla por la ruta en T051.\nLo siguiente es T037 (caché y ejecución común de funciones de IA) y después T038 (activar el freno global).",
-  "head": "a1771bf501267dbb810e90709cf13384ffbf9b9d",
-  "updated": "2026-12-08T22:38:35.513Z"
+  "lastSummary": "Todo pasa: typecheck sin errores, 402 tests correctos y 11 saltados (11 de ellos nuevos), el contrato al día y el smoke y el escenario automático en OK. F096 pasa a `true`.\nDecidí servir las respuestas que ya están en caché aunque el freno global esté activo, porque no necesitan IA (D068).\nSigue T038, el freno global. Ojo: `POST /words/enrich` todavía llama a Gemini directamente y también tendrá que comprobar el freno.",
+  "head": "5a895c5f8e20c4572692cc3057415c0bb44ecf30",
+  "updated": "2026-12-08T22:42:54.734Z"
 }

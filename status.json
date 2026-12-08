@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 12,
+  "iteration": 13,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T035",
+    "title": "Escenario automático v2",
+    "phase": "P3"
+  },
+  "iterationStartedAt": "2026-12-08T22:13:37.526Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "- **Pendiente para P4:** la ruta aún no responde 503 `AI_UNAVAILABLE` ni gasta cuota; eso llega con el control de IA.\n- **Límite que fija la spec:** una palabra que ya tiene algún lexema guardado nunca vuelve a la IA. Por ejemplo, «sein» solo devuelve el posesivo sembrado, nunca el verbo.\nLo siguiente son las tareas que quedan de P3.",
   "head": "f60924cf016a28b60ae5df650b9468fb79e9170a",
-  "updated": "2026-12-08T22:13:31.440Z"
+  "updated": "2026-12-08T22:13:37.526Z"
 }

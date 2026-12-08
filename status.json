@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 7,
+  "iteration": 8,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T030",
+    "title": "Contrato v2: componentes y ejemplos compartidos",
+    "phase": "P3"
+  },
+  "iterationStartedAt": "2026-12-08T21:45:35.204Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "- **Tests anteriores:** ajusté tres que daban por hecho que una base nueva está vacía. En uno de ellos, «an» ya no sirve como ejemplo de preposición desconocida porque ahora está sembrada; uso «entgegen».\n- **Si cambias una clase cerrada ya desplegada:** no se puede regenerar la 0011, porque ya se habrá aplicado en producción. Hará falta una migración de datos nueva.\nLo siguiente es T030 y, más adelante, T034, que usará el mapa de formas declinadas para resolver sin IA.",
   "head": "8dff8c30a282b5cba923b970025f4c919974fef6",
-  "updated": "2026-12-08T21:45:28.430Z"
+  "updated": "2026-12-08T21:45:35.204Z"
 }

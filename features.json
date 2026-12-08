@@ -764,7 +764,7 @@
   },
   {
     "id": "F094",
-    "passes": false,
+    "passes": true,
     "spec": "diccionario-colecciones.md#AC-DICC-11",
     "phase": "P3",
     "description": "bun run escenario recorre el escenario v2 (login, buscar verlassen, crear «Ir al médico», añadir sentidos, leer, quitar, otro usuario lee pero no escribe, recorrido de Comunidad) con una línea OK por paso y termina con 0.",

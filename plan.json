@@ -894,7 +894,7 @@
     },
     {
       "id": "T035",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T031",
         "T032",
@@ -903,7 +903,7 @@
       "features": [
         "F094"
       ],
-      "result": "",
+      "result": "bun run escenario: 19 pasos OK y ESCENARIO OK (verlassen por IA falsa con dos sentidos, «Ir al médico» con «confiar en» y Arzt, lectura por /:id y /items, quitar, Ben lee pero añadir/quitar/renombrar dan 404, Comunidad). ./init.sh SMOKE OK; typecheck 0; bun test 372 OK, 12 saltados; contract al día.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P3",
@@ -1668,6 +1668,12 @@
       "date": "2026-12-08",
       "task": "T034",
       "text": "El campo context de POST /words/enrich se pasa al prompt como una línea «Context: ...» (solo para erratas y orden de sentidos). Se retiran el servicio v1 src/services/ai.service.ts y src/validators/ai.validators.ts; la respuesta por defecto del Gemini falso pasa a ser una salida v2 vacía."
+    },
+    {
+      "id": "D063",
+      "date": "2026-12-08",
+      "task": "T035",
+      "text": "El escenario v2 siembra el vocabulario de prueba sin «verlassen» para que llegue de verdad por POST /words/enrich con el Gemini falso (respuesta correcta de evals/enrich.json); los sentidos se toman de las respuestas de la API (enrich y búsqueda «medico»), no de la semilla. La búsqueda de Comunidad usa «médico» (nombre de la colección)."
     }
   ],
   "pending": [

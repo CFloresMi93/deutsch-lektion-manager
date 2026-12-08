@@ -24,10 +24,19 @@ describe("offline scripts", () => {
   test("escenario prints one OK line per step and exits 0", () => {
     const { code, out } = run("scripts/escenario.ts");
     for (const step of [
+      // AC-DICC-11: the v2 scenario
       "OK    login de anna",
-      "OK    crear colección",
-      "OK    añadir sentidos",
-      "OK    leer la colección con sus sentidos",
+      "OK    enriquecer verlassen con el Gemini falso",
+      "OK    ver los dos sentidos de verlassen",
+      "OK    crear la colección «Ir al médico»",
+      "OK    añadir «confiar en» y Arzt",
+      "OK    leer con GET /collections/:id",
+      "OK    leer con GET /collections/items",
+      "OK    quitar el sentido «confiar en»",
+      "OK    otro usuario lee la colección",
+      "OK    otro usuario no puede escribir en ella",
+      "OK    comunidad: enlazar la colección",
+      "ESCENARIO OK",
     ]) {
       expect(out).toContain(step);
     }

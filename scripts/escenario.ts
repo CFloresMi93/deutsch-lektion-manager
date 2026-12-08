@@ -1,10 +1,14 @@
-// Automatic scenario (`bun run escenario`): in-memory PGlite, no network. Seeds two
-// users and the v2 test vocabulary (lexemes and senses), then walks the collections flow and the P2 community flow over HTTP
-// (app.request) and prints OK/FALLO per step. Exits 0 only if every step passes.
+// Automatic scenario (`bun run escenario`, specs/diccionario-colecciones.md AC-DICC-11):
+// in-memory PGlite, fake Gemini, no network. Seeds two users and the v2 test vocabulary
+// (without «verlassen», which comes from the fake Gemini), then walks the v2 dictionary
+// and collections flow and the P2 community flow over HTTP (app.request) and prints
+// OK/FALLO per step. Exits 0 only if every step passes.
 import { call } from "./support/offline-app";
 import { createUser } from "../tests/support/auth";
 import { seedLexemes } from "../tests/support/seed";
+import { fakeGemini } from "../tests/support/fake-gemini";
 import { SEED_LEXEMES } from "../tests/fixtures/lexemes";
+import evals from "../evals/enrich.json";
 
 type Ctx = Record<string, any>;
 const ctx: Ctx = {};
@@ -26,12 +30,15 @@ function expectStatus(res: { status: number; body: any }, expected: number) {
   }
 }
 
-await step("sembrar dos usuarios y lexemas de todas las clases", async () => {
-  ctx.ids = (await seedLexemes()).senseIds;
+const COLLECTION = "Ir al médico";
+const VOCABULARY = SEED_LEXEMES.filter((l) => l.lemma !== "verlassen");
+
+await step("sembrar dos usuarios y el vocabulario de prueba (sin verlassen)", async () => {
+  ctx.ids = (await seedLexemes(VOCABULARY)).senseIds;
   ctx.anna = await createUser("Anna", "anna@escenario.local");
   ctx.ben = await createUser("Ben", "ben@escenario.local");
-  const pos = new Set(SEED_LEXEMES.map((l) => l.pos));
-  return `${SEED_LEXEMES.length} lexemas, ${ctx.ids.size} sentidos, clases: ${[...pos].join(", ")}`;
+  const pos = new Set(VOCABULARY.map((l) => l.pos));
+  return `${VOCABULARY.length} lexemas, ${ctx.ids.size} sentidos, clases: ${[...pos].join(", ")}`;
 });
 
 for (const who of ["anna", "ben"] as const) {
@@ -45,38 +52,143 @@ for (const who of ["anna", "ben"] as const) {
   });
 }
 
-await step("crear colección", async () => {
+await step("buscar verlassen: el diccionario aún no la tiene", async () => {
+  const res = await call("GET", "/words/search?q=verlassen", { headers: ctx.annaHeaders });
+  expectStatus(res, 200);
+  if (res.body.data.lexemes.length !== 0) throw new Error(`${res.body.data.lexemes.length} lexemas`);
+});
+
+await step("enriquecer verlassen con el Gemini falso", async () => {
+  const verlassen = evals.cases.find((c) => c.input === "verlassen");
+  if (!verlassen) throw new Error("evals/enrich.json no tiene verlassen");
+  fakeGemini.respondWith(verlassen.correct);
+  const res = await call("POST", "/words/enrich", {
+    headers: ctx.annaHeaders,
+    body: { word: "verlassen", context: null },
+  });
+  expectStatus(res, 200);
+  if (res.body.data.source !== "ai") throw new Error(`source=${res.body.data.source}`);
+  if (fakeGemini.calls.length !== 1) throw new Error(`${fakeGemini.calls.length} llamadas a Gemini`);
+  const lexeme = res.body.data.lexemes.find((l: any) => l.lemma === "verlassen");
+  if (!lexeme) throw new Error("no devuelve el lexema verlassen");
+  ctx.verlassenId = lexeme.id;
+  return `source: ai, ${fakeGemini.calls.length} llamada`;
+});
+
+await step("ver los dos sentidos de verlassen", async () => {
+  const res = await call("GET", `/lexemes/${ctx.verlassenId}`, { headers: ctx.annaHeaders });
+  expectStatus(res, 200);
+  const senses = res.body.data.senses as Array<{ id: string; translations: string[] }>;
+  if (senses.length !== 2) throw new Error(`${senses.length} sentidos`);
+  const trust = senses.find((s) => s.translations.includes("confiar en"));
+  if (!trust) throw new Error(`sin «confiar en»: ${senses.map((s) => s.translations.join("/")).join(", ")}`);
+  ctx.trustSenseId = trust.id;
+  const again = await call("POST", "/words/enrich", {
+    headers: ctx.annaHeaders,
+    body: { word: "verlassen", context: null },
+  });
+  expectStatus(again, 200);
+  if (again.body.data.source !== "database" || fakeGemini.calls.length !== 1) {
+    throw new Error(`segunda petición: source=${again.body.data.source}, llamadas=${fakeGemini.calls.length}`);
+  }
+  fakeGemini.reset();
+  return senses.map((s) => `«${s.translations.join(", ")}»`).join(" y ") + "; la segunda petición sale de la base";
+});
+
+await step("buscar médico: encuentra Arzt", async () => {
+  const res = await call("GET", "/words/search?q=medico", { headers: ctx.annaHeaders });
+  expectStatus(res, 200);
+  const arzt = res.body.data.lexemes.find((l: any) => l.lemma === "Arzt");
+  if (!arzt) throw new Error(`lexemas: ${res.body.data.lexemes.map((l: any) => l.lemma).join(", ")}`);
+  ctx.arztSenseId = arzt.senses[0].id;
+});
+
+await step(`crear la colección «${COLLECTION}»`, async () => {
   const res = await call("POST", "/collections", {
     headers: ctx.annaHeaders,
-    body: { name: "Verkehr", description: "Palabras de transporte" },
+    body: { name: COLLECTION, description: "Vocabulario para la consulta" },
   });
   expectStatus(res, 201);
   ctx.collectionId = res.body.data.collection.id;
   return `id ${ctx.collectionId}`;
 });
 
-// Sense keys of tests/fixtures/lexemes.ts
-const SENSES = ["Arzt", "fahren.ir", "fahren.conducir", "mit", "krank", "heute"];
-
-await step("añadir sentidos", async () => {
+await step("añadir «confiar en» y Arzt", async () => {
+  const senseIds = [ctx.trustSenseId, ctx.arztSenseId];
   const res = await call("POST", `/collections/${ctx.collectionId}/items`, {
     headers: ctx.annaHeaders,
-    body: { senseIds: SENSES.map((key) => ctx.ids.get(key)) },
+    body: { senseIds },
   });
   expectStatus(res, 200);
-  if (res.body.data.items.length !== SENSES.length) throw new Error(`añadidos ${res.body.data.items.length}`);
-  return `${SENSES.length} sentidos`;
+  const added = res.body.data.items.map((i: any) => i.sense.id);
+  if (JSON.stringify(added) !== JSON.stringify(senseIds)) throw new Error(`añadidos ${added.length}`);
+  return "2 sentidos";
 });
 
-await step("leer la colección con sus sentidos", async () => {
+const describeItems = (items: any[]) =>
+  items.map((i) => `${i.lexeme.lemma} «${i.sense.translations[0]}»`).join(", ");
+
+await step("leer con GET /collections/:id", async () => {
   const res = await call("GET", `/collections/${ctx.collectionId}`, { headers: ctx.annaHeaders });
   expectStatus(res, 200);
-  const items = res.body.data.items as Array<{ lexeme: { lemma: string }; sense: { id: string; translations: string[] } }>;
-  const got = items.map((item) => item.sense.id);
-  const want = SENSES.map((key) => ctx.ids.get(key));
-  if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`sentidos ${items.map((i) => i.lexeme.lemma).join(", ")}`);
-  if (res.body.data.collection.wordCount !== SENSES.length) throw new Error(`wordCount=${res.body.data.collection.wordCount}`);
-  return items.map((i) => `${i.lexeme.lemma} «${i.sense.translations[0]}»`).join(", ");
+  const items = res.body.data.items as any[];
+  const got = items.map((i) => i.sense.id);
+  if (JSON.stringify(got) !== JSON.stringify([ctx.trustSenseId, ctx.arztSenseId])) {
+    throw new Error(`items: ${describeItems(items)}`);
+  }
+  if (res.body.data.collection.wordCount !== 2) throw new Error(`wordCount=${res.body.data.collection.wordCount}`);
+  return describeItems(items);
+});
+
+await step("leer con GET /collections/items", async () => {
+  const res = await call("GET", `/collections/items?ids=${ctx.collectionId}`, { headers: ctx.annaHeaders });
+  expectStatus(res, 200);
+  const items = res.body.data.items as any[];
+  if (items.length !== 2 || items.some((i) => i.collectionId !== ctx.collectionId)) {
+    throw new Error(`items: ${JSON.stringify(items.map((i) => i.collectionId))}`);
+  }
+  return `${items.length} items con su collectionId`;
+});
+
+await step("quitar el sentido «confiar en»", async () => {
+  const res = await call("DELETE", `/collections/${ctx.collectionId}/items/${ctx.trustSenseId}`, {
+    headers: ctx.annaHeaders,
+  });
+  expectStatus(res, 200);
+  if (res.body.data.removed !== true) throw new Error(`removed=${res.body.data.removed}`);
+  const read = await call("GET", `/collections/${ctx.collectionId}`, { headers: ctx.annaHeaders });
+  expectStatus(read, 200);
+  if (read.body.data.items.length !== 1) throw new Error(`quedan ${read.body.data.items.length} items`);
+  return `queda ${describeItems(read.body.data.items)}`;
+});
+
+await step("otro usuario lee la colección", async () => {
+  const res = await call("GET", `/collections/${ctx.collectionId}`, { headers: ctx.benHeaders });
+  expectStatus(res, 200);
+  if (res.body.data.items.length !== 1) throw new Error(`Ben ve ${res.body.data.items.length} items`);
+  return describeItems(res.body.data.items);
+});
+
+await step("otro usuario no puede escribir en ella", async () => {
+  const add = await call("POST", `/collections/${ctx.collectionId}/items`, {
+    headers: ctx.benHeaders,
+    body: { senseIds: [ctx.trustSenseId] },
+  });
+  expectStatus(add, 404);
+  const remove = await call("DELETE", `/collections/${ctx.collectionId}/items/${ctx.arztSenseId}`, {
+    headers: ctx.benHeaders,
+  });
+  expectStatus(remove, 404);
+  const rename = await call("PATCH", `/collections/${ctx.collectionId}`, {
+    headers: ctx.benHeaders,
+    body: { name: "Mía" },
+  });
+  expectStatus(rename, 404);
+  const read = await call("GET", `/collections/${ctx.collectionId}`, { headers: ctx.annaHeaders });
+  if (read.body.data.items.length !== 1 || read.body.data.collection.name !== COLLECTION) {
+    throw new Error("la colección cambió");
+  }
+  return "añadir, quitar y renombrar → 404";
 });
 
 await step("la colección de un usuario no aparece como propia del otro", async () => {
@@ -89,8 +201,10 @@ await step("la colección de un usuario no aparece como propia del otro", async 
 
 // P2 demo (community): Ben finds Anna's collection, links it, sees it with
 // owner: false in GET /collections and unlinks it.
+const COMMUNITY_QUERY = `/collections/community?q=${encodeURIComponent("médico")}`;
+
 await step("comunidad: buscar la colección de otro usuario", async () => {
-  const res = await call("GET", "/collections/community?q=verk", { headers: ctx.benHeaders });
+  const res = await call("GET", COMMUNITY_QUERY, { headers: ctx.benHeaders });
   expectStatus(res, 200);
   const found = res.body.data.items.find((c: any) => c.id === ctx.collectionId);
   if (!found) throw new Error(`no aparece en la búsqueda: ${JSON.stringify(res.body.data)}`);
@@ -110,7 +224,7 @@ await step("comunidad: verla en GET /collections con owner: false", async () => 
   const linked = res.body.data.find((c: any) => c.id === ctx.collectionId);
   if (!linked) throw new Error("la colección enlazada no aparece");
   if (linked.owner !== false) throw new Error(`owner=${linked.owner}`);
-  const community = await call("GET", "/collections/community?q=verk", { headers: ctx.benHeaders });
+  const community = await call("GET", COMMUNITY_QUERY, { headers: ctx.benHeaders });
   expectStatus(community, 200);
   const item = community.body.data.items.find((c: any) => c.id === ctx.collectionId);
   if (item?.saved !== true) throw new Error(`saved=${item?.saved} en community`);

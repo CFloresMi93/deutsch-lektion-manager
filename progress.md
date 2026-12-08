@@ -681,3 +681,16 @@
 ### Notas para la siguiente iteración
 - El 503 `AI_UNAVAILABLE` (freno global) y la cuota no están en `/words/enrich`: entran con el control de IA de P4 (`enrichService.enrich` es el punto donde comprobarlo antes de `askAi`).
 - Una palabra con algún lexema guardado nunca vuelve a la IA (p. ej. «sein» devuelve solo el posesivo sembrado), tal como fija el orden de la spec.
+
+## 2026-12-08 — Iteración 13 (build T035)
+
+### Cambios
+- `scripts/escenario.ts` reescrito para la v2 (AC-DICC-11): siembra usuarios y vocabulario sin «verlassen»; login; buscar verlassen (vacío); `POST /words/enrich` con el Gemini falso (salida correcta de `evals/enrich.json`, una llamada); `GET /lexemes/:id` con sus dos sentidos y segunda petición desde la base; buscar «medico» → Arzt; crear «Ir al médico»; añadir «confiar en» y Arzt; leer con `GET /collections/:id` y `GET /collections/items`; quitar «confiar en»; Ben lee la colección pero añadir, quitar y renombrar dan 404; recorrido de Comunidad de P2. Decisión D063.
+- `tests/scripts.test.ts` comprueba los pasos nuevos. `init.sh` no necesitaba cambios.
+
+### Verificación
+- `bun run escenario` → 19 OK, ESCENARIO OK, salida 0; `./init.sh` → SMOKE OK; `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 372 OK, 12 saltados; `bun run contract --check` → al día.
+- F094 pasa a `true`. Con esto P3 tiene todas sus tareas hechas.
+
+### Notas para la siguiente iteración
+- Las fases siguientes que añadan rutas a la demo (P4: cuota y trabajos de IA) pueden ampliar este mismo escenario con pasos nuevos.

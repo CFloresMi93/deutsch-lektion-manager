@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 4,
+  "iteration": 5,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T027",
+    "title": "Esquema v2 y migración de corte",
+    "phase": "P3"
+  },
+  "iterationStartedAt": "2026-12-08T21:23:15.183Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "Un cambio que notarás: el enriquecimiento empezaba antes por un flash-lite y ahora empieza por un Flash, como piden las especificaciones.\nHay dos tests nuevos: uno comprueba el orden de modelos de cada función y otro falla si algún archivo fuera de `src/ai/` importa el cliente de Gemini. No cuenta el Gemini falso que usan los scripts sin red, porque solo lo simula (lo anoté como decisión D035). F082 y F105 pasan a `true`, y el trabajo está subido a `dev`.\nPasa todo: typecheck, los 242 tests, el contrato, el smoke y el escenario. Lo siguiente es la próxima tarea de P3 que asigne el bucle.",
   "head": "3463109eaf253d62d03a2397515216db37df2844",
-  "updated": "2026-12-08T21:23:08.461Z"
+  "updated": "2026-12-08T21:23:15.183Z"
 }

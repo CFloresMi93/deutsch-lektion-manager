@@ -675,13 +675,13 @@
     },
     {
       "id": "T026",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [],
       "features": [
         "F082",
         "F105"
       ],
-      "result": "",
+      "result": "Cliente y fallback movidos a src/ai/client.ts y listas por función en src/ai/models.ts; ai.service ya no importa el SDK. Tests nuevos tests/ai/models.test.ts (orden por función, Flash primero en enriquecimiento) y tests/ai/genai-boundary.test.ts. typecheck 0, bun test 242 OK, contract al día, SMOKE OK, ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P3",
@@ -1494,6 +1494,18 @@
       "date": "2026-12-08",
       "task": "T025",
       "text": "Esquemas v2 registrados en contractSchemas con nombres que no chocan con los v1 que aún existen: Sense, SensePreposition, LexemeNoun, LexemeVerb, LexemeAdjective, LexemePreposition, LexemeConjunction, LexemeHeader (Lexeme sin senses, dentro de CollectionItem), Lexeme y CollectionItem. Los enums GOVERNED_CASES y WORD_ORDERS se añaden junto a los demás en src/ai/validate/lexeme.ts."
+    },
+    {
+      "id": "D034",
+      "date": "2026-12-08",
+      "task": "T026",
+      "text": "src/ai/client.ts expone un único GeminiClient (geminiClient) con executeWithFallback(función, operación) y generateText(función, petición); la función (enrich, corrections, collections, chat, review) elige la lista de src/ai/models.ts. El estado de modelos caídos y en espera es común a todas las funciones, porque es del modelo y no de la función."
+    },
+    {
+      "id": "D035",
+      "date": "2026-12-08",
+      "task": "T026",
+      "text": "El test de AC-IA-11 busca importaciones de @google/genai (from, import(), require) en src/, scripts/ y la raíz, fuera de src/ai/. No cuenta el mock.module(\"@google/genai\") de scripts/support/offline-app.ts: es el Gemini falso de los scripts sin red, no un uso del SDK."
     }
   ],
   "pending": [

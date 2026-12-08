@@ -1,14 +1,10 @@
-import { env } from "../validators/env";
-import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
-import { logger } from "../lib/logger";
+import { geminiClient } from "../ai/client";
 import {
   type WordInput,
   type WordOutput,
   WordOutputSchema,
 } from "../validators/ai.validators";
-
-const ai = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY });
 
 // System instruction optimizado sin la cadena JSON pegada manualmente
 const SYSTEM_INSTRUCTION = `
@@ -147,132 +143,17 @@ const { $schema, ...cleanResponseSchema } = withPropertyOrdering(
 );
 
 class AIService {
-  private readonly cooldownUntil = new Map<string, number>();
-  private static readonly RATE_LIMIT_COOLDOWN_MS = 65_000;
-  private static readonly BETWEEN_MODELS_DELAY_MS = 2_000;
-
-  private MODELS = [
-    "gemini-3.1-flash-lite",
-    "gemini-3.5-flash-lite",
-    "gemini-2.5-flash",
-    "gemini-3.5-flash",
-    "gemini-3.6-flash",
-    "gemini-3-flash-preview",
-  ];
-
-  private readonly deadModels = new Set<string>();
-
-  private async executeWithFallback<T>(
-    operation: (modelName: string) => Promise<T>,
-  ): Promise<T> {
-    let lastError: unknown = null;
-
-    for (let attempt = 0; attempt < 2; attempt++) {
-      let now = Date.now();
-      let candidates = this.MODELS.filter(
-        (m) =>
-          !this.deadModels.has(m) && (this.cooldownUntil.get(m) ?? 0) <= now,
-      );
-
-      if (candidates.length === 0) {
-        const liveModels = this.MODELS.filter((m) => !this.deadModels.has(m));
-        if (liveModels.length === 0) break;
-
-        const soonest = Math.min(
-          ...liveModels.map((m) => this.cooldownUntil.get(m) ?? 0),
-        );
-        const waitMs = Math.max(
-          0,
-          Math.min(soonest - now, AIService.RATE_LIMIT_COOLDOWN_MS),
-        );
-        if (waitMs > 0) {
-          logger.warn(
-            `Todos los modelos en cooldown. Esperando ${Math.round(waitMs / 1000)}s...`,
-          );
-          await new Promise((resolve) => setTimeout(resolve, waitMs));
-        }
-
-        now = Date.now();
-        candidates = this.MODELS.filter(
-          (m) =>
-            !this.deadModels.has(m) && (this.cooldownUntil.get(m) ?? 0) <= now,
-        );
-        if (candidates.length === 0) break;
-      }
-
-      for (const modelName of candidates) {
-        try {
-          return await operation(modelName);
-        } catch (error: any) {
-          lastError = error;
-
-          const errorString = error?.toString() || "";
-          const errorMessage = error?.message || "";
-          const status = error?.status || error?.code;
-
-          const isNotFound =
-            status === 404 ||
-            errorMessage.includes("no longer available") ||
-            errorString.includes("404");
-          const isRateLimitOrOverloaded =
-            status === 429 ||
-            status === 503 ||
-            errorMessage.includes("RESOURCE_EXHAUSTED") ||
-            errorMessage.includes("UNAVAILABLE") ||
-            errorString.includes("429") ||
-            errorString.includes("503");
-
-          if (isNotFound) {
-            this.deadModels.add(modelName);
-            continue;
-          }
-
-          if (isRateLimitOrOverloaded) {
-            this.cooldownUntil.set(
-              modelName,
-              Date.now() + AIService.RATE_LIMIT_COOLDOWN_MS,
-            );
-            await new Promise((resolve) =>
-              setTimeout(resolve, AIService.BETWEEN_MODELS_DELAY_MS),
-            );
-            continue;
-          }
-
-          throw error;
-        }
-      }
-    }
-
-    throw new Error(
-      `Todos los modelos fallaron. Último error: ${JSON.stringify(lastError)}`,
-    );
-  }
-
   async enrichWord(input: WordInput): Promise<WordOutput> {
-    return this.executeWithFallback(async (modelName) => {
-      const response = await ai.models.generateContent({
-        model: `models/${modelName}`,
-        contents: `Analiza: ${JSON.stringify(input)}`,
-        config: {
-          systemInstruction: SYSTEM_INSTRUCTION,
-          responseMimeType: "application/json",
-          // Pasamos el esquema convertido y limpio
-          responseSchema: cleanResponseSchema,
-          temperature: 0.1,
-        },
-      });
-
-      if (!response.text) {
-        throw new Error("Respuesta vacía de la IA");
-      }
-
-      const parsedData = WordOutputSchema.parse(JSON.parse(response.text));
-      // logger.debug(
-      //   { model: modelName, word: input.word, analysis: parsedData.analysis },
-      //   "AI word analysis",
-      // );
-      return parsedData;
+    const text = await geminiClient.generateText("enrich", {
+      contents: `Analiza: ${JSON.stringify(input)}`,
+      config: {
+        systemInstruction: SYSTEM_INSTRUCTION,
+        responseMimeType: "application/json",
+        responseSchema: cleanResponseSchema,
+        temperature: 0.1,
+      },
     });
+    return WordOutputSchema.parse(JSON.parse(text));
   }
 }
 

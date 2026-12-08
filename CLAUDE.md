@@ -41,6 +41,7 @@ REST API for Carlos's German vocabulary Unity app (`CFloresMi93/deutsch-lektion-
 - PoW `DIFFICULTY = 5` in `src/services/pow.service.ts` must not change; tests inject a lower one.
 - Tests: seeds in `tests/fixtures/words.ts`; `tests/support/seed.ts` `seedWords()` (ids by word) and `createCollection()`; `tests/support/auth.ts` `createUser()` (known password).
 - Tests: `@google/genai` is mocked by `tests/support/fake-gemini.ts` (`fakeGemini.calls`, `respondWith()`, `reset()`); real Gemini fetches are blocked. `tests/support/auth.ts` `createUserWithApiKey()` gives `x-api-key` headers. Nested `runInTransaction` is a savepoint everywhere (shared `createTransactionRunner` in `src/lib/transaction.ts`, used by both clients).
+- AI calls: `geminiClient.generateText(fn, request)` or `geminiClient.executeWithFallback(fn, op)` from `src/ai/client.ts`; `fn` is a key of `MODELS_BY_FUNCTION` in `src/ai/models.ts` (only place naming models).
 - Tests: PoW difficulty is injected with `powService.difficulty = 2` (restore in `afterAll`); `tests/api/register.test.ts` has a `solve()` helper.
 - Scripts without a real DB import `scripts/support/offline-app.ts` (fake env, PGlite, fake Gemini, fetch blocked); `mock.module` from `bun:test` also works under plain `bun run`.
 - Contract: routes go in `src/contract/routes.ts` through `defineRoute()` (adds validator 400 and authGuard 401/400 itself); response schemas in `src/contract/schemas.ts` are strict objects matching today's JSON. `scripts/contract.ts --check --file <path>` checks another file (tests).

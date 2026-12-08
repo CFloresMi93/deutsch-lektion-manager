@@ -534,3 +534,18 @@
 
 ### Notas para la siguiente iteración
 - T027: las filas de `typeof <tabla>.$inferSelect` deben encajar con `LexemeRecord`/`SenseRecord` (nombres camelCase: `prepLexemeId`, `prepCase`, `auxOverride`, `ownerUserId`); la consulta debe unir el lema de la preposición como `prepLemma`.
+
+## 2026-12-08 — Iteración 4 (build T026)
+
+### Cambios
+- `src/ai/models.ts`: listas gratuitas `FLASH_MODELS` y `FLASH_LITE_MODELS`, `FREE_MODELS` y `MODELS_BY_FUNCTION` (`enrich`, `corrections`, `collections`: Flash primero; `chat`, `review`: flash-lite primero) con `modelsFor()`.
+- `src/ai/client.ts`: `GeminiClient` con `executeWithFallback(función, operación)` (mismo comportamiento de antes: modelos caídos fuera, espera de 65 s por límite) y `generateText(función, petición)`. Es el único archivo que importa `@google/genai`.
+- `src/services/ai.service.ts` usa `geminiClient.generateText("enrich", …)`; el enriquecimiento pasa a probar Flash primero (antes empezaba por flash-lite). Decisiones D034 y D035.
+- Tests: `tests/ai/models.test.ts` (F082) y `tests/ai/genai-boundary.test.ts` (F105).
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 242 OK; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F082 y F105 pasan a `true`.
+
+### Notas para la siguiente iteración
+- Las llamadas nuevas a la IA usan `geminiClient.generateText(<función>, …)`. El freno global (AC-IA-04) debe engancharse en `executeWithFallback` cuando todos los modelos den `RESOURCE_EXHAUSTED`.

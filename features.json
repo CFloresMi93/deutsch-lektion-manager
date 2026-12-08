@@ -666,7 +666,7 @@
   },
   {
     "id": "F082",
-    "passes": false,
+    "passes": true,
     "spec": "enriquecimiento.md#AC-ENRIQ-09",
     "phase": "P3",
     "description": "La lista de modelos por función está en un solo archivo (src/ai/models.ts); enriquecimiento empieza por un Flash, chat por un flash-lite, y todos son de la lista gratuita actual.",
@@ -850,7 +850,7 @@
   },
   {
     "id": "F105",
-    "passes": false,
+    "passes": true,
     "spec": "ia-control.md#AC-IA-11",
     "phase": "P4",
     "description": "Todas las llamadas a Gemini pasan por src/ai/: un test busca usos de @google/genai fuera de ese módulo y falla si los hay.",

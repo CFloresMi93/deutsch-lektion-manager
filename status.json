@@ -8,14 +8,10 @@
   "iteration": 1,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T023",
-    "title": "Retirar las nueve rutas v1",
-    "phase": "P3"
-  },
-  "iterationStartedAt": "2026-12-08T21:08:40.196Z",
-  "lastStatus": null,
-  "lastSummary": "",
-  "head": "9de81875fb6d6391a66e5fc365a4fdc65c36178a",
-  "updated": "2026-12-08T21:08:40.196Z"
+  "task": null,
+  "iterationStartedAt": null,
+  "lastStatus": "TASK_DONE",
+  "lastSummary": "He hecho la T023: las nueve rutas v1 ya no están en los routers ni en el contrato, y el código que solo usaban ellas también se ha ido. Todas responden 404 «Route not found». Dos de ellas caían en `/collections/:id` y daban 400, así que un middleware de `src/app.ts` las corta antes (decisión D028).\nEl escenario ya no tiene ruta para añadir palabras: las siembra en la base y lee la colección con `GET /collections/:id`. He quitado el paso «borrar una palabra», que vuelve con el escenario v2 (D029).\nTypecheck sin errores, 171 tests pasan, contrato al día, smoke y escenario OK; F093 pasa a `true`. Commit `ba5c82d` subido a `dev`. Lo siguiente son las tareas T024 a T026 de P3.",
+  "head": "ba5c82d785aeb965689c5c6d30c955ec2f746f4f",
+  "updated": "2026-12-08T21:13:33.610Z"
 }

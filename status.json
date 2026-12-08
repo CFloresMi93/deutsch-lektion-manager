@@ -8,14 +8,10 @@
   "iteration": 6,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T028",
-    "title": "Servicio de guardado de lexemas y semillas de test v2",
-    "phase": "P3"
-  },
-  "iterationStartedAt": "2026-12-08T21:34:12.597Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "T027 está terminada y subida a `dev` (commit `bda6a95`). Esquema v2 con lexemas y sentidos, y tres migraciones: la primera borra las tablas v1, la segunda crea las funciones de búsqueda y la tercera crea las tablas nuevas. La migración de corte vacía las colecciones v1, porque la especificación dice que no se migran datos; `users` y `api_keys` quedan intactas. `GET /collections/:id` devuelve ahora `{ collection, items }`, y `wordCount` cuenta los items.\nPasan las siete features de la tarea: typecheck sin errores, 229 tests OK, contrato al día, SMOKE OK y ESCENARIO OK. `GET /words/search` y `POST /words/enrich` quedan fuera del API hasta T032 y T034, como estaba previsto (D026); por eso F005 y F008 llevan una nota. Lo siguiente es T028: el servicio de guardado de lexemas y las semillas de test guardadas con él.",
-  "head": "bda6a95d040018cce16288612e8495c6a45cbeee",
-  "updated": "2026-12-08T21:34:12.597Z"
+  "lastSummary": "He terminado T028: el nuevo `src/services/lexemes.service.ts` guarda lexemas sin duplicarlos. Si el lexema ya existe, lo reutiliza; añade al final solo los sentidos nuevos y los anteriores conservan su id. Las entradas incoherentes se rechazan con un error 422 claro (`INVALID_LEXEME`, o `UNKNOWN_PREPOSITION` si la preposición no está guardada). Las semillas de test v2 se guardan ya con ese servicio.\nResultado: typecheck 0, 243 tests OK, contrato al día, SMOKE OK y ESCENARIO OK. F054 y F068 pasan a `true`. F073 sigue en `false` porque le faltan las clases cerradas sembradas, que llegan con T029.\nSiguiente: T029 (clases cerradas sembradas), que también debe cerrar F073.",
+  "head": "5d6752ff00c0620a224974822594fec265e57416",
+  "updated": "2026-12-08T21:38:46.550Z"
 }

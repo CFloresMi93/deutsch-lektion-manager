@@ -8,14 +8,10 @@
   "iteration": 19,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T040",
-    "title": "Mantenimiento al arrancar y tamaño de la base de datos",
-    "phase": "P4"
-  },
-  "iterationStartedAt": "2026-12-08T22:55:30.508Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "Sigue abierta N009, tu decisión sobre la llamada nueva en `index.ts`. Si encolas un trabajo dentro de una transacción, hay que hacerlo después del commit; lo he dejado apuntado en `CLAUDE.md`. Las decisiones están en D071–D073.\nCola de trabajos (T039) terminada, con commit y push en `dev`.\nLo siguiente es T040: mantenimiento al arrancar y tamaño de la base de datos en `/status`.",
-  "head": "931edec5af19e26fe8e13b5edf86266befc3adfd",
-  "updated": "2026-12-08T22:55:30.508Z"
+  "lastSummary": "- **`/status`:** ahora incluye el tamaño, el límite y el porcentaje usado. `/health` sigue respondiendo sin consultar la base de datos.\n- **Pruebas:** pasan los 426 tests (11 saltados), el typecheck, la comprobación del contrato, el smoke y el escenario. F103 y F104 quedan en verde y el commit está subido a `dev`.\nLo siguiente es el resto de P4: correcciones por usuario a mano y con IA.",
+  "head": "05bcf25062277dc2c0261b5b8364c6d17d4eb915",
+  "updated": "2026-12-08T22:59:31.211Z"
 }

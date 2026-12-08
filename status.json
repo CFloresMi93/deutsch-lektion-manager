@@ -8,14 +8,10 @@
   "iteration": 17,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T038",
-    "title": "Freno global de IA",
-    "phase": "P4"
-  },
-  "iterationStartedAt": "2026-12-08T22:43:01.609Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "Todo pasa: typecheck sin errores, 402 tests correctos y 11 saltados (11 de ellos nuevos), el contrato al día y el smoke y el escenario automático en OK. F096 pasa a `true`.\nDecidí servir las respuestas que ya están en caché aunque el freno global esté activo, porque no necesitan IA (D068).\nSigue T038, el freno global. Ojo: `POST /words/enrich` todavía llama a Gemini directamente y también tendrá que comprobar el freno.",
-  "head": "5a895c5f8e20c4572692cc3057415c0bb44ecf30",
-  "updated": "2026-12-08T22:43:01.609Z"
+  "lastSummary": "Terminé el freno global de IA (T038). Cuando los 6 modelos responden `RESOURCE_EXHAUSTED`, la IA queda parada hasta la siguiente medianoche del Pacífico y el estado se guarda en la base de datos. Mientras tanto, `POST /words/enrich` responde 503 `AI_UNAVAILABLE` sin llamar a Gemini, y tanto `/ai/quota` como `/status` dicen `available: false`. Antes, cualquier fallo de la IA en `/words/enrich` acababa en un 404.\nPasa todo: typecheck, 406 tests (11 saltados), contrato al día, smoke y escenario. F098 queda en verde. El commit está subido a `dev`.\nLo siguiente es T039 (cola de trabajos en PostgreSQL), que debe aplazar los trabajos hasta el reinicio mientras el freno esté activo.",
+  "head": "a9c7b2b7f7cdcba7d94da130ae8793ef6cfacefc",
+  "updated": "2026-12-08T22:49:18.331Z"
 }

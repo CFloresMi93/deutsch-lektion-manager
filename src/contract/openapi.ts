@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { version } from "../../package.json";
 import type { ContractRoute } from "./routes";
-import { contractSchemas } from "./schemas";
+import { contractSchemas, namedSchemas } from "./schemas";
 
 export const CONTRACT_TITLE = "Deutsch Lektion Manager API";
 export const API_KEY_SCHEME = "ApiKeyAuth";
@@ -135,6 +135,11 @@ export function buildOpenApi(routes: ContractRoute[], apiVersion: string = versi
     if (item[method]) throw new Error(`Duplicate contract route: ${route.method} ${route.path}`);
     item[method] = operation(route, schemas);
   }
+
+  // Named shapes no route uses yet (v2 routes still to build) are published too,
+  // so the app can read every type of specs/api-v2.md from the contract
+  // (nested in a wrapper: a named schema at the root is inlined, not moved to $defs).
+  for (const schema of Object.values(namedSchemas)) jsonSchema(z.object({ schema }), "output", schemas);
 
   return {
     openapi: "3.1.0",

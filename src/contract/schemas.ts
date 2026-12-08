@@ -15,6 +15,19 @@ import {
   VERB_CLASSES,
   WORD_ORDERS,
 } from "../ai/validate/lexeme";
+import {
+  AI_JOB_ERRORS,
+  AI_JOB_KINDS,
+  AI_JOB_STATUSES,
+  CASES,
+  CLAUSES,
+  DETERMINERS,
+  NOMINAL_SLOT_KEYS,
+  PERSONS,
+  QUOTA_FUNCTIONS,
+  SLOT_NUMBERS,
+  TENSES,
+} from "./values";
 
 /** `{ message, data }`: every successful response except `GET /health`. */
 export const successBody = <T extends z.ZodType>(data: T) =>
@@ -228,6 +241,106 @@ export const collectionDetailSchema = z.strictObject({
 
 //#endregion
 
+//#region v2 sentences and AI (specs/api-v2.md)
+
+const subjectSlotSchema = z.strictObject({
+  key: z.literal("S"),
+  kind: z.literal("subject"),
+  person: z.enum(PERSONS),
+  text: z.string(),
+  // false for a noun phrase subject ("der Arzt"): its person does not change
+  pronoun: z.boolean(),
+});
+
+const verbSlotSchema = z.strictObject({
+  key: z.literal("V"),
+  kind: z.literal("verb"),
+  senseId: z.uuid(),
+  person: z.enum(PERSONS),
+  tense: z.enum(TENSES),
+  clause: z.enum(CLAUSES),
+  text: z.string(),
+  // part at the end of a main clause (prefix, participle, infinitive)
+  text2: z.string().nullable(),
+});
+
+const reflexiveSlotSchema = z.strictObject({
+  key: z.literal("R"),
+  kind: z.literal("reflexive"),
+  case: z.enum(PREPOSITION_CASES).exclude(["genitive"]),
+  text: z.string(),
+});
+
+const prepositionSlotSchema = z.strictObject({
+  key: z.literal("P"),
+  kind: z.literal("preposition"),
+  // the verb's sense that governs the preposition
+  senseId: z.uuid(),
+  text: z.string(),
+});
+
+const nominalSlotSchema = z.strictObject({
+  key: z.enum(NOMINAL_SLOT_KEYS),
+  kind: z.literal("nominal"),
+  senseId: z.uuid(),
+  case: z.enum(CASES),
+  number: z.enum(SLOT_NUMBERS),
+  determiner: z.enum(DETERMINERS),
+  adjective: z.string().nullable(),
+  // only when the original is contracted ("zum Arzt": "zu")
+  preposition: z.string().nullable(),
+  text: z.string(),
+});
+
+/** One marker of a sentence template with its text. */
+export const sentenceSlotSchema = z.discriminatedUnion("kind", [
+  subjectSlotSchema,
+  verbSlotSchema,
+  reflexiveSlotSchema,
+  prepositionSlotSchema,
+  nominalSlotSchema,
+]);
+
+/** A sentence of the bank: filling `template` with `slots` gives `de`. */
+export const sentenceSchema = z.strictObject({
+  id: z.uuid(),
+  senseIds: z.array(z.uuid()).min(1),
+  de: z.string(),
+  es: z.string(),
+  template: z.string(),
+  accepted: z.array(z.string()).min(1).max(4),
+  slots: z.array(sentenceSlotSchema),
+});
+
+const quotaUsageSchema = z.strictObject({
+  used: z.number().int().nonnegative(),
+  limit: z.number().int().nonnegative(),
+});
+
+/** The user's AI quotas of the day and the global brake. */
+export const aiQuotaSchema = z.strictObject({
+  available: z.boolean(),
+  resetsAt: isoDateTime,
+  functions: z.strictObject(
+    Object.fromEntries(QUOTA_FUNCTIONS.map((fn) => [fn, quotaUsageSchema])) as Record<
+      (typeof QUOTA_FUNCTIONS)[number],
+      typeof quotaUsageSchema
+    >,
+  ),
+});
+
+/** A queued AI job (POST /ai/collections). */
+export const aiJobSchema = z.strictObject({
+  id: z.uuid(),
+  kind: z.enum(AI_JOB_KINDS),
+  status: z.enum(AI_JOB_STATUSES),
+  collectionId: z.uuid().nullable(),
+  error: z.enum(AI_JOB_ERRORS).nullable(),
+  createdAt: isoDateTime,
+});
+
+//#endregion
+
 //#region named schemas
 
 /**
@@ -237,7 +350,8 @@ export const collectionDetailSchema = z.strictObject({
  */
 export const contractSchemas = z.registry<{ id: string }>();
 
-const named: Record<string, z.ZodType> = {
+/** Every named shape; all of them are in `components.schemas`, used by a route or not yet. */
+export const namedSchemas: Record<string, z.ZodType> = {
   User: userSchema,
   ApiKey: apiKeySchema,
   AuthResult: authResultSchema,
@@ -259,8 +373,12 @@ const named: Record<string, z.ZodType> = {
   LexemeHeader: lexemeHeaderSchema,
   Lexeme: lexemeSchema,
   CollectionItem: collectionItemSchema,
+  SentenceSlot: sentenceSlotSchema,
+  Sentence: sentenceSchema,
+  AiQuota: aiQuotaSchema,
+  AiJob: aiJobSchema,
 };
 
-for (const [id, schema] of Object.entries(named)) contractSchemas.add(schema, { id });
+for (const [id, schema] of Object.entries(namedSchemas)) contractSchemas.add(schema, { id });
 
 //#endregion

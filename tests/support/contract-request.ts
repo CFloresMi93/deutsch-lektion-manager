@@ -2,7 +2,10 @@
 // `apiRequest()`, which finds the contract route for the method and path,
 // validates the response body against the schema declared for its status code
 // and throws if the route, the status or the body does not match the contract.
+// On routes with an example in specs/ejemplos-api/ the response must also have
+// exactly the keys of the example, at every level (AC-CONTRATO-10).
 import { app } from "../../src/app";
+import { exampleKeyDifferences } from "./api-examples";
 import { contractRoutes, type ContractRoute } from "../../src/contract/routes";
 
 export class ContractMismatchError extends Error {
@@ -58,7 +61,18 @@ export function assertMatchesContract(method: string, url: string, status: numbe
   return route;
 }
 
-/** Same as `app.request()`, but the response must match the contract. */
+/** Throws ContractMismatchError when `body` has other keys than the example of its route. */
+export function assertMatchesExampleKeys(method: string, url: string, status: number, body: unknown) {
+  const route = findContractRoute(method, url);
+  const differences = exampleKeyDifferences(`${route.method} ${route.path}`, status, body);
+  if (differences && differences.length > 0) {
+    throw new ContractMismatchError(
+      `${route.method} ${route.path} -> ${status}: keys differ from the example: ${differences.slice(0, 5).join("; ")}`,
+    );
+  }
+}
+
+/** Same as `app.request()`, but the response must match the contract and its example. */
 export async function apiRequest(path: string, init: RequestInit = {}): Promise<Response> {
   const method = init.method ?? "GET";
   const res = await app.request(path, init);
@@ -70,5 +84,6 @@ export async function apiRequest(path: string, init: RequestInit = {}): Promise<
     throw new ContractMismatchError(`${method} ${path} -> ${res.status}: body is not JSON: ${text.slice(0, 200)}`);
   }
   assertMatchesContract(method, path, res.status, body);
+  assertMatchesExampleKeys(method, path, res.status, body);
   return new Response(text, { status: res.status, statusText: res.statusText, headers: res.headers });
 }

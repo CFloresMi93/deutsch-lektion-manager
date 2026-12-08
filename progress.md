@@ -598,3 +598,20 @@
 ### Notas para la siguiente iteración
 - T034 (`POST /words/enrich`): resolver primero con `DECLINED_FORMS` y con los lexemas `seeded` sin llamar a la IA; el `ValidationContext.prepositions` puede salir de `PREPOSITIONS` o de la base.
 - Para cambiar una clase cerrada ya desplegada hará falta una migración de datos nueva (0011 no debe cambiar una vez aplicada en producción).
+
+## 2026-12-08 — Iteración 8 (build T030)
+
+### Cambios
+- `src/contract/schemas.ts`: componentes `Sentence` (huecos como unión por `kind` en `SentenceSlot`), `AiQuota` y `AiJob`; `namedSchemas` exportado. Enumeraciones de frases, trabajos y cuotas en `src/contract/values.ts` (D047).
+- `src/contract/openapi.ts`: publica en `components.schemas` todos los esquemas con nombre, aunque ninguna ruta los use aún (D048). `contract/openapi.json` regenerado.
+- `tests/support/api-examples.ts`: carga `specs/ejemplos-api/`, lista `PENDING_V2_ROUTES` (ruta → tarea que la construye) y compara claves a todos los niveles (D049, D050). `apiRequest()` hace esa comparación en cada respuesta de una ruta con ejemplo.
+- `tests/contract/examples.test.ts` nuevo (AC-CONTRATO-08/09/10). En `tests/api/collections.test.ts` sobran las comparaciones de claves a mano.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 276 OK, 19 saltados (los ejemplos de rutas sin construir); `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F063 y F064 pasan a `true`. F062 sigue en `false` con nota: se cierra cuando `PENDING_V2_ROUTES` quede vacía.
+
+### Notas para la siguiente iteración
+- Cada tarea que construya una ruta v2 (T031, T032, T034, T036, T041–T043, T048, T049, T051) debe quitarla de `PENDING_V2_ROUTES`; el test de ejemplos falla si no. Su ejemplo pasa entonces a validarse y sus tests de API comparan claves con él.
+- Las tareas de frases, trabajos y cuotas deben importar sus enumeraciones de `src/contract/values.ts`.
+- T051 (o la última ruta v2): poner F062 en `true`.

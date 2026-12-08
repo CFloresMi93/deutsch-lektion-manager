@@ -99,23 +99,17 @@ describe("AC-DICC-09: wordCount is the number of items", () => {
 
 describe("GET /collections/:id returns { collection, items }", () => {
   test("items in addedAt order, each with its lexeme (no senses) and its sense", async () => {
-    const example = (await Bun.file("specs/ejemplos-api/collection-detail.json").json()) as any;
     const keys = [ids.get("Arzt")!, ids.get("anrufen")!, ids.get("warten")!, ids.get("fahren.conducir")!];
     const col = await createCollection(anna.user.id, "Ir al médico", keys, "Vocabulario");
 
+    // apiRequest also checks the keys against collection-detail.json (AC-CONTRATO-10)
     const res = await apiRequest(`/collections/${col.id}`, { headers: bruno.headers });
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
-    expect(Object.keys(body.data).sort()).toEqual(Object.keys(example.body.data).sort());
-    expect(Object.keys(body.data.collection).sort()).toEqual(Object.keys(example.body.data.collection).sort());
     expect(body.data.collection).toMatchObject({ id: col.id, owner: false, authorName: "Anna", wordCount: 4 });
 
     expect(body.data.items.map((item: any) => item.sense.id)).toEqual(keys);
-    const exampleItem = example.body.data.items[0];
     for (const item of body.data.items) {
-      expect(Object.keys(item).sort()).toEqual(Object.keys(exampleItem).sort());
-      expect(Object.keys(item.lexeme).sort()).toEqual(Object.keys(exampleItem.lexeme).sort());
-      expect(Object.keys(item.sense).sort()).toEqual(Object.keys(exampleItem.sense).sort());
       expect(item.collectionId).toBe(col.id);
     }
     expect(body.data.items[0].lexeme).toMatchObject({ lemma: "Arzt", noun: { plural: "Ärzte" }, verb: null });

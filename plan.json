@@ -765,7 +765,7 @@
     },
     {
       "id": "T030",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T025",
         "T027"
@@ -775,7 +775,7 @@
         "F064",
         "F062"
       ],
-      "result": "",
+      "result": "Componentes Sentence (con SentenceSlot), AiQuota y AiJob añadidos; todos los esquemas con nombre salen en components.schemas. tests/contract/examples.test.ts valida collection-detail.json contra su ruta, salta y lista 19 ejemplos de rutas pendientes con su tarea, y comprueba los componentes con los datos de los ejemplos. apiRequest() compara las claves con el ejemplo. typecheck 0; bun test 276 OK, 19 saltados; contract --check al día; SMOKE OK; ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P3",
@@ -1572,6 +1572,30 @@
       "date": "2026-12-08",
       "task": "T029",
       "text": "Las formas declinadas (DECLINED_FORMS) son un Map en código, no una tabla: forma exacta (distingue mayúsculas: ihre → ihr posesivo, Ihre → Ihr) → clave (lemma, pos, signature) del lexema sembrado. ein, kein y los posesivos usan las terminaciones e/en/em/er/es (euer con raíz eur). Lo consultará POST /words/enrich (T034)."
+    },
+    {
+      "id": "D047",
+      "date": "2026-12-08",
+      "task": "T030",
+      "text": "Las enumeraciones de api-v2.md que aún no tiene ningún módulo (persona, tiempo, caso, determinante, huecos, estados y errores de trabajos, funciones con cuota) viven en src/contract/values.ts; las tareas de frases, trabajos y cuotas las importan de ahí para sus tablas y validaciones."
+    },
+    {
+      "id": "D048",
+      "date": "2026-12-08",
+      "task": "T030",
+      "text": "El generador publica en components.schemas todos los esquemas con nombre de namedSchemas, los use ya una ruta o no (Lexeme, Sentence, AiQuota, AiJob), para que la app lea todos los tipos v2 desde el contrato. Con la versión de zod del repo un esquema con nombre en la raíz se pone en línea, así que se convierte envuelto en un objeto."
+    },
+    {
+      "id": "D049",
+      "date": "2026-12-08",
+      "task": "T030",
+      "text": "Los ejemplos se validan con el esquema Zod de la ruta y estado (el mismo que genera contract/openapi.json, que check.test.ts mantiene al día), sin validador de JSON Schema (no hay dependencia aprobada). Las rutas v2 sin construir están en PENDING_V2_ROUTES de tests/support/api-examples.ts con la tarea que las construye; el test falla si una ya está en el contrato y sigue en la lista."
+    },
+    {
+      "id": "D050",
+      "date": "2026-12-08",
+      "task": "T030",
+      "text": "Comparación de claves con el ejemplo (AC-CONTRATO-10): a todos los niveles, pero un null o un escalar en cualquiera de los lados no se compara (los valores pueden variar), cada elemento de un array basta con que encaje con un elemento del ejemplo (huecos de distinto tipo), las claves de contractions son datos y, en estados de error, solo se comparan los cuerpos { message, code } de AppError. Con varios ejemplos de la misma ruta y estado basta con encajar en uno."
     }
   ],
   "pending": [

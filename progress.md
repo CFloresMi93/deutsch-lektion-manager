@@ -818,3 +818,16 @@
 
 ### Notas para la siguiente iteración
 - Fase P4 completa. Las siguientes funciones de IA (colecciones, revisión, chat) pueden usar `check` en `defineAiFunction` para validar contenido con reintento.
+
+## 2026-12-09 — Iteración 22 (eval P4)
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 465 OK, 9 saltados, 0 fallos; `bun run contract --check` y `seed:closed-classes --check` al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- Pruebas por HTTP con la app sin red y el Gemini falso (`docs/progreso/P4-20261209-0015/pruebas-http.*`): correcciones manuales y con IA aisladas por usuario (diccionario, búsqueda, colección propia vista por otro), bordes de validación (400 / `INVALID_OVERRIDE`), 502 sin gastar cuota, 503 con el freno y 0 llamadas a Gemini, vuelta tras el reinicio, `/status` y `/ai/quota` con `available: false`.
+- Playwright no conectó; no hace falta para una API.
+
+### Resultado
+- P4 aprobada: los 18 criterios pasan; ninguna feature vuelve a `false`. Informe en `docs/progreso/P4-20261209-0015/README.md`.
+
+### Notas para la siguiente iteración
+- Observaciones menores sin tarea (ver informe): unidad de `rework` gastada si falla el guardado tras una respuesta válida de la IA; sentido privado conservado tras `DELETE` sigue visible con `overridden: false`.

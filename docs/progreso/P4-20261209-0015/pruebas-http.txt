@@ -1,0 +1,52 @@
+PUT translations 200 {"o":true,"t":[["médico","doctor","facultativo"]],"pl":"Ärzte","m":"Override saved"}
+A GET 200 {"o":true,"t":[["médico","doctor","facultativo"]],"pl":"Ärzte","m":"Lexeme found"}
+B GET 200 {"o":false,"t":[["médico","doctor"]],"pl":"Ärzte","m":"Lexeme found"}
+A search 200 [[true,["médico","doctor","facultativo"]]]
+A coll 200 [{"collectionId":"01a257f3-cdb8-7000-8a46-ba652ee6522b","addedAt":"2026-12-08T23:18:45.433Z","lexeme":{"id":"01a257f3-cb6e-7000-864c-a3eec1a94588","lemma":"Arzt","pos":"noun","noun":{"gender":"r","plural":"Ärzte","genitiveSingular":"Arztes","number":"both","nDeclension":false},"verb":null,"adjective
+empty body 200 {"o":true,"t":[["médico","doctor","facultativo"]],"pl":"Ärzte","m":"Override saved"}
+empty translations 400 {"code":"INVALID_OVERRIDE","m":"Invalid override: senses[0].translations: 1 to 3 translations"}
+slash 400 {"code":"INVALID_OVERRIDE","m":"Invalid override: senses[0].translations: «médico/doctor» must be a single translation without «o», «/», «,» or parentheses"}
+plural article 400 {"code":"INVALID_OVERRIDE","m":"Invalid override: noun.plural: must not include an article"}
+lemma 400 {}
+pos 400 {}
+reflexive 400 {}
+verb on noun 400 {"code":"INVALID_OVERRIDE","m":"Invalid override: verb: the lexeme is a noun"}
+gender bad 400 {}
+other lexeme sense 400 {"code":"INVALID_OVERRIDE","m":"Invalid override: senses: unknown sense 01a257f3-cb80-7fff-93e5-ba1bcc22df31"}
+plural ok 200 {"o":true,"t":[["médico","doctor","facultativo"]],"pl":"Ärzte2","m":"Override saved"}
+plural null 400 {"code":"INVALID_OVERRIDE","m":"Invalid override: noun.plural: required unless number is singular"}
+note 200 ["profesión",true]
+revert to global 200 {"o":false,"t":[["médico","doctor"]],"pl":"Ärzte","m":"Override saved"}
+unknown lexeme 404 {"code":"NOT_FOUND","m":"Lexeme not found"}
+bad uuid 400 {}
+no auth 401 {"m":"No se proporcionó una API Key"}
+DELETE none 200 {"o":false,"t":[["médico","doctor"]],"pl":"Ärzte","m":"Override removed"}
+verlassen senses [
+  [
+    [ "abandonar", "dejar" ], "none", undefined
+  ], [
+    [ "confiar en" ], "accusative", "auf"
+  ]
+]
+quota before 200 {"used":0,"limit":50}
+rework empty AI 502 {"code":"AI_BAD_RESPONSE","m":"The AI returned an invalid response"}
+quota after 502 200 {"used":0,"limit":50}
+rework 200 {"o":true,"s":[[["abandonar","dejar"],false],[["confiar en"],false],[["irse de"],true]],"m":"Override saved"}
+gemini calls 1 prompt has comment: true
+rework again same 200 3
+quota after 200 {"used":2,"limit":50}
+B verlassen 200 [false,2]
+B search irse 200 0
+A search irse 200 1
+B add A private 400 "UNKNOWN_SENSE"
+B PUT A private 400 {"code":"INVALID_OVERRIDE","m":"Invalid override: senses: unknown sense 01a257f3-d18b-7000-9f51-ba6ebb4769b5"}
+comment too long 400 {}
+DELETE 200 [false,2]
+B views A coll 200 [null,["{\"collectionId\":\"01a257f3-cdb8-7000-8a46-ba652ee6522b\",\"addedAt\":\"2026-12-08T23:18:45.433Z\",\"lexeme\":{\"id\":\"01a257f3-cb6e-7000-864c-a3eec1a94588\",\"lemma\":\"Arzt\",\"pos\":\"noun\",\"noun\":{\"gender\":\"r\",\"plur"]]
+rework exhausted 503 {"code":"AI_UNAVAILABLE","m":"AI is resting until the daily quota resets"}
+rework braked 503 {"code":"AI_UNAVAILABLE","m":"AI is resting until the daily quota resets"}
+calls during brake 0
+status 200 {"status":"ok","database":{"status":"up","latencyMs":3,"sizeBytes":9167803,"limitBytes":1073741824,"usage":0.008538181893527508},"ai":{"available":false},"timestamp":"2026-12-08T23:18:46.920Z"}
+quota 200 {"available":false,"resetsAt":"2026-12-09T08:00:00.000Z","functions":{"chat":{"used":0,"limit":100},"collections":{"used":0,"limit":50},"rework":{"used":2,"limit":50}}}
+after reset 200 [true,null]
+health 200 {"status":"ok"}

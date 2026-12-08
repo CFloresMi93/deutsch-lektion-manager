@@ -1,0 +1,79 @@
+import { call } from "/home/carlos/proyectos/deutsch-lektion-manager/scripts/support/offline-app";
+import { createUserWithApiKey } from "/home/carlos/proyectos/deutsch-lektion-manager/tests/support/auth";
+import { seedLexemes, createCollection } from "/home/carlos/proyectos/deutsch-lektion-manager/tests/support/seed";
+import { fakeGemini } from "/home/carlos/proyectos/deutsch-lektion-manager/tests/support/fake-gemini";
+import { SEED_LEXEMES } from "/home/carlos/proyectos/deutsch-lektion-manager/tests/fixtures/lexemes";
+import { clock } from "/home/carlos/proyectos/deutsch-lektion-manager/src/lib/clock";
+
+const { senseIds, lexemeIds } = await seedLexemes(SEED_LEXEMES);
+const A = await createUserWithApiKey("Anna"); const B = await createUserWithApiKey("Ben");
+const arzt = lexemeIds.get("Arzt")!; const arztSense = senseIds.get("Arzt")!;
+const show = (label: string, r: any, pick?: (b: any) => any) =>
+  console.log(label, r.status, JSON.stringify(pick ? pick(r.body) : r.body).slice(0, 300));
+const tr = (b: any) => ({ o: b.data?.overridden, t: b.data?.senses?.map((s: any) => s.translations), pl: b.data?.noun?.plural, code: b.code, m: b.message });
+
+show("PUT translations", await call("PUT", `/lexemes/${arzt}/override`, { headers: A.headers, body: { senses: [{ id: arztSense, translations: ["médico", "doctor", "facultativo"] }] } }), tr);
+show("A GET", await call("GET", `/lexemes/${arzt}`, { headers: A.headers }), tr);
+show("B GET", await call("GET", `/lexemes/${arzt}`, { headers: B.headers }), tr);
+show("A search", await call("GET", `/words/search?q=arzt`, { headers: A.headers }), (b) => b.data?.lexemes?.map((l: any) => [l.overridden, l.senses[0].translations]));
+const col = await createCollection(A.user.id, "Médico", [arztSense]);
+show("A coll", await call("GET", `/collections/${col.id}`, { headers: A.headers }), (b) => b.data?.items?.map((i: any) => i));
+show("empty body", await call("PUT", `/lexemes/${arzt}/override`, { headers: A.headers, body: {} }), tr);
+show("empty translations", await call("PUT", `/lexemes/${arzt}/override`, { headers: A.headers, body: { senses: [{ id: arztSense, translations: [] }] } }), tr);
+show("slash", await call("PUT", `/lexemes/${arzt}/override`, { headers: A.headers, body: { senses: [{ id: arztSense, translations: ["médico/doctor"] }] } }), tr);
+show("plural article", await call("PUT", `/lexemes/${arzt}/override`, { headers: A.headers, body: { noun: { plural: "die Ärzte" } } }), tr);
+show("lemma", await call("PUT", `/lexemes/${arzt}/override`, { headers: A.headers, body: { lemma: "Doktor" } }), tr);
+show("pos", await call("PUT", `/lexemes/${arzt}/override`, { headers: A.headers, body: { pos: "verb" } }), tr);
+show("reflexive", await call("PUT", `/lexemes/${arzt}/override`, { headers: A.headers, body: { senses: [{ id: arztSense, reflexive: "accusative" }] } }), tr);
+show("verb on noun", await call("PUT", `/lexemes/${arzt}/override`, { headers: A.headers, body: { verb: { auxiliary: "sein" } } }), tr);
+show("gender bad", await call("PUT", `/lexemes/${arzt}/override`, { headers: A.headers, body: { noun: { gender: "x" } } }), tr);
+show("other lexeme sense", await call("PUT", `/lexemes/${arzt}/override`, { headers: A.headers, body: { senses: [{ id: senseIds.get("Bus"), translations: ["bus"] }] } }), tr);
+show("plural ok", await call("PUT", `/lexemes/${arzt}/override`, { headers: A.headers, body: { noun: { plural: "Ärzte2" } } }), tr);
+show("plural null", await call("PUT", `/lexemes/${arzt}/override`, { headers: A.headers, body: { noun: { plural: null } } }), tr);
+show("note", await call("PUT", `/lexemes/${arzt}/override`, { headers: A.headers, body: { senses: [{ id: arztSense, note: "  profesión  " }] } }), (b) => [b.data?.senses?.[0]?.note, b.data?.overridden]);
+show("revert to global", await call("PUT", `/lexemes/${arzt}/override`, { headers: A.headers, body: { noun: { plural: "Ärzte" }, senses: [{ id: arztSense, translations: ["médico", "doctor"], note: "" }] } }), tr);
+show("unknown lexeme", await call("PUT", `/lexemes/00000000-0000-4000-8000-000000000000/override`, { headers: A.headers, body: {} }), tr);
+show("bad uuid", await call("PUT", `/lexemes/xyz/override`, { headers: A.headers, body: {} }), tr);
+show("no auth", await call("PUT", `/lexemes/${arzt}/override`, { body: {} }), tr);
+show("DELETE none", await call("DELETE", `/lexemes/${arzt}/override`, { headers: B.headers }), tr);
+// AI rework
+const verlassen = lexemeIds.get("verlassen")!;
+const vl = (await call("GET", `/lexemes/${verlassen}`, { headers: A.headers })).body.data;
+console.log("verlassen senses", vl.senses.map((s: any) => [s.translations, s.reflexive, s.preposition?.word]));
+show("quota before", await call("GET", `/ai/quota`, { headers: A.headers }), (b) => b.data?.functions?.rework);
+show("rework empty AI", await call("POST", `/lexemes/${verlassen}/override/ai`, { headers: A.headers, body: { comment: "irse de" } }), tr);
+show("quota after 502", await call("GET", `/ai/quota`, { headers: A.headers }), (b) => b.data?.functions?.rework);
+const entry = { lemma: "verlassen", pos: "verb", verb: vl.verb, noun: null, adjective: null, preposition: null, conjunction: null,
+  senses: [...vl.senses.map((s: any) => ({ translations: s.translations, note: s.note, reflexive: s.reflexive, preposition: s.preposition && { word: s.preposition.word, case: s.preposition.case }, auxiliary: s.auxiliary, exampleDe: s.exampleDe, exampleEs: s.exampleEs })),
+    { translations: ["irse de"], note: null, reflexive: "none", preposition: null, auxiliary: null, exampleDe: "Er verlässt die Stadt.", exampleEs: "Se va de la ciudad." }] };
+fakeGemini.reset(); fakeGemini.respondWith({ analysis: "", entries: [entry] });
+const rw = await call("POST", `/lexemes/${verlassen}/override/ai`, { headers: A.headers, body: { comment: "irse de" } });
+show("rework", rw, (b) => ({ o: b.data?.overridden, s: b.data?.senses?.map((s: any) => [s.translations, s.private]), m: b.message, code: b.code }));
+console.log("gemini calls", fakeGemini.calls.length, "prompt has comment:", JSON.stringify(fakeGemini.calls[0]?.contents).includes("irse de"));
+show("rework again same", await call("POST", `/lexemes/${verlassen}/override/ai`, { headers: A.headers, body: { comment: null } }), (b) => b.data?.senses?.length);
+show("quota after", await call("GET", `/ai/quota`, { headers: A.headers }), (b) => b.data?.functions?.rework);
+show("B verlassen", await call("GET", `/lexemes/${verlassen}`, { headers: B.headers }), (b) => [b.data?.overridden, b.data?.senses?.length]);
+show("B search irse", await call("GET", `/words/search?q=irse`, { headers: B.headers }), (b) => b.data?.lexemes?.length);
+show("A search irse", await call("GET", `/words/search?q=irse`, { headers: A.headers }), (b) => b.data?.lexemes?.length);
+const priv = rw.body.data.senses.find((s: any) => s.private).id;
+const colB = await createCollection(B.user.id, "B", []);
+show("B add A private", await call("POST", `/collections/${colB.id}/items`, { headers: B.headers, body: { senseIds: [priv] } }), (b) => b.code);
+show("B PUT A private", await call("PUT", `/lexemes/${verlassen}/override`, { headers: B.headers, body: { senses: [{ id: priv, translations: ["x"] }] } }), tr);
+show("comment too long", await call("POST", `/lexemes/${verlassen}/override/ai`, { headers: A.headers, body: { comment: "x".repeat(201) } }), tr);
+show("DELETE", await call("DELETE", `/lexemes/${verlassen}/override`, { headers: A.headers }), (b) => [b.data?.overridden, b.data?.senses?.length]);
+// shared public collection: B views A's collection with overrides
+await call("PUT", `/lexemes/${arzt}/override`, { headers: A.headers, body: { senses: [{ id: arztSense, translations: ["galeno"] }] } });
+show("B views A coll", await call("GET", `/collections/${col.id}`, { headers: B.headers }), (b) => [b.code, b.data?.items?.map((i: any) => JSON.stringify(i).slice(0,200))]);
+// brake
+fakeGemini.respondWith(() => { throw Object.assign(new Error('{"error":{"code":429,"message":"Quota exceeded: GenerateRequestsPerDayPerProjectPerModel","status":"RESOURCE_EXHAUSTED"}}'), { status: 429 }); });
+show("rework exhausted", await call("POST", `/lexemes/${verlassen}/override/ai`, { headers: A.headers, body: { comment: null } }), tr);
+const n = fakeGemini.calls.length;
+show("rework braked", await call("POST", `/lexemes/${verlassen}/override/ai`, { headers: A.headers, body: { comment: null } }), tr);
+console.log("calls during brake", fakeGemini.calls.length - n);
+show("status", await call("GET", `/status`), (b) => b.data);
+show("quota", await call("GET", `/ai/quota`, { headers: A.headers }), (b) => b.data);
+clock.now = () => new Date(Date.now() + 26 * 3600e3);
+fakeGemini.respondWith({ analysis: "", entries: [entry] });
+show("after reset", await call("POST", `/lexemes/${verlassen}/override/ai`, { headers: A.headers, body: { comment: null } }), (b) => [b.data?.overridden, b.code]);
+show("health", await call("GET", `/health`), (b) => b);
+process.exit(0);

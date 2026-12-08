@@ -15,6 +15,8 @@ import {
   verbForms,
 } from "../db/models/lexemes";
 import { senses } from "../db/models/senses";
+import { userOverrides } from "../db/models/overrides";
+import type { OverridePatch } from "./override-patch";
 import { toLexeme, type Lexeme, type LexemeRecord, type SenseRecord } from "./lexeme.mapper";
 
 /** The lexeme a sense's preposition points to (only its lemma is read). */
@@ -58,13 +60,24 @@ export async function findLexemeRecords(ids: readonly string[]): Promise<Map<str
   return new Map(rows.map((row) => [row.lexeme.id, row]));
 }
 
+/** The overrides of `userId` on these lexemes, by lexeme id (specs/correcciones.md). */
+export async function findOverrides(userId: string, lexemeIds: readonly string[]): Promise<Map<string, OverridePatch>> {
+  if (lexemeIds.length === 0) return new Map();
+  const rows = await db
+    .select({ lexemeId: userOverrides.lexemeId, patch: userOverrides.patch })
+    .from(userOverrides)
+    .where(and(eq(userOverrides.userId, userId), inArray(userOverrides.lexemeId, [...lexemeIds])));
+  return new Map(rows.map((row) => [row.lexemeId, row.patch]));
+}
+
 /**
- * Full lexemes (specs/api-v2.md `Lexeme`) with the senses `userId` can see,
- * in the order of `ids`. Unknown ids are skipped.
+ * Full lexemes (specs/api-v2.md `Lexeme`) with the senses `userId` can see
+ * and their override applied, in the order of `ids`. Unknown ids are skipped.
  */
 export async function findLexemes(userId: string, ids: readonly string[]): Promise<Lexeme[]> {
   if (ids.length === 0) return [];
   const records = await findLexemeRecords(ids);
+  const overrides = await findOverrides(userId, ids);
   const senseRows = await db
     .select(senseRecordColumns)
     .from(senses)
@@ -82,6 +95,6 @@ export async function findLexemes(userId: string, ids: readonly string[]): Promi
 
   return ids.flatMap((id) => {
     const record = records.get(id);
-    return record ? [toLexeme(record, sensesByLexeme.get(id) ?? [])] : [];
+    return record ? [toLexeme(record, sensesByLexeme.get(id) ?? [], overrides.get(id))] : [];
   });
 }

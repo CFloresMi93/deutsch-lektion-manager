@@ -24,6 +24,7 @@ import type {
   VerbDraft,
   WordOrder,
 } from "../ai/validate/lexeme";
+import { PATCH_GRAMMAR_KEYS, type OverridePatch, type SensePatch } from "./override-patch";
 
 //#region rows
 
@@ -115,15 +116,19 @@ function grammarOf<K extends GrammarKey>(record: LexemeRecord, key: K): LexemeHe
   return Object.fromEntries(fields.map((field) => [field, values[field]])) as LexemeHeader[K];
 }
 
-export function toSense(row: SenseRecord): Sense {
+/**
+ * The sense as the API shows it; `patch` (the user's correction of this
+ * sense, if any) replaces its translations and note.
+ */
+export function toSense(row: SenseRecord, patch?: SensePatch): Sense {
   if ((row.prepLexemeId === null) !== (row.prepCase === null) || (row.prepLexemeId !== null && row.prepLemma === null)) {
     throw new Error(`Sense ${row.id} has an incomplete preposition`);
   }
   return {
     id: row.id,
     order: row.order,
-    translations: [...row.translations],
-    note: row.note,
+    translations: [...(patch?.translations ?? row.translations)],
+    note: patch && patch.note !== undefined ? patch.note : row.note,
     reflexive: row.reflexive,
     preposition:
       row.prepLexemeId !== null && row.prepCase !== null && row.prepLemma !== null
@@ -136,8 +141,22 @@ export function toSense(row: SenseRecord): Sense {
   };
 }
 
-export function toLexemeHeader(record: LexemeRecord): LexemeHeader {
-  return {
+/** Grammar objects with the patched fields of the user's override over them. */
+function patchGrammar(header: LexemeHeader, patch: OverridePatch): LexemeHeader {
+  const patched = { ...header };
+  for (const key of PATCH_GRAMMAR_KEYS) {
+    const fields = patch[key];
+    if (fields && patched[key]) (patched as Record<string, unknown>)[key] = { ...patched[key], ...fields };
+  }
+  return patched;
+}
+
+/**
+ * The lexeme without senses. With `patch` (the override of the user asking,
+ * specs/correcciones.md) its grammar fields apply and `overridden` is true.
+ */
+export function toLexemeHeader(record: LexemeRecord, patch?: OverridePatch | null): LexemeHeader {
+  const header: LexemeHeader = {
     id: record.lexeme.id,
     lemma: record.lexeme.lemma,
     pos: record.lexeme.pos,
@@ -146,16 +165,20 @@ export function toLexemeHeader(record: LexemeRecord): LexemeHeader {
     adjective: grammarOf(record, "adjective"),
     preposition: grammarOf(record, "preposition"),
     conjunction: grammarOf(record, "conjunction"),
-    // User overrides arrive with specs/correcciones.md (T041).
     overridden: false,
   };
+  return patch ? { ...patchGrammar(header, patch), overridden: true } : header;
 }
 
 /** Full lexeme with its senses sorted by `order`. */
-export function toLexeme(record: LexemeRecord, senses: readonly SenseRecord[]): Lexeme {
-  const { overridden, ...header } = toLexemeHeader(record);
+export function toLexeme(
+  record: LexemeRecord,
+  senses: readonly SenseRecord[],
+  patch?: OverridePatch | null,
+): Lexeme {
+  const { overridden, ...header } = toLexemeHeader(record, patch);
   const sorted = [...senses].sort((a, b) => a.order - b.order);
-  return { ...header, senses: sorted.map(toSense), overridden };
+  return { ...header, senses: sorted.map((sense) => toSense(sense, patch?.senses?.[sense.id])), overridden };
 }
 
 export function toCollectionItem(item: {
@@ -163,11 +186,13 @@ export function toCollectionItem(item: {
   addedAt: Date;
   lexeme: LexemeRecord;
   sense: SenseRecord;
+  /** The override of the user asking for this lexeme, if any. */
+  patch?: OverridePatch | null;
 }): CollectionItem {
   return {
     collectionId: item.collectionId,
     addedAt: item.addedAt.toISOString(),
-    lexeme: toLexemeHeader(item.lexeme),
-    sense: toSense(item.sense),
+    lexeme: toLexemeHeader(item.lexeme, item.patch),
+    sense: toSense(item.sense, item.patch?.senses?.[item.sense.id]),
   };
 }

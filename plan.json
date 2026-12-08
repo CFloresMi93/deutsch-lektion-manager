@@ -1023,7 +1023,7 @@
     },
     {
       "id": "T041",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T031",
         "T032"
@@ -1034,7 +1034,7 @@
         "F108",
         "F112"
       ],
-      "result": "",
+      "result": "Tabla user_overrides (migración 0013), PUT y DELETE /lexemes/:id/override con contrato y el mapeador aplicando el patch en diccionario, colecciones e items. tests/api/overrides.test.ts (17 casos: AC-CORR-01, 02, 03, 07 y DELETE) en verde; typecheck 0; bun test 450 OK, 10 saltados; contract --check al día; SMOKE OK; ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P4",
@@ -1746,6 +1746,24 @@
       "date": "2026-12-08",
       "task": "T040",
       "text": "El tamaño de la base de datos sale de pg_database_size(current_database()) en databaseStorage.size() (src/ai/storage.ts); en GET /status esa consulta sustituye al select 1 como comprobación de conexión, así /status sigue haciendo una sola consulta de base de datos además del freno. usage = sizeBytes / limitBytes, sin recortar a 1."
+    },
+    {
+      "id": "D076",
+      "date": "2026-12-09",
+      "task": "T041",
+      "text": "El patch de user_overrides guarda los sentidos como objeto por id ({ senses: { <id>: { translations, note } } }) y solo los valores distintos de la versión global (prunePatch en src/services/override-patch.ts); si tras un PUT no queda ninguna diferencia, se borra la fila y overridden vuelve a false."
+    },
+    {
+      "id": "D077",
+      "date": "2026-12-09",
+      "task": "T041",
+      "text": "En PUT /lexemes/:id/override, null o un campo ausente deja el valor como está (la app puede mandar note: null sin borrar la nota); una nota se quita con cadena vacía. Los objetos del cuerpo son estrictos: lemma, pos, reflexive o preposition dan el 400 del validador (AC-CORR-07). Un objeto de gramática de otro pos o un sentido que el usuario no ve dan 400 INVALID_OVERRIDE."
+    },
+    {
+      "id": "D078",
+      "date": "2026-12-09",
+      "task": "T041",
+      "text": "DELETE /lexemes/:id/override ya borra los sentidos privados del usuario en ese lexema que no están en ninguna colección (lo necesitará T042); el mapeador recibe el patch como argumento opcional (toLexeme, toLexemeHeader, toCollectionItem) y findOverrides(userId, ids) lo carga en lexeme-records."
     }
   ],
   "pending": [

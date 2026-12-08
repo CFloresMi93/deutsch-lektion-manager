@@ -193,6 +193,39 @@ export const ROUTE_CASES: RouteCase[] = [
     badRequest: ({ headers }) => call("GET", "/lexemes/not-a-uuid", { headers }),
   },
   {
+    method: "PUT",
+    path: "/lexemes/:id/override",
+    ok: {
+      status: 200,
+      send: async ({ headers, ids }) => {
+        const senseId = ids.get("Arzt")!;
+        const [sense] = await db.select().from(senses).where(eq(senses.id, senseId));
+        return call("PUT", `/lexemes/${sense!.lexemeId}/override`, {
+          headers,
+          body: { senses: [{ id: senseId, translations: ["médico", "doctor", "facultativo"] }] },
+        });
+      },
+      check: (b) => expect(b.data.overridden).toBe(true),
+    },
+    badRequest: async ({ headers, ids }) => {
+      const [sense] = await db.select().from(senses).where(eq(senses.id, ids.get("Arzt")!));
+      return call("PUT", `/lexemes/${sense!.lexemeId}/override`, { headers, body: { lemma: "Ärztin" } });
+    },
+  },
+  {
+    method: "DELETE",
+    path: "/lexemes/:id/override",
+    ok: {
+      status: 200,
+      send: async ({ headers, ids }) => {
+        const [sense] = await db.select().from(senses).where(eq(senses.id, ids.get("Arzt")!));
+        return call("DELETE", `/lexemes/${sense!.lexemeId}/override`, { headers });
+      },
+      check: (b) => expect(b.data.overridden).toBe(false),
+    },
+    badRequest: ({ headers }) => call("DELETE", "/lexemes/not-a-uuid/override", { headers }),
+  },
+  {
     method: "GET",
     path: "/ai/quota",
     ok: {

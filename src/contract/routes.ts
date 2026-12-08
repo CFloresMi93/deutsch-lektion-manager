@@ -13,6 +13,7 @@ import {
   updateCollectionSchema,
 } from "../validators/collections.validator";
 import { enrichSchema, lexemeIdParamSchema, searchQuerySchema } from "../validators/dictionary.validator";
+import { overrideSchema } from "../validators/overrides.validator";
 import { statusQuerySchema } from "../validators/status.validator";
 import {
   createUserSchema,
@@ -307,6 +308,38 @@ export const contractRoutes: ContractRoute[] = [
     request: { params: lexemeIdParamSchema },
     responses: {
       200: { description: "Lexeme found", schema: successBody(lexemeSchema) },
+      404: { description: "Lexeme not found", schema: errorBody(["NOT_FOUND"]) },
+      ...internalError,
+    },
+  }),
+  //#endregion
+  //#region User overrides (specs/correcciones.md)
+  defineRoute({
+    method: "PUT",
+    path: "/lexemes/:id/override",
+    summary: "Merges a correction into the user's patch of a lexeme; only that user sees it",
+    tag: "overrides",
+    auth: true,
+    request: { params: lexemeIdParamSchema, json: overrideSchema },
+    responses: {
+      200: { description: "Override saved", schema: successBody(lexemeSchema) },
+      400: {
+        description: "The corrected lexeme fails the enrichment validation (reason in message)",
+        schema: errorBody(["INVALID_OVERRIDE"]),
+      },
+      404: { description: "Lexeme not found", schema: errorBody(["NOT_FOUND"]) },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "DELETE",
+    path: "/lexemes/:id/override",
+    summary: "Removes the user's correction and their private senses of the lexeme that no collection uses",
+    tag: "overrides",
+    auth: true,
+    request: { params: lexemeIdParamSchema },
+    responses: {
+      200: { description: "Override removed", schema: successBody(lexemeSchema) },
       404: { description: "Lexeme not found", schema: errorBody(["NOT_FOUND"]) },
       ...internalError,
     },

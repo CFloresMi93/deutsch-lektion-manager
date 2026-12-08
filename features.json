@@ -861,7 +861,7 @@
   },
   {
     "id": "F106",
-    "passes": false,
+    "passes": true,
     "spec": "correcciones.md#AC-CORR-01",
     "phase": "P4",
     "description": "A cambia con PUT las traducciones de Arzt: A recibe overridden true con ellas en GET /lexemes/:id, /words/search y /collections/:id; B recibe las globales con overridden false.",
@@ -869,7 +869,7 @@
   },
   {
     "id": "F107",
-    "passes": false,
+    "passes": true,
     "spec": "correcciones.md#AC-CORR-02",
     "phase": "P4",
     "description": "Un PUT con una traducción con «/» o un plural con artículo («die Ärzte») responde 400 INVALID_OVERRIDE y no guarda nada.",
@@ -877,7 +877,7 @@
   },
   {
     "id": "F108",
-    "passes": false,
+    "passes": true,
     "spec": "correcciones.md#AC-CORR-03",
     "phase": "P4",
     "description": "Dos PUT seguidos (plural y luego traducciones) acumulan los dos cambios en el mismo patch.",
@@ -909,7 +909,7 @@
   },
   {
     "id": "F112",
-    "passes": false,
+    "passes": true,
     "spec": "correcciones.md#AC-CORR-07",
     "phase": "P4",
     "description": "El patch nunca cambia lemma, pos, reflexive ni la preposición de un sentido: un PUT que lo intente responde 400.",

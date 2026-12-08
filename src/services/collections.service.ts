@@ -8,7 +8,7 @@ import {
 import { users } from "../db/models/users";
 import { senses } from "../db/models/senses";
 import { toCollectionItem } from "./lexeme.mapper";
-import { findLexemeRecords, prepLexemeJoin, senseRecordColumns, toSenseRecord, visibleTo } from "./lexeme-records";
+import { findLexemeRecords, findOverrides, prepLexemeJoin, senseRecordColumns, toSenseRecord, visibleTo } from "./lexeme-records";
 import { onSensesAdded } from "./sense-hooks";
 import { escapeLike } from "../lib/text";
 import { eq, and, ilike, ne, or, desc, asc, count, inArray, sql, type SQL } from "drizzle-orm";
@@ -76,8 +76,11 @@ class CollectionsService {
     return rows.map(({ authorName, ...row }) => ({ ...row, owner: row.userId === userId, authorName }));
   }
 
-  /** Items matching `where`, oldest first, each with its lexeme (no senses) and sense. */
-  private async findItems(where: SQL | undefined) {
+  /**
+   * Items matching `where`, oldest first, each with its lexeme (no senses) and
+   * sense, with the override of `userId` (the user asking) applied.
+   */
+  private async findItems(userId: string, where: SQL | undefined) {
     const rows = await db
       .select({
         collectionId: collectionItems.collectionId,
@@ -90,10 +93,13 @@ class CollectionsService {
       .where(where)
       .orderBy(asc(collectionItems.addedAt), asc(collectionItems.senseId));
 
-    const records = await findLexemeRecords([...new Set(rows.map((row) => row.sense.lexemeId))]);
+    const lexemeIds = [...new Set(rows.map((row) => row.sense.lexemeId))];
+    const records = await findLexemeRecords(lexemeIds);
+    const overrides = await findOverrides(userId, lexemeIds);
     return rows.map(({ collectionId, addedAt, ...senseRow }) => {
       const sense = toSenseRecord(senseRow);
-      return toCollectionItem({ collectionId, addedAt, lexeme: records.get(sense.lexemeId)!, sense });
+      const patch = overrides.get(sense.lexemeId);
+      return toCollectionItem({ collectionId, addedAt, lexeme: records.get(sense.lexemeId)!, sense, patch });
     });
   }
 
@@ -102,7 +108,7 @@ class CollectionsService {
     return await runInTransaction(async () => {
       const [collection] = await this.findCollections(userId, eq(collections.id, collectionId));
       if (!collection) throw notFound();
-      return { collection, items: await this.findItems(eq(collectionItems.collectionId, collectionId)) };
+      return { collection, items: await this.findItems(userId, eq(collectionItems.collectionId, collectionId)) };
     });
   }
 
@@ -111,8 +117,8 @@ class CollectionsService {
    * read them), grouped by collection in the order of `collectionIds`, then by
    * `addedAt`. Unknown ids are ignored.
    */
-  async getItems(collectionIds: string[]) {
-    const items = await this.findItems(inArray(collectionItems.collectionId, collectionIds));
+  async getItems(userId: string, collectionIds: string[]) {
+    const items = await this.findItems(userId, inArray(collectionItems.collectionId, collectionIds));
     const position = new Map(collectionIds.map((id, i) => [id, i]));
     // Array.prototype.sort is stable: the addedAt order stays inside each collection
     return items.sort((a, b) => position.get(a.collectionId)! - position.get(b.collectionId)!);
@@ -151,6 +157,7 @@ class CollectionsService {
 
       await onSensesAdded(addedIds);
       return await this.findItems(
+        userId,
         and(eq(collectionItems.collectionId, collectionId), inArray(collectionItems.senseId, addedIds)),
       );
     });

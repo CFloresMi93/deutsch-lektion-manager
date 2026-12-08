@@ -46,9 +46,10 @@ class CollectionsController {
 
   async getItems(c: AppContext<{ query: typeof collectionItemsQuerySchema }>) {
     const { ids } = c.req.valid("query");
+    const { userId } = c.get("auth");
 
     try {
-      const items = await collectionsService.getItems(ids);
+      const items = await collectionsService.getItems(userId, ids);
       return c.json({ message: "Items found", data: { items } }, HTTP_STATUS.OK);
     } catch (error) {
       return handleControllerError(c, error, "Items cannot be retrieved");

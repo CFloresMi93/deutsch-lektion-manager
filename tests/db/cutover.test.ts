@@ -21,7 +21,8 @@ const LAST_V1_MIGRATION = "0007_fix_english_spelling";
 // Every table after all migrations: the v2 cut-over ones plus the later phases' (P4 AI control)
 const V2_TABLES = [
   "adjective_forms", "ai_brake", "ai_cache", "ai_jobs", "ai_usage", "api_keys", "collection_items", "collections", "conjunction_info", "lexemes",
-  "maintenance_runs", "noun_forms", "preposition_info", "senses", "user_collections_saved", "users", "verb_forms",
+  "maintenance_runs", "noun_forms", "preposition_info", "senses", "user_collections_saved", "user_overrides", "users",
+  "verb_forms",
 ];
 const V1_ONLY_TABLES = [
   "words", "meanings", "nouns", "verbs", "verb_prepositions", "adjectives", "prepositions",

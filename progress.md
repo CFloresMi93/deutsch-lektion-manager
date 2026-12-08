@@ -787,3 +787,19 @@
 
 ### Notas para la siguiente iteración
 - Frases (specs/frases.md): registrar la limpieza de frases huérfanas con `maintenance.registerCleanup("orphanSentences", fn)` y frenar la generación con `isDatabaseNearLimit()`.
+
+## 2026-12-09 — Iteración 20 (build T041)
+
+### Cambios
+- `src/db/models/overrides.ts` + `drizzle/0013_user_overrides.sql`: tabla `user_overrides` (PK `(user_id, lexeme_id)`, `patch` jsonb, cascada con usuario y lexema).
+- `src/services/override-patch.ts`: tipo `OverridePatch`, `mergePatches` (acumula PUT sucesivos) y `prunePatch` (solo lo que difiere de la versión global).
+- El mapeador (`lexeme.mapper.ts`) aplica el patch opcional en `toLexeme`, `toLexemeHeader`, `toSense` y `toCollectionItem`; `findOverrides()` en `lexeme-records.ts` lo carga para `findLexemes` (búsqueda, lexema por id, enriquecimiento) y para los items de colecciones (`getItems` ahora recibe el usuario).
+- `src/services/overrides.service.ts`, `overrides.controller.ts`, `validators/overrides.validator.ts`: `PUT /lexemes/:id/override` (fusiona, valida con `validateLexeme`, 400 `INVALID_OVERRIDE`) y `DELETE /lexemes/:id/override` (borra el patch y los sentidos privados sin colección). Contrato regenerado; las dos rutas salen de `PENDING_V2_ROUTES`.
+- Decisiones D076–D078.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 450 OK, 10 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F106, F107, F108 y F112 pasan a `true` (`tests/api/overrides.test.ts`).
+
+### Notas para la siguiente iteración
+- T042 (`POST /lexemes/:id/override/ai`): reutilizar `mergePatches`/`prunePatch` y la validación de `overridesService.save`; los sentidos privados nuevos se crean con `owner_user_id`. El borrado de privados sin colección ya está en `overridesService.remove`.

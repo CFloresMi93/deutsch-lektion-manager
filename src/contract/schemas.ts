@@ -240,6 +240,11 @@ export const collectionDetailSchema = z.strictObject({
 });
 
 /** GET /collections/items and POST /collections/:id/items: a list of items. */
+/** GET /words/search. */
+export const lexemeListSchema = z.strictObject({
+  lexemes: z.array(lexemeSchema),
+});
+
 export const collectionItemListSchema = z.strictObject({
   items: z.array(collectionItemSchema),
 });
@@ -382,6 +387,7 @@ export const namedSchemas: Record<string, z.ZodType> = {
   LexemeConjunction: lexemeConjunctionSchema,
   LexemeHeader: lexemeHeaderSchema,
   Lexeme: lexemeSchema,
+  LexemeList: lexemeListSchema,
   CollectionItem: collectionItemSchema,
   CollectionItemList: collectionItemListSchema,
   RemovedItem: removedItemSchema,

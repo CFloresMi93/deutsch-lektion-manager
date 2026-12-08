@@ -12,6 +12,7 @@ import {
   createCollectionSchema,
   updateCollectionSchema,
 } from "../validators/collections.validator";
+import { lexemeIdParamSchema, searchQuerySchema } from "../validators/dictionary.validator";
 import { statusQuerySchema } from "../validators/status.validator";
 import {
   createUserSchema,
@@ -22,6 +23,8 @@ import {
   authResultSchema,
   collectionDetailSchema,
   collectionItemListSchema,
+  lexemeListSchema,
+  lexemeSchema,
   collectionRowSchema,
   removedItemSchema,
   collectionSchema,
@@ -258,6 +261,33 @@ export const contractRoutes: ContractRoute[] = [
       ...internalError,
     },
   }),
+  //#region dictionary
+  defineRoute({
+    method: "GET",
+    path: "/words/search",
+    summary: "Search lexemes by lemma or translation (q: 2-60 characters, normalized); exact matches first, then prefixes, then similar ones; up to 20, with the senses the user can see; never calls the AI",
+    tag: "dictionary",
+    auth: true,
+    request: { query: searchQuerySchema },
+    responses: {
+      200: { description: "Words found", schema: successBody(lexemeListSchema) },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "GET",
+    path: "/lexemes/:id",
+    summary: "One lexeme with the senses the user can see (global and own private ones)",
+    tag: "dictionary",
+    auth: true,
+    request: { params: lexemeIdParamSchema },
+    responses: {
+      200: { description: "Lexeme found", schema: successBody(lexemeSchema) },
+      404: { description: "Lexeme not found", schema: errorBody(["NOT_FOUND"]) },
+      ...internalError,
+    },
+  }),
+  //#endregion
   defineRoute({
     method: "GET",
     path: "/collections/items",

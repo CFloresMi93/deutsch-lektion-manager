@@ -6,6 +6,9 @@ import { expect } from "bun:test";
 import { apiRequest } from "./contract-request";
 import { createUserWithApiKey } from "./auth";
 import { createCollection } from "./seed";
+import { eq } from "drizzle-orm";
+import { db } from "../../src/lib/client";
+import { senses } from "../../src/db/models/senses";
 
 export type RouteContext = {
   headers: Record<string, string>;
@@ -154,6 +157,29 @@ export const ROUTE_CASES: RouteCase[] = [
       },
     },
     badRequest: ({ headers }) => call("GET", "/collections/community?limit=0", { headers }),
+  },
+  {
+    method: "GET",
+    path: "/words/search",
+    ok: {
+      status: 200,
+      send: ({ headers }) => call("GET", "/words/search?q=arzt", { headers }),
+      check: (b) => expect(b.data.lexemes[0].lemma).toBe("Arzt"),
+    },
+    badRequest: ({ headers }) => call("GET", "/words/search?q=a", { headers }),
+  },
+  {
+    method: "GET",
+    path: "/lexemes/:id",
+    ok: {
+      status: 200,
+      send: async ({ headers, ids }) => {
+        const [sense] = await db.select().from(senses).where(eq(senses.id, ids.get("Arzt")!));
+        return call("GET", `/lexemes/${sense!.lexemeId}`, { headers });
+      },
+      check: (b) => expect(b.data.lemma).toBe("Arzt"),
+    },
+    badRequest: ({ headers }) => call("GET", "/lexemes/not-a-uuid", { headers }),
   },
   {
     method: "GET",

@@ -70,6 +70,16 @@ export const SEED_LEXEMES: SeedLexeme[] = [
   { lemma: "Milch", pos: "noun",
     noun: { gender: "e", plural: null, genitiveSingular: "Milch", number: "singular", nDeclension: false },
     senses: [{ key: "Milch", translations: ["leche"] }] },
+  // Lemmas containing «bahn» (AC-PRUEBAS-05)
+  { lemma: "Bahn", pos: "noun",
+    noun: { gender: "e", plural: "Bahnen", genitiveSingular: "Bahn", number: "both", nDeclension: false },
+    senses: [{ key: "Bahn", translations: ["ferrocarril", "tren"] }] },
+  { lemma: "Bahnhof", pos: "noun",
+    noun: { gender: "r", plural: "Bahnhöfe", genitiveSingular: "Bahnhofs", number: "both", nDeclension: false },
+    senses: [{ key: "Bahnhof", translations: ["estación"], exampleDe: "Der Bahnhof ist in der Nähe.", exampleEs: "La estación está cerca." }] },
+  { lemma: "Autobahn", pos: "noun",
+    noun: { gender: "e", plural: "Autobahnen", genitiveSingular: "Autobahn", number: "both", nDeclension: false },
+    senses: [{ key: "Autobahn", translations: ["autopista"] }] },
   { lemma: "fahren", pos: "verb",
     verb: { present2sg: "fährst", present3sg: "fährt", preterite3sg: "fuhr", participle: "gefahren", auxiliary: "sein", separablePrefix: null, verbClass: "strong" },
     senses: [

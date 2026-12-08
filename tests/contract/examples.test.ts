@@ -99,6 +99,8 @@ describe("AC-CONTRATO-08: v2 shapes are reused contract components", () => {
       "GET /collections/items",
       "POST /collections/:id/items",
       "DELETE /collections/:id/items/:senseId",
+      "GET /words/search",
+      "GET /lexemes/:id",
       ...Object.keys(PENDING_V2_ROUTES),
     ];
     const missing = apiV2Routes.filter((r) => !contractByKey.has(r) && !PENDING_V2_ROUTES[r]);

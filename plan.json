@@ -820,7 +820,7 @@
     },
     {
       "id": "T032",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T028",
         "T030"
@@ -831,7 +831,7 @@
         "F085",
         "F086"
       ],
-      "result": "",
+      "result": "tests/api/dictionary.test.ts: bank devuelve las dos Bank (Bänke, Banken) con las claves de search-bank.json, medico encuentra Arzt, bahn da Bahn, Bahnhof y Autobahn (pg_trgm en PGlite, también con errata), q=a y q de más de 60 dan 400 sin llamar a Gemini, GET /lexemes/:id con 404 NOT_FOUND y sentidos privados ajenos ocultos. typecheck 0, bun test 321 OK (14 saltados), contract --check al día, SMOKE OK, ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P3",
@@ -1614,6 +1614,24 @@
       "date": "2026-12-08",
       "task": "T031",
       "text": "Gancho onSensesAdded(senseIds) en src/services/sense-hooks.ts, vacío; se llama dentro de la transacción de POST /collections/:id/items solo con los sentidos realmente añadidos (nunca con lista vacía). Las frases (specs/frases.md) lo rellenarán."
+    },
+    {
+      "id": "D054",
+      "date": "2026-12-08",
+      "task": "T032",
+      "text": "Orden de GET /words/search: rango 0 = lema exacto o una traducción exacta (así «medico» da Arzt primero); 1 = lema o traducción que empieza por q; 2 = lema o traducción que contiene q o se parece (pg_trgm: % sobre el lema, <% sobre las traducciones). Dentro de cada rango, más similitud del lema, luego lema e id. Solo cuentan los sentidos visibles, y un lexema sin ningún sentido visible no aparece."
+    },
+    {
+      "id": "D055",
+      "date": "2026-12-08",
+      "task": "T032",
+      "text": "src/services/lexeme-records.ts reúne la lectura de lexemas y sentidos (findLexemeRecords, findLexemes, visibleTo, columnas del sentido con el lema de su preposición). Las colecciones (findItems, addItems) y el diccionario lo usan; T034 (enrich) y las correcciones deben devolver sus Lexeme con findLexemes. escapeLike pasa a src/lib/text.ts."
+    },
+    {
+      "id": "D056",
+      "date": "2026-12-08",
+      "task": "T032",
+      "text": "Rutas del diccionario en dos routers (words.router.ts para /words, lexemes.router.ts para /lexemes) con un solo controlador y servicio (dictionary). Las semillas de test suman Bahn, Bahnhof y Autobahn para AC-PRUEBAS-05."
     }
   ],
   "pending": [

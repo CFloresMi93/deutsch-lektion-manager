@@ -86,6 +86,8 @@ describe("contract --check", () => {
       "GET /collections/{id}: uses changed schema CollectionDetail",
       "PATCH /collections/{id}: uses changed schema CollectionDetail",
       "POST /collections/{id}/items: uses changed schema CollectionItemList",
+      "GET /lexemes/{id}: uses changed schema Lexeme",
+      "GET /words/search: uses changed schema LexemeList",
     ]);
   });
 

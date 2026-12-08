@@ -44,3 +44,8 @@ function stripAccents(text: string): string {
 export function searchKey(text: string): string {
   return stripAccents(foldGerman(normalizeText(text)));
 }
+
+/** Escapes LIKE wildcards (`\`, `%`, `_`) so `value` is matched literally. */
+export function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}

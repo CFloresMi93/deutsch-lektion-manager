@@ -426,7 +426,7 @@
   },
   {
     "id": "F052",
-    "passes": false,
+    "passes": true,
     "spec": "pruebas.md#AC-PRUEBAS-05",
     "phase": "P3",
     "description": "GET /words/search?q=bahn sobre las semillas v2 devuelve los lexemas cuyo lema contiene «bahn» (pg_trgm funciona en PGlite).",
@@ -684,7 +684,7 @@
   },
   {
     "id": "F084",
-    "passes": false,
+    "passes": true,
     "spec": "diccionario-colecciones.md#AC-DICC-01",
     "phase": "P3",
     "description": "GET /words/search?q=bank devuelve los dos lexemas Bank (Bänke y Banken) con la forma de search-bank.json; q=medico encuentra Arzt por su traducción.",
@@ -692,7 +692,7 @@
   },
   {
     "id": "F085",
-    "passes": false,
+    "passes": true,
     "spec": "diccionario-colecciones.md#AC-DICC-02",
     "phase": "P3",
     "description": "GET /words/search?q=a responde 400 (menos de 2 caracteres) y nunca llama a la IA.",
@@ -700,7 +700,7 @@
   },
   {
     "id": "F086",
-    "passes": false,
+    "passes": true,
     "spec": "diccionario-colecciones.md#AC-DICC-03",
     "phase": "P3",
     "description": "GET /lexemes/:id devuelve el lexema; un id inexistente responde 404 NOT_FOUND; un sentido privado de otro usuario no aparece en sus senses.",

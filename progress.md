@@ -632,3 +632,19 @@
 ### Notas para la siguiente iteración
 - Frases (specs/frases.md): rellenar `onSensesAdded` en `src/services/sense-hooks.ts`; ya corre dentro de la transacción de añadir items.
 - Los sentidos privados aún no se crean por la API (llegan con T041/T042); el test de AC-DICC-07 los inserta directamente en `senses`.
+
+## 2026-12-08 — Iteración 10 (build T032)
+
+### Cambios
+- Rutas nuevas: `GET /words/search?q=` (2–60 caracteres; lema o traducción, normalizado con `searchKey`; exactas, luego prefijos, luego contiene o parecido con pg_trgm; hasta 20 lexemas con sus sentidos visibles; sin IA) y `GET /lexemes/:id` (404 `NOT_FOUND`; sin sentidos privados ajenos). Decisiones D054–D056.
+- `src/services/lexeme-records.ts`: lectura compartida de lexemas y sentidos (`findLexemes`, `findLexemeRecords`, `visibleTo`); `collections.service.ts` la usa ahora en `findItems` y `addItems`. `escapeLike` pasa a `src/lib/text.ts`.
+- Contrato: esquema `LexemeList`; las dos rutas salen de `PENDING_V2_ROUTES` y `search-bank.json` se valida.
+- Semillas: Bahn, Bahnhof y Autobahn. Tests: `tests/api/dictionary.test.ts` nuevo; casos nuevos en `tests/support/route-cases.ts`; ajustados los tests de contrato (rutas protegidas, diff por `$ref`, lista de rutas v2).
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 321 OK, 14 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F052, F084, F085 y F086 pasan a `true`.
+
+### Notas para la siguiente iteración
+- T034 (`POST /words/enrich`): devolver los lexemas con `findLexemes(userId, ids)` de `src/services/lexeme-records.ts` y añadir la ruta a `src/routers/words.router.ts` (antes de cualquier ruta dinámica).
+- Las correcciones (T041) deben aplicarse en `findLexemes`, que es por donde pasan búsqueda, lexema por id y enrich.

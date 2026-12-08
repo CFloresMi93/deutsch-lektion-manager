@@ -6,19 +6,12 @@ import {
   userCollectionSaved,
 } from "../db/models/collections";
 import { users } from "../db/models/users";
-import {
-  adjectiveForms,
-  conjunctionInfo,
-  lexemes,
-  nounForms,
-  prepositionInfo,
-  verbForms,
-} from "../db/models/lexemes";
 import { senses } from "../db/models/senses";
 import { toCollectionItem } from "./lexeme.mapper";
+import { findLexemeRecords, prepLexemeJoin, senseRecordColumns, toSenseRecord, visibleTo } from "./lexeme-records";
 import { onSensesAdded } from "./sense-hooks";
-import { eq, and, ilike, ne, or, desc, asc, count, inArray, isNull, sql, type SQL } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
+import { escapeLike } from "../lib/text";
+import { eq, and, ilike, ne, or, desc, asc, count, inArray, sql, type SQL } from "drizzle-orm";
 
 class CollectionError extends AppError {}
 
@@ -28,9 +21,6 @@ type CollectionInsert = typeof collections.$inferInsert;
 
 /** Number of items (senses) of each collection: `wordCount` everywhere (AC-DICC-09). */
 const wordCount = sql<number>`(select count(*) from ${collectionItems} where ${collectionItems.collectionId} = ${collections.id})`.mapWith(Number);
-
-/** The lexeme a sense's preposition points to (only its lemma is read). */
-const prepLexemes = alias(lexemes, "prep_lexemes");
 
 const notFound = () =>
   new CollectionError("Collection not found", HTTP_STATUS.NOT_FOUND, "COLLECTION_NOT_FOUND");
@@ -92,30 +82,19 @@ class CollectionsService {
       .select({
         collectionId: collectionItems.collectionId,
         addedAt: collectionItems.addedAt,
-        lexeme: lexemes,
-        noun: nounForms,
-        verb: verbForms,
-        adjective: adjectiveForms,
-        preposition: prepositionInfo,
-        conjunction: conjunctionInfo,
-        sense: senses,
-        prepLemma: prepLexemes.lemma,
+        ...senseRecordColumns,
       })
       .from(collectionItems)
       .innerJoin(senses, eq(senses.id, collectionItems.senseId))
-      .innerJoin(lexemes, eq(lexemes.id, senses.lexemeId))
-      .leftJoin(nounForms, eq(nounForms.lexemeId, lexemes.id))
-      .leftJoin(verbForms, eq(verbForms.lexemeId, lexemes.id))
-      .leftJoin(adjectiveForms, eq(adjectiveForms.lexemeId, lexemes.id))
-      .leftJoin(prepositionInfo, eq(prepositionInfo.lexemeId, lexemes.id))
-      .leftJoin(conjunctionInfo, eq(conjunctionInfo.lexemeId, lexemes.id))
-      .leftJoin(prepLexemes, eq(prepLexemes.id, senses.prepLexemeId))
+      .leftJoin(...prepLexemeJoin)
       .where(where)
       .orderBy(asc(collectionItems.addedAt), asc(collectionItems.senseId));
 
-    return rows.map(({ collectionId, addedAt, sense, prepLemma, ...lexeme }) =>
-      toCollectionItem({ collectionId, addedAt, lexeme, sense: { ...sense, prepLemma } }),
-    );
+    const records = await findLexemeRecords([...new Set(rows.map((row) => row.sense.lexemeId))]);
+    return rows.map(({ collectionId, addedAt, ...senseRow }) => {
+      const sense = toSenseRecord(senseRow);
+      return toCollectionItem({ collectionId, addedAt, lexeme: records.get(sense.lexemeId)!, sense });
+    });
   }
 
   /** GET /collections/:id: any authenticated user can read any collection. */
@@ -154,10 +133,7 @@ class CollectionsService {
         .select({ id: senses.id })
         .from(senses)
         .where(
-          and(
-            inArray(senses.id, senseIds),
-            or(isNull(senses.ownerUserId), eq(senses.ownerUserId, userId)),
-          ),
+          and(inArray(senses.id, senseIds), visibleTo(userId)),
         );
       if (visible.length !== senseIds.length)
         throw new CollectionError("Unknown sense", HTTP_STATUS.BAD_REQUEST, "UNKNOWN_SENSE");
@@ -343,7 +319,3 @@ class CollectionsService {
 
 export const collectionsService = new CollectionsService();
 
-/** Escapes LIKE wildcards so `q` is matched literally. */
-function escapeLike(value: string) {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
-}

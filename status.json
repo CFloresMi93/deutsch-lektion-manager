@@ -8,14 +8,10 @@
   "iteration": 11,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T033",
-    "title": "Prompt, esquema y evals del enriquecimiento",
-    "phase": "P3"
-  },
-  "iterationStartedAt": "2026-12-08T22:01:44.255Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "He terminado T032: ya funcionan `GET /words/search` (busca por lema y por traducción, sin llamar a la IA) y `GET /lexemes/:id` (responde 404 `NOT_FOUND` si no existe y oculta los sentidos privados de otros usuarios). Además, la lectura de lexemas está en un módulo común que también usan las colecciones.\nPasan typecheck, `bun test` (321 OK, 14 saltados), `contract --check`, el smoke y el escenario; F052 y F084–F086 quedan en `true`. Para la prueba de «bahn» añadí tres palabras a las semillas de test: Bahn, Bahnhof y Autobahn.\nLo siguiente es T034 (`POST /words/enrich`), que reutilizará esa lectura común.",
-  "head": "d3ea1189aa3d35a8c1265cd7170c585b8511b6c8",
-  "updated": "2026-12-08T22:01:44.255Z"
+  "lastSummary": "He terminado T033: el prompt de enriquecimiento (en inglés, con los 8 ejemplos trampa), su esquema (`analysis` primero y el orden de las propiedades fijado) y `evals/enrich.json` con 14 casos, cinco de ellos con una salida rota.\nLas 14 salidas correctas guardan exactamente los lexemas y sentidos esperados. Las rotas fallan en la validación (participio sin prefijo, traducción con «/») o no coinciden con lo esperado (sentidos mezclados, «convertirse» en bekommen). Typecheck sin errores, 353 tests OK (14 saltados), contrato al día, smoke y escenario OK; F081 y F083 pasan a `true`.\nLo siguiente es T034 (`POST /words/enrich` v2), que reutilizará estas piezas.",
+  "head": "61044f4be89735d5bfa8ea1efa734433a63a47d6",
+  "updated": "2026-12-08T22:07:40.641Z"
 }

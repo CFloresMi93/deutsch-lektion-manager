@@ -8,14 +8,10 @@
   "iteration": 20,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T041",
-    "title": "Correcciones manuales por usuario",
-    "phase": "P4"
-  },
-  "iterationStartedAt": "2026-12-08T22:59:40.253Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "- **`/status`:** ahora incluye el tamaño, el límite y el porcentaje usado. `/health` sigue respondiendo sin consultar la base de datos.\n- **Pruebas:** pasan los 426 tests (11 saltados), el typecheck, la comprobación del contrato, el smoke y el escenario. F103 y F104 quedan en verde y el commit está subido a `dev`.\nLo siguiente es el resto de P4: correcciones por usuario a mano y con IA.",
-  "head": "05bcf25062277dc2c0261b5b8364c6d17d4eb915",
-  "updated": "2026-12-08T22:59:40.253Z"
+  "lastSummary": "- **Qué se guarda:** solo lo que difiere de la versión global. Si una corrección vuelve a los valores globales, se borra y `overridden` vuelve a `false`.\n- **`DELETE`:** ya borra los sentidos privados del usuario en ese lexema que no estén en ninguna colección (los que sí estén se conservan), aunque esos sentidos los creará la corrección con IA de T042.\nCommit `f85e1bd` subido a `dev`. Lo siguiente es T042, la corrección con IA (`POST /lexemes/:id/override/ai`).",
+  "head": "f85e1bde3473bf3d2113e2cc971d1d7d3bf18a60",
+  "updated": "2026-12-08T23:06:01.609Z"
 }

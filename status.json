@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 10,
+  "iteration": 11,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T033",
+    "title": "Prompt, esquema y evals del enriquecimiento",
+    "phase": "P3"
+  },
+  "iterationStartedAt": "2026-12-08T22:01:44.255Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "He terminado T032: ya funcionan `GET /words/search` (busca por lema y por traducción, sin llamar a la IA) y `GET /lexemes/:id` (responde 404 `NOT_FOUND` si no existe y oculta los sentidos privados de otros usuarios). Además, la lectura de lexemas está en un módulo común que también usan las colecciones.\nPasan typecheck, `bun test` (321 OK, 14 saltados), `contract --check`, el smoke y el escenario; F052 y F084–F086 quedan en `true`. Para la prueba de «bahn» añadí tres palabras a las semillas de test: Bahn, Bahnhof y Autobahn.\nLo siguiente es T034 (`POST /words/enrich`), que reutilizará esa lectura común.",
   "head": "d3ea1189aa3d35a8c1265cd7170c585b8511b6c8",
-  "updated": "2026-12-08T22:01:38.022Z"
+  "updated": "2026-12-08T22:01:44.255Z"
 }

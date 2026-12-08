@@ -58,7 +58,7 @@ export async function createCollection(
 
 /**
  * Adds senses to an existing collection, one millisecond apart so `addedAt`
- * keeps the given order (the v2 add-items route arrives with T031).
+ * keeps the given order (tests that are not about the add-items route).
  */
 export async function addSensesToCollection(collectionId: string, senseIds: string[]) {
   const start = Date.now();

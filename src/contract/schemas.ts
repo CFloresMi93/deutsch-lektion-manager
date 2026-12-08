@@ -239,6 +239,16 @@ export const collectionDetailSchema = z.strictObject({
   items: z.array(collectionItemSchema),
 });
 
+/** GET /collections/items and POST /collections/:id/items: a list of items. */
+export const collectionItemListSchema = z.strictObject({
+  items: z.array(collectionItemSchema),
+});
+
+/** DELETE /collections/:id/items/:senseId. */
+export const removedItemSchema = z.strictObject({
+  removed: z.literal(true),
+});
+
 //#endregion
 
 //#region v2 sentences and AI (specs/api-v2.md)
@@ -373,6 +383,8 @@ export const namedSchemas: Record<string, z.ZodType> = {
   LexemeHeader: lexemeHeaderSchema,
   Lexeme: lexemeSchema,
   CollectionItem: collectionItemSchema,
+  CollectionItemList: collectionItemListSchema,
+  RemovedItem: removedItemSchema,
   SentenceSlot: sentenceSlotSchema,
   Sentence: sentenceSchema,
   AiQuota: aiQuotaSchema,

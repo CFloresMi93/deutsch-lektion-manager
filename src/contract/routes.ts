@@ -4,7 +4,10 @@
 // server never serves it.
 import { z } from "zod";
 import {
+  addItemsSchema,
   collectionIdParamSchema,
+  collectionItemParamSchema,
+  collectionItemsQuerySchema,
   communityQuerySchema,
   createCollectionSchema,
   updateCollectionSchema,
@@ -18,7 +21,9 @@ import {
 import {
   authResultSchema,
   collectionDetailSchema,
+  collectionItemListSchema,
   collectionRowSchema,
+  removedItemSchema,
   collectionSchema,
   communityPageSchema,
   savedLinkSchema,
@@ -249,6 +254,54 @@ export const contractRoutes: ContractRoute[] = [
       200: {
         description: "Page of community collections",
         schema: successBody(communityPageSchema),
+      },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "GET",
+    path: "/collections/items",
+    summary: "Items of several collections (1-50 ids, comma-separated), grouped in the order of ids, then by addedAt; unknown ids are ignored",
+    tag: "collections",
+    auth: true,
+    request: { query: collectionItemsQuerySchema },
+    responses: {
+      200: { description: "Items found", schema: successBody(collectionItemListSchema) },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "POST",
+    path: "/collections/:id/items",
+    summary: "Add senses (1-100) to an own collection; returns only the new items, the ones already in it are skipped",
+    tag: "collections",
+    auth: true,
+    request: { params: collectionIdParamSchema, json: addItemsSchema },
+    responses: {
+      200: { description: "Items added", schema: successBody(collectionItemListSchema) },
+      400: {
+        description: "A sense does not exist or is another user's private sense; nothing was added",
+        schema: errorBody(["UNKNOWN_SENSE"]),
+      },
+      404: {
+        description: "Collection not found, or owned by another user",
+        schema: errorBody(["COLLECTION_NOT_FOUND"]),
+      },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "DELETE",
+    path: "/collections/:id/items/:senseId",
+    summary: "Remove a sense from an own collection",
+    tag: "collections",
+    auth: true,
+    request: { params: collectionItemParamSchema },
+    responses: {
+      200: { description: "Item removed", schema: successBody(removedItemSchema) },
+      404: {
+        description: "Collection not found or owned by another user (COLLECTION_NOT_REMOVE), or the sense is not in it (NOT_FOUND)",
+        schema: errorBody(["COLLECTION_NOT_REMOVE", "NOT_FOUND"]),
       },
       ...internalError,
     },

@@ -6,7 +6,7 @@ import { collections, collectionItems, userCollectionSaved } from "../../src/db/
 import { apiRequest } from "../support/contract-request";
 import { useFreshDatabase } from "../support/pglite-client";
 import { createUserWithApiKey } from "../support/auth";
-import { addSensesToCollection, createCollection, seedLexemes } from "../support/seed";
+import { createCollection, seedLexemes } from "../support/seed";
 
 type User = Awaited<ReturnType<typeof createUserWithApiKey>>;
 
@@ -74,13 +74,19 @@ describe("AC-COM-09: a linked collection reads up to date", () => {
     expect(before.status).toBe(200);
     expect(itemKeys(before.body)).toEqual(["mit"]);
 
-    // Bruno adds two senses (directly until the add-items route of T031; the link must read live)
-    await addSensesToCollection(col.id, ["fahren.ir", "Arzt"].map((w) => ids.get(w)!));
+    // Bruno adds two senses; the link must read live
+    const added = await send(bruno, "POST", `/collections/${col.id}/items`, {
+      senseIds: ["fahren.ir", "Arzt"].map((w) => ids.get(w)!),
+    });
+    expect(added.status).toBe(200);
 
     const after = await send(anna, "GET", `/collections/${col.id}`);
     expect(after.status).toBe(200);
     expect(after.body.data.collection).toMatchObject({ id: col.id, userId: bruno.user.id, owner: false, wordCount: 3 });
     expect(itemKeys(after.body)).toEqual(["mit", "fahren.ir", "Arzt"]);
+
+    const items = await send(anna, "GET", `/collections/items?ids=${col.id}`);
+    expect(itemKeys(items.body)).toEqual(["mit", "fahren.ir", "Arzt"]);
 
     // GET /collections shows the new count, and the link was not recreated
     const mine = await send(anna, "GET", "/collections");
@@ -91,9 +97,8 @@ describe("AC-COM-09: a linked collection reads up to date", () => {
   test("a word Bruno erases disappears from Anna's view too", async () => {
     const col = await linkedCollection("Haus", ["Arzt", "krank"]);
 
-    await db
-      .delete(collectionItems)
-      .where(and(eq(collectionItems.collectionId, col.id), eq(collectionItems.senseId, ids.get("krank")!)));
+    const removed = await send(bruno, "DELETE", `/collections/${col.id}/items/${ids.get("krank")!}`);
+    expect(removed.status).toBe(200);
 
     const after = await send(anna, "GET", `/collections/${col.id}`);
     expect(itemKeys(after.body)).toEqual(["Arzt"]);
@@ -101,7 +106,7 @@ describe("AC-COM-09: a linked collection reads up to date", () => {
 });
 
 describe("AC-COM-10: Anna cannot edit a linked collection", () => {
-  test("PATCH and DELETE answer 404 and change nothing", async () => {
+  test("PATCH, DELETE and the item routes answer 404 and change nothing", async () => {
     const col = await linkedCollection("Nur lesen", ["krank", "Arzt"]);
     const rowBefore = await collectionRow(col.id);
     const wordsBefore = await senseIdsIn(col.id);
@@ -113,6 +118,14 @@ describe("AC-COM-10: Anna cannot edit a linked collection", () => {
     const del = await send(anna, "DELETE", `/collections/${col.id}`);
     expect(del.status).toBe(404);
     expect(del.body.code).toBe("COLLECTION_NOT_REMOVE");
+
+    const add = await send(anna, "POST", `/collections/${col.id}/items`, { senseIds: [ids.get("mit")!] });
+    expect(add.status).toBe(404);
+    expect(add.body.code).toBe("COLLECTION_NOT_FOUND");
+
+    const remove = await send(anna, "DELETE", `/collections/${col.id}/items/${ids.get("krank")!}`);
+    expect(remove.status).toBe(404);
+    expect(remove.body.code).toBe("COLLECTION_NOT_REMOVE");
 
     // Nothing changed: same row, same words, the link is still there
     expect(await collectionRow(col.id)).toEqual(rowBefore!);

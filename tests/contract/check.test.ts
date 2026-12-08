@@ -77,13 +77,15 @@ describe("contract --check", () => {
   test("diffContracts follows $ref between schemas to name indirect users", () => {
     const expected: any = buildOpenApi(contractRoutes);
     const actual = structuredClone(expected);
-    // GET /collections/{id} uses Sense only through CollectionItem and CollectionDetail.
+    // GET /collections/{id} uses Sense only through CollectionItem and CollectionDetail (the item routes through CollectionItemList).
     actual.components.schemas.Sense.properties.extra = { type: "string" };
     expect(diffContracts(expected, actual)).toEqual([
       "components.schemas.Sense: differs",
       "POST /collections: uses changed schema CollectionDetail",
+      "GET /collections/items: uses changed schema CollectionItemList",
       "GET /collections/{id}: uses changed schema CollectionDetail",
       "PATCH /collections/{id}: uses changed schema CollectionDetail",
+      "POST /collections/{id}/items: uses changed schema CollectionItemList",
     ]);
   });
 

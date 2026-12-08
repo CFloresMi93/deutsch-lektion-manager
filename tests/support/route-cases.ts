@@ -156,6 +156,51 @@ export const ROUTE_CASES: RouteCase[] = [
     badRequest: ({ headers }) => call("GET", "/collections/community?limit=0", { headers }),
   },
   {
+    method: "GET",
+    path: "/collections/items",
+    ok: {
+      status: 200,
+      send: async ({ headers, userId, ids }) => {
+        const col = await createCollection(userId, "Items", [ids.get("Arzt")!, ids.get("krank")!]);
+        return call("GET", `/collections/items?ids=${col.id}`, { headers });
+      },
+      check: (b) => expect(b.data.items).toHaveLength(2),
+    },
+    badRequest: ({ headers }) => call("GET", "/collections/items?ids=", { headers }),
+  },
+  {
+    method: "POST",
+    path: "/collections/:id/items",
+    ok: {
+      status: 200,
+      send: async ({ headers, userId, ids }) => {
+        const col = await createCollection(userId, "Add items");
+        return call("POST", `/collections/${col.id}/items`, { headers, body: { senseIds: [ids.get("Arzt")!] } });
+      },
+      check: (b) => expect(b.data.items).toHaveLength(1),
+    },
+    badRequest: async ({ headers, userId }) => {
+      const col = await createCollection(userId, "Add nothing");
+      return call("POST", `/collections/${col.id}/items`, { headers, body: { senseIds: [] } });
+    },
+  },
+  {
+    method: "DELETE",
+    path: "/collections/:id/items/:senseId",
+    ok: {
+      status: 200,
+      send: async ({ headers, userId, ids }) => {
+        const col = await createCollection(userId, "Remove item", [ids.get("Arzt")!]);
+        return call("DELETE", `/collections/${col.id}/items/${ids.get("Arzt")!}`, { headers });
+      },
+      check: (b) => expect(b.data).toEqual({ removed: true }),
+    },
+    badRequest: async ({ headers, userId }) => {
+      const col = await createCollection(userId, "Remove nothing");
+      return call("DELETE", `/collections/${col.id}/items/not-a-uuid`, { headers });
+    },
+  },
+  {
     method: "POST",
     path: "/collections/:id/save",
     ok: {

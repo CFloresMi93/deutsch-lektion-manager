@@ -788,7 +788,7 @@
     },
     {
       "id": "T031",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T028",
         "T030"
@@ -807,7 +807,7 @@
         "F090",
         "F091"
       ],
-      "result": "",
+      "result": "Rutas GET /collections/items, POST /collections/:id/items y DELETE /collections/:id/items/:senseId con contrato (CollectionItemList, RemovedItem) y ejemplos validados. tests/api/collection-items.test.ts nuevo (AC-DICC-05 a 08); collections-ownership y community-linked reescritos sobre items (AC-COL-01 a 05, AC-COM-09/10). typecheck 0, bun test 302 OK y 15 saltados, contract --check al día, init.sh SMOKE OK, escenario OK (ya añade sentidos por la API).",
       "blockedReason": "",
       "evidence": [],
       "phase": "P3",
@@ -1596,6 +1596,24 @@
       "date": "2026-12-08",
       "task": "T030",
       "text": "Comparación de claves con el ejemplo (AC-CONTRATO-10): a todos los niveles, pero un null o un escalar en cualquiera de los lados no se compara (los valores pueden variar), cada elemento de un array basta con que encaje con un elemento del ejemplo (huecos de distinto tipo), las claves de contractions son datos y, en estados de error, solo se comparan los cuerpos { message, code } de AppError. Con varios ejemplos de la misma ruta y estado basta con encajar en uno."
+    },
+    {
+      "id": "D051",
+      "date": "2026-12-08",
+      "task": "T031",
+      "text": "Códigos 404 de las rutas de items en colección ajena o inexistente: cada una hereda el de la ruta v1 a la que sustituye (resolución de N006): POST /collections/:id/items → COLLECTION_NOT_FOUND (como el antiguo POST /:id/words) y DELETE /collections/:id/items/:senseId → COLLECTION_NOT_REMOVE (como el antiguo erase-word). El sentido que no está en la colección del autor responde 404 NOT_FOUND «Item not found», como pide api-v2.md."
+    },
+    {
+      "id": "D052",
+      "date": "2026-12-08",
+      "task": "T031",
+      "text": "POST /collections/:id/items guarda cada sentido con addedAt separado 1 ms en el orden de la petición, así GET /collections/:id los devuelve en ese orden; los ids repetidos en la petición (y en ?ids= de GET /collections/items) se quitan en el validador conservando el orden. La comprobación de UNKNOWN_SENSE (inexistente o privado de otro) va antes de insertar y dentro de la transacción. GET /collections/items ordena en memoria por la posición de la colección en ids (orden estable, que conserva addedAt)."
+    },
+    {
+      "id": "D053",
+      "date": "2026-12-08",
+      "task": "T031",
+      "text": "Gancho onSensesAdded(senseIds) en src/services/sense-hooks.ts, vacío; se llama dentro de la transacción de POST /collections/:id/items solo con los sentidos realmente añadidos (nunca con lista vacía). Las frases (specs/frases.md) lo rellenarán."
     }
   ],
   "pending": [

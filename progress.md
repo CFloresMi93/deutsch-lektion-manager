@@ -615,3 +615,20 @@
 - Cada tarea que construya una ruta v2 (T031, T032, T034, T036, T041–T043, T048, T049, T051) debe quitarla de `PENDING_V2_ROUTES`; el test de ejemplos falla si no. Su ejemplo pasa entonces a validarse y sus tests de API comparan claves con él.
 - Las tareas de frases, trabajos y cuotas deben importar sus enumeraciones de `src/contract/values.ts`.
 - T051 (o la última ruta v2): poner F062 en `true`.
+
+## 2026-12-08 — Iteración 9 (build T031)
+
+### Cambios
+- Rutas nuevas: `GET /collections/items?ids=` (1–50, agrupadas en el orden de `ids` y luego por `addedAt`; ids desconocidos ignorados), `POST /collections/:id/items` (1–100 sentidos, solo los nuevos en la respuesta, 400 `UNKNOWN_SENSE` sin añadir nada si alguno no existe o es privado de otro) y `DELETE /collections/:id/items/:senseId` (`{ removed: true }`, 404 `NOT_FOUND` si no estaba).
+- Colección ajena o inexistente: POST items → 404 `COLLECTION_NOT_FOUND`, DELETE item → 404 `COLLECTION_NOT_REMOVE` (cada ruta hereda el código de la v1 que sustituye, según N006). Decisiones D051–D053.
+- `src/services/sense-hooks.ts`: gancho `onSensesAdded` vacío, llamado con los sentidos añadidos.
+- Contrato: esquemas `CollectionItemList` y `RemovedItem`; las tres rutas salen de `PENDING_V2_ROUTES` y sus ejemplos (incluido `error-unknown-sense.json`) se validan.
+- Tests: `tests/api/collection-items.test.ts` nuevo; `collections-ownership.test.ts` y `community-linked.test.ts` usan ya las rutas de items; casos nuevos en `tests/support/route-cases.ts`. El escenario añade los sentidos por la API.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 302 OK, 15 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F055–F061 y F087–F091 pasan a `true`.
+
+### Notas para la siguiente iteración
+- Frases (specs/frases.md): rellenar `onSensesAdded` en `src/services/sense-hooks.ts`; ya corre dentro de la transacción de añadir items.
+- Los sentidos privados aún no se crean por la API (llegan con T041/T042); el test de AC-DICC-07 los inserta directamente en `senses`.

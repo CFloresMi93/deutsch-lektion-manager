@@ -450,7 +450,7 @@
   },
   {
     "id": "F055",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones.md#AC-COL-01",
     "phase": "P3",
     "description": "B llama a DELETE /collections/:id/items/:senseId con una colección de A y un sentido que contiene: 404 y el sentido sigue en la colección.",
@@ -458,7 +458,7 @@
   },
   {
     "id": "F056",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones.md#AC-COL-02",
     "phase": "P3",
     "description": "El autor A llama a DELETE /collections/:id/items/:senseId con un sentido que contiene: 200, el sentido ya no está y los demás siguen.",
@@ -466,7 +466,7 @@
   },
   {
     "id": "F057",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones.md#AC-COL-03",
     "phase": "P3",
     "description": "El autor A llama a DELETE /collections/:id/items/:senseId con un sentido que no está en su colección: 404.",
@@ -474,7 +474,7 @@
   },
   {
     "id": "F058",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones.md#AC-COL-04",
     "phase": "P3",
     "description": "B recibe 404 y la colección de A no cambia con POST /collections/:id/items.",
@@ -482,7 +482,7 @@
   },
   {
     "id": "F059",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones.md#AC-COL-05",
     "phase": "P3",
     "description": "B lee la colección de A con GET /collections/:id (owner: false) y sus sentidos con GET /collections/items?ids=<id>.",
@@ -490,7 +490,7 @@
   },
   {
     "id": "F060",
-    "passes": false,
+    "passes": true,
     "spec": "comunidad.md#AC-COM-09",
     "phase": "P3",
     "description": "Cuando B añade un sentido a su colección, A lo ve en la colección enlazada (GET /collections/:id y GET /collections/items) sin volver a enlazarla.",
@@ -498,7 +498,7 @@
   },
   {
     "id": "F061",
-    "passes": false,
+    "passes": true,
     "spec": "comunidad.md#AC-COM-10",
     "phase": "P3",
     "description": "A no puede editar la colección enlazada: PATCH, DELETE /collections/:id, POST /collections/:id/items y DELETE /collections/:id/items/:senseId responden 404.",
@@ -708,7 +708,7 @@
   },
   {
     "id": "F087",
-    "passes": false,
+    "passes": true,
     "spec": "diccionario-colecciones.md#AC-DICC-04",
     "phase": "P3",
     "description": "GET /collections/:id devuelve collection e items en orden de addedAt, cada item con su lexeme sin senses y su sense, con las claves de collection-detail.json.",
@@ -716,7 +716,7 @@
   },
   {
     "id": "F088",
-    "passes": false,
+    "passes": true,
     "spec": "diccionario-colecciones.md#AC-DICC-05",
     "phase": "P3",
     "description": "GET /collections/items?ids=A,B devuelve los items de A y luego los de B con su collectionId; ids inexistentes se ignoran; 0 o más de 50 ids responden 400.",
@@ -724,7 +724,7 @@
   },
   {
     "id": "F089",
-    "passes": false,
+    "passes": true,
     "spec": "diccionario-colecciones.md#AC-DICC-06",
     "phase": "P3",
     "description": "POST /collections/:id/items con dos sentidos devuelve los dos añadidos; repetirlo devuelve items vacío sin duplicados; un sentido inexistente responde 400 UNKNOWN_SENSE y no añade ninguno.",
@@ -732,7 +732,7 @@
   },
   {
     "id": "F090",
-    "passes": false,
+    "passes": true,
     "spec": "diccionario-colecciones.md#AC-DICC-07",
     "phase": "P3",
     "description": "El dueño de un sentido privado puede añadirlo a su colección; otro usuario recibe 400 UNKNOWN_SENSE; un tercero que lee la colección ve ese item.",
@@ -740,7 +740,7 @@
   },
   {
     "id": "F091",
-    "passes": false,
+    "passes": true,
     "spec": "diccionario-colecciones.md#AC-DICC-08",
     "phase": "P3",
     "description": "DELETE /collections/:id/items/:senseId devuelve { removed: true } y el sentido desaparece; repetirlo responde 404.",

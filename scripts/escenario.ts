@@ -3,7 +3,7 @@
 // (app.request) and prints OK/FALLO per step. Exits 0 only if every step passes.
 import { call } from "./support/offline-app";
 import { createUser } from "../tests/support/auth";
-import { addSensesToCollection, seedLexemes } from "../tests/support/seed";
+import { seedLexemes } from "../tests/support/seed";
 import { SEED_LEXEMES } from "../tests/fixtures/lexemes";
 
 type Ctx = Record<string, any>;
@@ -59,8 +59,12 @@ await step("crear colección", async () => {
 const SENSES = ["Arzt", "fahren.ir", "fahren.conducir", "mit", "krank", "heute"];
 
 await step("añadir sentidos", async () => {
-  // Seeded directly until the v2 add-items route (T031)
-  await addSensesToCollection(ctx.collectionId, SENSES.map((key) => ctx.ids.get(key)));
+  const res = await call("POST", `/collections/${ctx.collectionId}/items`, {
+    headers: ctx.annaHeaders,
+    body: { senseIds: SENSES.map((key) => ctx.ids.get(key)) },
+  });
+  expectStatus(res, 200);
+  if (res.body.data.items.length !== SENSES.length) throw new Error(`añadidos ${res.body.data.items.length}`);
   return `${SENSES.length} sentidos`;
 });
 

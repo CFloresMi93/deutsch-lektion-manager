@@ -2,7 +2,10 @@ import { HTTP_STATUS } from "../lib/appError";
 import { handleControllerError } from "../lib/controllerError";
 import type { AppContext } from "../lib/appContext";
 import type {
+  addItemsSchema,
   collectionIdParamSchema,
+  collectionItemParamSchema,
+  collectionItemsQuerySchema,
   communityQuerySchema,
   createCollectionSchema,
   updateCollectionSchema,
@@ -38,6 +41,44 @@ class CollectionsController {
       );
     } catch (error) {
       return handleControllerError(c, error, "Collection not found");
+    }
+  }
+
+  async getItems(c: AppContext<{ query: typeof collectionItemsQuerySchema }>) {
+    const { ids } = c.req.valid("query");
+
+    try {
+      const items = await collectionsService.getItems(ids);
+      return c.json({ message: "Items found", data: { items } }, HTTP_STATUS.OK);
+    } catch (error) {
+      return handleControllerError(c, error, "Items cannot be retrieved");
+    }
+  }
+
+  async addItems(
+    c: AppContext<{ param: typeof collectionIdParamSchema; json: typeof addItemsSchema }>,
+  ) {
+    const { id } = c.req.valid("param");
+    const { senseIds } = c.req.valid("json");
+    const { userId } = c.get("auth");
+
+    try {
+      const items = await collectionsService.addItems(userId, id, senseIds);
+      return c.json({ message: "Items added", data: { items } }, HTTP_STATUS.OK);
+    } catch (error) {
+      return handleControllerError(c, error, "Items cannot be added");
+    }
+  }
+
+  async removeItem(c: AppContext<{ param: typeof collectionItemParamSchema }>) {
+    const { id, senseId } = c.req.valid("param");
+    const { userId } = c.get("auth");
+
+    try {
+      const result = await collectionsService.removeItem(userId, id, senseId);
+      return c.json({ message: "Item removed", data: result }, HTTP_STATUS.OK);
+    } catch (error) {
+      return handleControllerError(c, error, "Item cannot be removed");
     }
   }
 

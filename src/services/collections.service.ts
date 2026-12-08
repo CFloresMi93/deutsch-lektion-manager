@@ -16,7 +16,8 @@ import {
 } from "../db/models/lexemes";
 import { senses } from "../db/models/senses";
 import { toCollectionItem } from "./lexeme.mapper";
-import { eq, and, ilike, ne, or, desc, asc, count, sql, type SQL } from "drizzle-orm";
+import { onSensesAdded } from "./sense-hooks";
+import { eq, and, ilike, ne, or, desc, asc, count, inArray, isNull, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 class CollectionError extends AppError {}
@@ -33,6 +34,13 @@ const prepLexemes = alias(lexemes, "prep_lexemes");
 
 const notFound = () =>
   new CollectionError("Collection not found", HTTP_STATUS.NOT_FOUND, "COLLECTION_NOT_FOUND");
+
+/** Someone else's (or a missing) collection on an item delete: same answer as DELETE /collections/:id. */
+const notRemovable = () =>
+  new CollectionError("Collection cannot be removed", HTTP_STATUS.NOT_FOUND, "COLLECTION_NOT_REMOVE");
+
+const ownedBy = (userId: string, collectionId: string) =>
+  and(eq(collections.id, collectionId), eq(collections.userId, userId));
 
 class CollectionsService {
   async insert(data: CollectionInsert) {
@@ -78,8 +86,8 @@ class CollectionsService {
     return rows.map(({ authorName, ...row }) => ({ ...row, owner: row.userId === userId, authorName }));
   }
 
-  /** Items of a collection, oldest first, each with its lexeme (no senses) and sense. */
-  private async findItems(collectionId: string) {
+  /** Items matching `where`, oldest first, each with its lexeme (no senses) and sense. */
+  private async findItems(where: SQL | undefined) {
     const rows = await db
       .select({
         collectionId: collectionItems.collectionId,
@@ -102,7 +110,7 @@ class CollectionsService {
       .leftJoin(prepositionInfo, eq(prepositionInfo.lexemeId, lexemes.id))
       .leftJoin(conjunctionInfo, eq(conjunctionInfo.lexemeId, lexemes.id))
       .leftJoin(prepLexemes, eq(prepLexemes.id, senses.prepLexemeId))
-      .where(eq(collectionItems.collectionId, collectionId))
+      .where(where)
       .orderBy(asc(collectionItems.addedAt), asc(collectionItems.senseId));
 
     return rows.map(({ collectionId, addedAt, sense, prepLemma, ...lexeme }) =>
@@ -115,7 +123,79 @@ class CollectionsService {
     return await runInTransaction(async () => {
       const [collection] = await this.findCollections(userId, eq(collections.id, collectionId));
       if (!collection) throw notFound();
-      return { collection, items: await this.findItems(collectionId) };
+      return { collection, items: await this.findItems(eq(collectionItems.collectionId, collectionId)) };
+    });
+  }
+
+  /**
+   * GET /collections/items: the items of several collections (any user can
+   * read them), grouped by collection in the order of `collectionIds`, then by
+   * `addedAt`. Unknown ids are ignored.
+   */
+  async getItems(collectionIds: string[]) {
+    const items = await this.findItems(inArray(collectionItems.collectionId, collectionIds));
+    const position = new Map(collectionIds.map((id, i) => [id, i]));
+    // Array.prototype.sort is stable: the addedAt order stays inside each collection
+    return items.sort((a, b) => position.get(a.collectionId)! - position.get(b.collectionId)!);
+  }
+
+  /**
+   * POST /collections/:id/items: adds the senses (in the given order) to an
+   * own collection and returns only the new items; senses already in it are
+   * skipped. Every sense must exist and be visible to the user (global or
+   * their own private one), or nothing is added (UNKNOWN_SENSE).
+   */
+  async addItems(userId: string, collectionId: string, senseIds: string[]) {
+    return await runInTransaction(async () => {
+      const [owned] = await db.select({ id: collections.id }).from(collections).where(ownedBy(userId, collectionId));
+      if (!owned) throw notFound();
+
+      const visible = await db
+        .select({ id: senses.id })
+        .from(senses)
+        .where(
+          and(
+            inArray(senses.id, senseIds),
+            or(isNull(senses.ownerUserId), eq(senses.ownerUserId, userId)),
+          ),
+        );
+      if (visible.length !== senseIds.length)
+        throw new CollectionError("Unknown sense", HTTP_STATUS.BAD_REQUEST, "UNKNOWN_SENSE");
+
+      // One millisecond apart, so addedAt keeps the request order
+      const start = Date.now();
+      const added = await db
+        .insert(collectionItems)
+        .values(senseIds.map((senseId, i) => ({ collectionId, senseId, addedAt: new Date(start + i) })))
+        .onConflictDoNothing()
+        .returning({ senseId: collectionItems.senseId });
+
+      const addedIds = added.map((row) => row.senseId);
+      if (addedIds.length === 0) return [];
+
+      await onSensesAdded(addedIds);
+      return await this.findItems(
+        and(eq(collectionItems.collectionId, collectionId), inArray(collectionItems.senseId, addedIds)),
+      );
+    });
+  }
+
+  /**
+   * DELETE /collections/:id/items/:senseId: only the author; a sense that is
+   * not in the collection answers 404 NOT_FOUND.
+   */
+  async removeItem(userId: string, collectionId: string, senseId: string) {
+    return await runInTransaction(async () => {
+      const [owned] = await db.select({ id: collections.id }).from(collections).where(ownedBy(userId, collectionId));
+      if (!owned) throw notRemovable();
+
+      const [row] = await db
+        .delete(collectionItems)
+        .where(and(eq(collectionItems.collectionId, collectionId), eq(collectionItems.senseId, senseId)))
+        .returning();
+      if (!row) throw new CollectionError("Item not found", HTTP_STATUS.NOT_FOUND, "NOT_FOUND");
+
+      return { removed: true as const };
     });
   }
 

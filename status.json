@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 15,
+  "iteration": 16,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T037",
+    "title": "Caché global y ejecución común de funciones de IA",
+    "phase": "P4"
+  },
+  "iterationStartedAt": "2026-12-08T22:38:35.513Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "He terminado T036 y está subida a `dev`. Hay una migración nueva (`0012`) con las tablas de control de IA, la tabla del freno global, las constantes de la arquitectura en `src/ai/config.ts`, las cuotas por usuario en `src/ai/quota.ts` y la ruta `GET /ai/quota`.\nPasan el typecheck, los 391 tests, el contrato, el smoke y el escenario. Con eso, F095 y F097 quedan en verde. F095 solo está probada a nivel de módulo: la petición 101 de chat da `QUOTA_EXCEEDED` y otro usuario sigue pudiendo, pero `POST /ai/chat` no existe todavía y habrá que volver a probarla por la ruta en T051.\nLo siguiente es T037 (caché y ejecución común de funciones de IA) y después T038 (activar el freno global).",
   "head": "a1771bf501267dbb810e90709cf13384ffbf9b9d",
-  "updated": "2026-12-08T22:38:28.751Z"
+  "updated": "2026-12-08T22:38:35.513Z"
 }

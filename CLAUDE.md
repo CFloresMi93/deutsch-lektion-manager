@@ -1,12 +1,16 @@
 # Deutsch Lektion Manager (backend)
 
-REST API for Carlos's German vocabulary Unity app (`CFloresMi93/deutsch-lektion-manager-unity`): users, words with grammar data, collections, community and Gemini-based enrichment. Specs in `specs/` (source of truth, never edit). Built by the bucle loop: `plan.json`, `features.json`, `progress.md`, `FEEDBACK.md`.
+REST API for Carlos's German vocabulary Unity app (`CFloresMi93/deutsch-lektion-manager-unity`): users, lexemes and senses with grammar data, collections, community and Gemini-based AI features (v2 from P3). Specs in `specs/` (source of truth, never edit). Built by the bucle loop: `plan.json`, `features.json`, `progress.md`, `FEEDBACK.md`.
 
 ## Layout
-- `index.ts`: startup (migrations + `Bun.serve`). Do not change.
+- `index.ts`: startup (migrations + `Bun.serve`). Only allowed change: one call that starts the AI job worker and maintenance after migrations (P4, D027).
 - `src/app.ts`: Hono app and routers. `src/routers/` -> `src/controllers/` (validate + respond) -> `src/services/` (DB access; no SQL in controllers).
 - `src/validators/` (Zod 4 input schemas, `env.ts`), `src/middlewares/auth.middleware.ts` (`authGuard`, header `x-api-key`), `src/lib/` (`client.ts` db + `runInTransaction`, `appError.ts`, `logger.ts`), `src/db/models/` (Drizzle schema).
-- `drizzle/`: SQL migrations. No new migrations or schema changes in this version (stop and write "Needs Carlos").
+- `drizzle/`: SQL migrations, in git. From P3 the schema changes per `specs/modelo-datos.md` (and the tables of `ia-control.md`, `correcciones.md`, `frases.md` in their phases). Generate them with drizzle-kit from `src/db/models/` (`bun run db:generate`; `drizzle.config.ts` imports `src/validators/env.ts`, so set the fake env; generate does not connect). The P3 cutover drops the v1 word/collection tables and keeps `users` and `api_keys`.
+- `src/ai/` (P3/P4): everything that talks to Gemini (`client.ts` with `executeWithFallback`, `models.ts`, `config.ts`, `prompts/`, `schemas/`, `validate/`, `quota.ts`, `cache.ts`, `jobs/`). Nothing outside it imports `@google/genai`.
+- `src/db/seed/` (P3): closed word classes as data (`closed-classes.ts`).
+- `evals/` (P3): enrichment trap cases (`evals/enrich.json`), used by tests with the fake Gemini.
+- `specs/api-v2.md` and `specs/ejemplos-api/`: API contract shared with the Unity app (identical in both repos; read-only). Tests validate every example; v2 API tests must match the example keys exactly.
 - `src/contract/` (P1): route registry + Zod response schemas; `contract/openapi.json`: generated contract, never served over HTTP.
 - `tests/` (P0): `bun test` suites, `tests/preload.ts` (via `bunfig.toml`), `tests/fixtures/`.
 - `scripts/`: `migrate.ts` (Carlos only, real DB), `smoke.ts` and `escenario.ts` (P0).
@@ -26,7 +30,8 @@ REST API for Carlos's German vocabulary Unity app (`CFloresMi93/deutsch-lektion-
 - Static routes before `/:id` in routers.
 - Every route or response change updates `src/contract/` and regenerates `contract/openapi.json` in the same commit.
 - Skills: `hono-app-context` for routers/controllers/services/errors; `apikey-auth` for anything touching `authGuard`, `api_keys` or login.
-- Approved new deps (dev only): `@electric-sql/pglite`, `typescript`. Nothing else. Contract uses `z.toJSONSchema`, no OpenAPI libs.
+- Approved new deps (dev only): `@electric-sql/pglite`, `typescript`. Nothing else (v2 adds none: job queue, cache and quotas are PostgreSQL + Drizzle, no Redis/BullMQ/pg-boss; cache hash with `Bun.hash` or `node:crypto`). Contract uses `z.toJSONSchema`, no OpenAPI libs.
+- v2 code patterns: AI functions, job kinds (`kind -> handler`) and validations are data/registries; one `Lexeme`/`Sense`/`CollectionItem` mapper for every route; one text-normalization utility.
 
 ## Learnings
 - Never read `.env` / `dev.env`. Tests and scripts set fake env: `ENV=PROD`, `DATABASE_URL=postgres://test@127.0.0.1:1/test`, `GEMINI_API_KEY=test`.

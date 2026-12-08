@@ -21,7 +21,8 @@
     "phase": "P0",
     "description": "Las migraciones de drizzle/ se aplican completas en PGlite y existen las tablas users, collections, collection_words, user_collections_saved, words, meanings, nouns, verbs, verb_prepositions, adjectives, prepositions y conjunctions.",
     "verify": "bun test tests/db.test.ts",
-    "passes": true
+    "passes": true,
+    "evalNote": "Criterio cambiado en la v2 de las specs (08/12/2026): la versión vigente es F050. Esta describe la v1 y deja de evaluarse desde P3."
   },
   {
     "id": "F004",
@@ -29,7 +30,8 @@
     "phase": "P0",
     "description": "Una fila insertada en words sin id recibe un UUID válido por defecto (uuidv7 de los tests si PGlite no la trae).",
     "verify": "bun test tests/db.test.ts",
-    "passes": true
+    "passes": true,
+    "evalNote": "Criterio cambiado en la v2 de las specs (08/12/2026): la versión vigente es F051. Esta describe la v1 y deja de evaluarse desde P3."
   },
   {
     "id": "F005",
@@ -37,7 +39,8 @@
     "phase": "P0",
     "description": "GET /words/search?q=bahn sobre las semillas devuelve las palabras que contienen «bahn» (pg_trgm funciona en PGlite).",
     "verify": "bun test tests/api/words.test.ts",
-    "passes": true
+    "passes": true,
+    "evalNote": "Criterio cambiado en la v2 de las specs (08/12/2026): la versión vigente es F052. Esta describe la v1 y deja de evaluarse desde P3."
   },
   {
     "id": "F006",
@@ -61,7 +64,8 @@
     "phase": "P0",
     "description": "POST /words/enrich y POST /ai/enrich-word responden con los datos del Gemini falso, que registra una llamada por petición.",
     "verify": "bun test tests/api/ai.test.ts",
-    "passes": true
+    "passes": true,
+    "evalNote": "Criterio cambiado en la v2 de las specs (08/12/2026): la versión vigente es F053. Esta describe la v1 y deja de evaluarse desde P3."
   },
   {
     "id": "F009",
@@ -109,7 +113,8 @@
     "phase": "P0",
     "description": "Semillas en tests/fixtures/ con palabras alemanas reales y significados en español: 6 sustantivos de los tres géneros (uno sin plural), 4 verbos (irregular, separable, con preposición fija, con sein), 3 preposiciones (acusativo, dativo, cambio de caso), 2 adjetivos, 1 conjunción y 1 adverbio.",
     "verify": "bun test tests/fixtures.test.ts (cuenta las semillas por tipo tras sembrarlas)",
-    "passes": true
+    "passes": true,
+    "evalNote": "Criterio cambiado en la v2 de las specs (08/12/2026): la versión vigente es F054. Esta describe la v1 y deja de evaluarse desde P3."
   },
   {
     "id": "F015",
@@ -117,7 +122,8 @@
     "phase": "P1",
     "description": "B llama a DELETE /collections/erase-word con una colección de A y una palabra que contiene: 404 y la palabra sigue.",
     "verify": "bun test tests/api/collections-ownership.test.ts",
-    "passes": true
+    "passes": true,
+    "evalNote": "Criterio cambiado en la v2 de las specs (08/12/2026): la versión vigente es F055. Esta describe la v1 y deja de evaluarse desde P3."
   },
   {
     "id": "F016",
@@ -125,7 +131,8 @@
     "phase": "P1",
     "description": "El autor A llama a DELETE /collections/erase-word con su colección y una palabra que contiene: 200, la palabra ya no está y las demás siguen.",
     "verify": "bun test tests/api/collections-ownership.test.ts",
-    "passes": true
+    "passes": true,
+    "evalNote": "Criterio cambiado en la v2 de las specs (08/12/2026): la versión vigente es F056. Esta describe la v1 y deja de evaluarse desde P3."
   },
   {
     "id": "F017",
@@ -133,7 +140,8 @@
     "phase": "P1",
     "description": "El autor A llama a DELETE /collections/erase-word con una palabra que no está en su colección: 404.",
     "verify": "bun test tests/api/collections-ownership.test.ts",
-    "passes": true
+    "passes": true,
+    "evalNote": "Criterio cambiado en la v2 de las specs (08/12/2026): la versión vigente es F057. Esta describe la v1 y deja de evaluarse desde P3."
   },
   {
     "id": "F018",
@@ -157,7 +165,8 @@
     "phase": "P1",
     "description": "B recibe 404 y la colección de A no cambia con POST /collections/:id/words.",
     "verify": "bun test tests/api/collections-ownership.test.ts",
-    "passes": true
+    "passes": true,
+    "evalNote": "Criterio cambiado en la v2 de las specs (08/12/2026): la versión vigente es F058. Esta describe la v1 y deja de evaluarse desde P3."
   },
   {
     "id": "F021",
@@ -165,7 +174,8 @@
     "phase": "P1",
     "description": "B puede leer la colección de A con GET /collections/:id (owner: false) y sus palabras con GET /words/by-collections?ids=<id>.",
     "verify": "bun test tests/api/collections-ownership.test.ts",
-    "passes": true
+    "passes": true,
+    "evalNote": "Criterio cambiado en la v2 de las specs (08/12/2026): la versión vigente es F059. Esta describe la v1 y deja de evaluarse desde P3."
   },
   {
     "id": "F022",
@@ -254,7 +264,8 @@
     "phase": "P1",
     "description": "GET /words/by-collections está descrito con su forma agrupada por tipo (nouns, verbs con verbPrepositions, adjectives, adverbs, prepositions, conjunctions, pronouns, articles, prefixes, unknown) y los campos de cada tipo.",
     "verify": "Evaluación: leer contract/openapi.json y comparar con una respuesta real de app.request sobre PGlite",
-    "passes": true
+    "passes": true,
+    "evalNote": "Criterio cambiado en la v2 de las specs (08/12/2026): la versión vigente es F062. Esta describe la v1 y deja de evaluarse desde P3."
   },
   {
     "id": "F033",
@@ -326,7 +337,8 @@
     "phase": "P2",
     "description": "Cuando B añade una palabra a su colección, A la ve en la colección enlazada (GET /collections/:id y GET /words/by-collections) sin volver a enlazarla.",
     "verify": "bun test tests/api/community-linked.test.ts",
-    "passes": true
+    "passes": true,
+    "evalNote": "Criterio cambiado en la v2 de las specs (08/12/2026): la versión vigente es F060. Esta describe la v1 y deja de evaluarse desde P3."
   },
   {
     "id": "F042",
@@ -334,7 +346,8 @@
     "phase": "P2",
     "description": "A no puede editar la colección enlazada: PATCH, DELETE /collections/:id, POST /collections/:id/words y erase-word responden 404.",
     "verify": "bun test tests/api/community-linked.test.ts",
-    "passes": true
+    "passes": true,
+    "evalNote": "Criterio cambiado en la v2 de las specs (08/12/2026): la versión vigente es F061. Esta describe la v1 y deja de evaluarse desde P3."
   },
   {
     "id": "F043",
@@ -394,5 +407,733 @@
     "description": "El .gitignore no tiene la entrada rota «drizzle/# Logs»: el comentario «# Logs» queda en su propia línea y drizzle/ no se ignora; las migraciones siguen en git.",
     "verify": "grep -n 'drizzle' .gitignore no devuelve nada; grep -n '^# Logs$' .gitignore encuentra la línea; git check-ignore drizzle/0000_x.sql no lo ignora; git ls-files drizzle sigue listando las migraciones",
     "passes": true
+  },
+  {
+    "id": "F050",
+    "passes": false,
+    "spec": "pruebas.md#AC-PRUEBAS-03",
+    "phase": "P3",
+    "description": "Las migraciones de drizzle/ se aplican completas en PGlite y existen las tablas del modelo v2 (las de specs/modelo-datos.md).",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F051",
+    "passes": false,
+    "spec": "pruebas.md#AC-PRUEBAS-04",
+    "phase": "P3",
+    "description": "Una fila insertada en lexemes sin id recibe un UUID válido por defecto.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F052",
+    "passes": false,
+    "spec": "pruebas.md#AC-PRUEBAS-05",
+    "phase": "P3",
+    "description": "GET /words/search?q=bahn sobre las semillas v2 devuelve los lexemas cuyo lema contiene «bahn» (pg_trgm funciona en PGlite).",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F053",
+    "passes": false,
+    "spec": "pruebas.md#AC-PRUEBAS-08",
+    "phase": "P3",
+    "description": "POST /words/enrich con una palabra que no está en la base de datos responde con los datos del Gemini falso, que registra una llamada por petición.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F054",
+    "passes": false,
+    "spec": "pruebas.md#Datos",
+    "phase": "P3",
+    "description": "Semillas de tests/fixtures/ en el modelo v2 (lexemas con sentidos): 6 sustantivos de los tres géneros (uno sin plural), 4 verbos (irregular, separable, con preposición fija, con sein), 3 preposiciones, 2 adjetivos, 1 conjunción y 1 adverbio.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F055",
+    "passes": false,
+    "spec": "colecciones.md#AC-COL-01",
+    "phase": "P3",
+    "description": "B llama a DELETE /collections/:id/items/:senseId con una colección de A y un sentido que contiene: 404 y el sentido sigue en la colección.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F056",
+    "passes": false,
+    "spec": "colecciones.md#AC-COL-02",
+    "phase": "P3",
+    "description": "El autor A llama a DELETE /collections/:id/items/:senseId con un sentido que contiene: 200, el sentido ya no está y los demás siguen.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F057",
+    "passes": false,
+    "spec": "colecciones.md#AC-COL-03",
+    "phase": "P3",
+    "description": "El autor A llama a DELETE /collections/:id/items/:senseId con un sentido que no está en su colección: 404.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F058",
+    "passes": false,
+    "spec": "colecciones.md#AC-COL-04",
+    "phase": "P3",
+    "description": "B recibe 404 y la colección de A no cambia con POST /collections/:id/items.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F059",
+    "passes": false,
+    "spec": "colecciones.md#AC-COL-05",
+    "phase": "P3",
+    "description": "B lee la colección de A con GET /collections/:id (owner: false) y sus sentidos con GET /collections/items?ids=<id>.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F060",
+    "passes": false,
+    "spec": "comunidad.md#AC-COM-09",
+    "phase": "P3",
+    "description": "Cuando B añade un sentido a su colección, A lo ve en la colección enlazada (GET /collections/:id y GET /collections/items) sin volver a enlazarla.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F061",
+    "passes": false,
+    "spec": "comunidad.md#AC-COM-10",
+    "phase": "P3",
+    "description": "A no puede editar la colección enlazada: PATCH, DELETE /collections/:id, POST /collections/:id/items y DELETE /collections/:id/items/:senseId responden 404.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F062",
+    "passes": false,
+    "spec": "contrato.md#AC-CONTRATO-08",
+    "phase": "P3",
+    "description": "El contrato describe las rutas y formas de specs/api-v2.md (Lexeme, Sense, CollectionItem, Sentence, AiQuota, AiJob como componentes reutilizados) y no contiene ninguna ruta retirada.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck; bun run contract --check"
+  },
+  {
+    "id": "F063",
+    "passes": false,
+    "spec": "contrato.md#AC-CONTRATO-09",
+    "phase": "P3",
+    "description": "Cada archivo de specs/ejemplos-api/ valida contra el esquema de su route y status en el contrato generado; el test nombra archivo y campo si falla y lista las rutas que salta hasta su fase.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F064",
+    "passes": false,
+    "spec": "contrato.md#AC-CONTRATO-10",
+    "phase": "P3",
+    "description": "En los tests de API de las rutas v2, la respuesta tiene exactamente las mismas claves (a todos los niveles) que el ejemplo de su ruta en specs/ejemplos-api/.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F065",
+    "passes": false,
+    "spec": "modelo-datos.md#AC-MODELO-01",
+    "phase": "P3",
+    "description": "Sobre una base PGlite con tablas y datos v1, las migraciones dejan solo las tablas v2 más users y api_keys, y el usuario y su API key siguen sirviendo para GET /collections.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F066",
+    "passes": false,
+    "spec": "modelo-datos.md#AC-MODELO-02",
+    "phase": "P3",
+    "description": "Sobre una base vacía, las migraciones crean las tablas v2 y las clases cerradas sembradas (al menos 5 artículos, 16 pronombres, 33 preposiciones y 27 conjunciones).",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F067",
+    "passes": false,
+    "spec": "modelo-datos.md#AC-MODELO-03",
+    "phase": "P3",
+    "description": "Se guardan dos lexemas «Bank» con plural «Bänke» y «Banken»; un segundo «Bank» con el mismo género y plural se rechaza por la restricción única.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F068",
+    "passes": false,
+    "spec": "modelo-datos.md#AC-MODELO-04",
+    "phase": "P3",
+    "description": "Un sustantivo con number = both sin gender o sin plural, o un sentido con prep_lexeme_id sin prep_case, se rechaza en la capa de servicio con un error claro.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F069",
+    "passes": false,
+    "spec": "modelo-datos.md#AC-MODELO-05",
+    "phase": "P3",
+    "description": "Borrar un lexema borra sus formas y sentidos; borrar un sentido lo quita de las colecciones que lo tenían.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F070",
+    "passes": false,
+    "spec": "modelo-datos.md#AC-MODELO-06",
+    "phase": "P3",
+    "description": "La preposición sembrada «zu» tiene governedCase dative y contractions {dem: zum, der: zur}; «in» tiene two-way y {dem: im, das: ins}.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F071",
+    "passes": false,
+    "spec": "modelo-datos.md#AC-MODELO-07",
+    "phase": "P3",
+    "description": "El mapeador único produce para cada lexema de enrich-verlassen.json y search-bank.json exactamente las claves del ejemplo, la gramática que no corresponde a su pos a null y los sentidos ordenados por order.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F072",
+    "passes": false,
+    "spec": "modelo-datos.md#AC-MODELO-08",
+    "phase": "P3",
+    "description": "lemma_search y translations_search se rellenan solos al insertar o actualizar («Bänke» → «baenke»; «médico» se encuentra buscando «medico»).",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F073",
+    "passes": false,
+    "spec": "modelo-datos.md#Datos",
+    "phase": "P3",
+    "description": "Las semillas de test v2 incluyen los lexemas y sentidos de specs/ejemplos-api/ (verlassen con dos sentidos, las dos Bank, Arzt, anrufen, krank, Leute, fahren con «ir» y «conducir», warten auf, Bus, Zug) y las clases cerradas sembradas.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F074",
+    "passes": false,
+    "spec": "enriquecimiento.md#AC-ENRIQ-01",
+    "phase": "P3",
+    "description": "POST /words/enrich con «dem», «mich» o «mit» devuelve el lexema sembrado (der, ich, mit) con source database y sin llamadas al Gemini falso.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F075",
+    "passes": false,
+    "spec": "enriquecimiento.md#AC-ENRIQ-02",
+    "phase": "P3",
+    "description": "Con «verlassen» y la salida de evals/enrich.json, la respuesta encaja con enrich-verlassen.json (dos sentidos, el segundo reflexivo acusativo con auf + acusativo) y una segunda petición devuelve lo mismo con source database sin IA.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F076",
+    "passes": false,
+    "spec": "enriquecimiento.md#AC-ENRIQ-03",
+    "phase": "P3",
+    "description": "Un verbo separable con participio sin el prefijo se reintenta una vez; si vuelve mal se descarta y las demás entradas de la misma respuesta se guardan.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F077",
+    "passes": false,
+    "spec": "enriquecimiento.md#AC-ENRIQ-04",
+    "phase": "P3",
+    "description": "Si la IA devuelve «con» → preposición «mit», se enlaza el lexema sembrado y no se crea ninguno nuevo.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F078",
+    "passes": false,
+    "spec": "enriquecimiento.md#AC-ENRIQ-05",
+    "phase": "P3",
+    "description": "Un lexema existente con un sentido nuevo (otro reflexive o preposición) recibe el sentido al final y los anteriores conservan su id.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F079",
+    "passes": false,
+    "spec": "enriquecimiento.md#AC-ENRIQ-06",
+    "phase": "P3",
+    "description": "Dos sentidos con el mismo uso y alguna traducción común se fusionan en uno al validar.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F080",
+    "passes": false,
+    "spec": "enriquecimiento.md#AC-ENRIQ-07",
+    "phase": "P3",
+    "description": "Si todos los modelos fallan o la IA devuelve entries vacío, responde 404 WORD_NOT_FOUND y no guarda nada.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F081",
+    "passes": false,
+    "spec": "enriquecimiento.md#AC-ENRIQ-08",
+    "phase": "P3",
+    "description": "El prompt de enriquecimiento contiene los 8 ejemplos trampa y no menciona prefijos sueltos ni artículos o pronombres como salida (test sobre el texto).",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F082",
+    "passes": false,
+    "spec": "enriquecimiento.md#AC-ENRIQ-09",
+    "phase": "P3",
+    "description": "La lista de modelos por función está en un solo archivo (src/ai/models.ts); enriquecimiento empieza por un Flash, chat por un flash-lite, y todos son de la lista gratuita actual.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F083",
+    "passes": false,
+    "spec": "enriquecimiento.md#AC-ENRIQ-10",
+    "phase": "P3",
+    "description": "Para cada caso de evals/enrich.json, la salida «correcta» del Gemini falso pasada por validación y guardado produce exactamente los lexemas y sentidos esperados.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F084",
+    "passes": false,
+    "spec": "diccionario-colecciones.md#AC-DICC-01",
+    "phase": "P3",
+    "description": "GET /words/search?q=bank devuelve los dos lexemas Bank (Bänke y Banken) con la forma de search-bank.json; q=medico encuentra Arzt por su traducción.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F085",
+    "passes": false,
+    "spec": "diccionario-colecciones.md#AC-DICC-02",
+    "phase": "P3",
+    "description": "GET /words/search?q=a responde 400 (menos de 2 caracteres) y nunca llama a la IA.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F086",
+    "passes": false,
+    "spec": "diccionario-colecciones.md#AC-DICC-03",
+    "phase": "P3",
+    "description": "GET /lexemes/:id devuelve el lexema; un id inexistente responde 404 NOT_FOUND; un sentido privado de otro usuario no aparece en sus senses.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F087",
+    "passes": false,
+    "spec": "diccionario-colecciones.md#AC-DICC-04",
+    "phase": "P3",
+    "description": "GET /collections/:id devuelve collection e items en orden de addedAt, cada item con su lexeme sin senses y su sense, con las claves de collection-detail.json.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F088",
+    "passes": false,
+    "spec": "diccionario-colecciones.md#AC-DICC-05",
+    "phase": "P3",
+    "description": "GET /collections/items?ids=A,B devuelve los items de A y luego los de B con su collectionId; ids inexistentes se ignoran; 0 o más de 50 ids responden 400.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F089",
+    "passes": false,
+    "spec": "diccionario-colecciones.md#AC-DICC-06",
+    "phase": "P3",
+    "description": "POST /collections/:id/items con dos sentidos devuelve los dos añadidos; repetirlo devuelve items vacío sin duplicados; un sentido inexistente responde 400 UNKNOWN_SENSE y no añade ninguno.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F090",
+    "passes": false,
+    "spec": "diccionario-colecciones.md#AC-DICC-07",
+    "phase": "P3",
+    "description": "El dueño de un sentido privado puede añadirlo a su colección; otro usuario recibe 400 UNKNOWN_SENSE; un tercero que lee la colección ve ese item.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F091",
+    "passes": false,
+    "spec": "diccionario-colecciones.md#AC-DICC-08",
+    "phase": "P3",
+    "description": "DELETE /collections/:id/items/:senseId devuelve { removed: true } y el sentido desaparece; repetirlo responde 404.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F092",
+    "passes": false,
+    "spec": "diccionario-colecciones.md#AC-DICC-09",
+    "phase": "P3",
+    "description": "wordCount en GET /collections y en GET /collections/community es el número de items de cada colección.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F093",
+    "passes": false,
+    "spec": "diccionario-colecciones.md#AC-DICC-10",
+    "phase": "P3",
+    "description": "Las nueve rutas retiradas de specs/api-v2.md responden 404 y no están en el contrato.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F094",
+    "passes": false,
+    "spec": "diccionario-colecciones.md#AC-DICC-11",
+    "phase": "P3",
+    "description": "bun run escenario recorre el escenario v2 (login, buscar verlassen, crear «Ir al médico», añadir sentidos, leer, quitar, otro usuario lee pero no escribe, recorrido de Comunidad) con una línea OK por paso y termina con 0.",
+    "verify": "bun run escenario (evaluación)"
+  },
+  {
+    "id": "F095",
+    "passes": false,
+    "spec": "ia-control.md#AC-IA-01",
+    "phase": "P4",
+    "description": "Tras 100 respuestas de chat no cacheadas, la petición 101 del mismo usuario responde 429 QUOTA_EXCEEDED sin llamar a Gemini; otro usuario sigue pudiendo.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F096",
+    "passes": false,
+    "spec": "ia-control.md#AC-IA-02",
+    "phase": "P4",
+    "description": "Una respuesta de caché no suma cuota; una llamada que falla con error del servidor no la gasta.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F097",
+    "passes": false,
+    "spec": "ia-control.md#AC-IA-03",
+    "phase": "P4",
+    "description": "GET /ai/quota devuelve la forma de ai-quota.json con los usos reales y resetsAt igual a la siguiente medianoche de America/Los_Angeles en UTC.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F098",
+    "passes": false,
+    "spec": "ia-control.md#AC-IA-04",
+    "phase": "P4",
+    "description": "Con RESOURCE_EXHAUSTED en todos los modelos, la siguiente petición con IA responde 503 AI_UNAVAILABLE sin llamar a Gemini, /ai/quota y /status dicen available false, y tras la medianoche del Pacífico simulada vuelve a estar disponible.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F099",
+    "passes": false,
+    "spec": "ia-control.md#AC-IA-05",
+    "phase": "P4",
+    "description": "Un trabajo encolado se ejecuta sin que nadie lo pida de nuevo; con la cola vacía no se consulta ai_jobs durante 10 s de reloj simulado.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F100",
+    "passes": false,
+    "spec": "ia-control.md#AC-IA-06",
+    "phase": "P4",
+    "description": "Un trabajo que falla dos veces y acierta a la tercera termina done con attempts = 3; uno que falla tres veces queda failed con su error.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F101",
+    "passes": false,
+    "spec": "ia-control.md#AC-IA-07",
+    "phase": "P4",
+    "description": "Un trabajo running con locked_until vencido se vuelve a tomar al arrancar el trabajador y termina done sin duplicar su resultado.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F102",
+    "passes": false,
+    "spec": "ia-control.md#AC-IA-08",
+    "phase": "P4",
+    "description": "Con el freno global activo, un trabajo con IA vuelve a queued con run_after en el reinicio de la cuota y sin sumar intento.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F103",
+    "passes": false,
+    "spec": "ia-control.md#AC-IA-09",
+    "phase": "P4",
+    "description": "Al arrancar con maintenance_runs de hace 25 h se borran ai_usage y ai_jobs terminados de más de 7 días y ai_cache queda en su máximo; con la última de hace 1 h no se ejecuta.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F104",
+    "passes": false,
+    "spec": "ia-control.md#AC-IA-10",
+    "phase": "P4",
+    "description": "GET /status incluye database.sizeBytes, database.limitBytes, database.usage y ai.available; GET /health responde sin ninguna consulta a la base de datos.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F105",
+    "passes": false,
+    "spec": "ia-control.md#AC-IA-11",
+    "phase": "P4",
+    "description": "Todas las llamadas a Gemini pasan por src/ai/: un test busca usos de @google/genai fuera de ese módulo y falla si los hay.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F106",
+    "passes": false,
+    "spec": "correcciones.md#AC-CORR-01",
+    "phase": "P4",
+    "description": "A cambia con PUT las traducciones de Arzt: A recibe overridden true con ellas en GET /lexemes/:id, /words/search y /collections/:id; B recibe las globales con overridden false.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F107",
+    "passes": false,
+    "spec": "correcciones.md#AC-CORR-02",
+    "phase": "P4",
+    "description": "Un PUT con una traducción con «/» o un plural con artículo («die Ärzte») responde 400 INVALID_OVERRIDE y no guarda nada.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F108",
+    "passes": false,
+    "spec": "correcciones.md#AC-CORR-03",
+    "phase": "P4",
+    "description": "Dos PUT seguidos (plural y luego traducciones) acumulan los dos cambios en el mismo patch.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F109",
+    "passes": false,
+    "spec": "correcciones.md#AC-CORR-04",
+    "phase": "P4",
+    "description": "POST /override/ai con el Gemini falso devolviendo un sentido nuevo «irse de» crea un sentido privado de A, visible para A y no para B, con la forma de override-ai.json.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F110",
+    "passes": false,
+    "spec": "correcciones.md#AC-CORR-05",
+    "phase": "P4",
+    "description": "POST /override/ai gasta una unidad de rework; con la cuota agotada responde 429 y con el freno global 503, sin llamar a Gemini.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F111",
+    "passes": false,
+    "spec": "correcciones.md#AC-CORR-06",
+    "phase": "P4",
+    "description": "DELETE /override devuelve la versión global; un sentido privado que estaba en una colección de A se conserva en ella; otro que no estaba en ninguna se borra.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F112",
+    "passes": false,
+    "spec": "correcciones.md#AC-CORR-07",
+    "phase": "P4",
+    "description": "El patch nunca cambia lemma, pos, reflexive ni la preposición de un sentido: un PUT que lo intente responde 400.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F113",
+    "passes": false,
+    "spec": "colecciones-ia.md#AC-COLIA-01",
+    "phase": "P5",
+    "description": "POST /ai/collections con topic «ir al médico» y size 10 responde 202 con jobId; sin topic ni text, con los dos, o con size 15, responde 400.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F114",
+    "passes": false,
+    "spec": "colecciones-ia.md#AC-COLIA-02",
+    "phase": "P5",
+    "description": "Con 13 entradas válidas del Gemini falso, el trabajo termina done y crea una colección con título y descripción de la IA y exactamente 10 sentidos; GET /ai/jobs/:id devuelve su collectionId.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F115",
+    "passes": false,
+    "spec": "colecciones-ia.md#AC-COLIA-03",
+    "phase": "P5",
+    "description": "Si 4 de 13 entradas no pasan la validación se descartan y la colección tiene 9 sentidos, con una sola llamada a la IA.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F116",
+    "passes": false,
+    "spec": "colecciones-ia.md#AC-COLIA-04",
+    "phase": "P5",
+    "description": "Los sentidos que el usuario ya tenía en otra colección propia no se repiten en la nueva.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F117",
+    "passes": false,
+    "spec": "colecciones-ia.md#AC-COLIA-05",
+    "phase": "P5",
+    "description": "Un lexema que ya existía se reutiliza (mismo id) y no se duplica.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F118",
+    "passes": false,
+    "spec": "colecciones-ia.md#AC-COLIA-06",
+    "phase": "P5",
+    "description": "Si el trabajo se ejecuta dos veces (servicio dormido tras crear la colección), solo existe una colección.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F119",
+    "passes": false,
+    "spec": "colecciones-ia.md#AC-COLIA-07",
+    "phase": "P5",
+    "description": "Con la cuota collections agotada responde 429 y no encola nada; con el freno global, 503.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F120",
+    "passes": false,
+    "spec": "colecciones-ia.md#AC-COLIA-08",
+    "phase": "P5",
+    "description": "GET /ai/jobs/:id de otro usuario responde 404.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F121",
+    "passes": false,
+    "spec": "colecciones-ia.md#AC-COLIA-09",
+    "phase": "P5",
+    "description": "Con text (párrafo alemán de 80 palabras), el prompt contiene el texto y pide lemas; se guardan lemas («gehen», no «ging»).",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F122",
+    "passes": false,
+    "spec": "colecciones-ia.md#AC-COLIA-10",
+    "phase": "P5",
+    "description": "El escenario automático crea una colección con IA (Gemini falso), espera al trabajo y la lee con GET /collections/:id.",
+    "verify": "bun run escenario (evaluación)"
+  },
+  {
+    "id": "F123",
+    "passes": false,
+    "spec": "frases.md#AC-FRASES-01",
+    "phase": "P6",
+    "description": "Añadir 12 sentidos sin frases encola trabajos que, con el Gemini falso, hacen 2 llamadas (10 + 2) y dejan 3 frases válidas por sentido.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F124",
+    "passes": false,
+    "spec": "frases.md#AC-FRASES-02",
+    "phase": "P6",
+    "description": "Una frase cuya plantilla rellenada no da de, o sin hueco para el verbo pedido, se descarta; su sentido sale en preparing de GET /sentences y se vuelve a encolar.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F125",
+    "passes": false,
+    "spec": "frases.md#AC-FRASES-03",
+    "phase": "P6",
+    "description": "Las tres frases de sentences.json pasan la validación tal cual.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F126",
+    "passes": false,
+    "spec": "frases.md#AC-FRASES-04",
+    "phase": "P6",
+    "description": "GET /sentences?collectionIds= devuelve las frases de los sentidos de esas colecciones sin repetir, con la forma de sentences.json, y suma 1 a served_count de cada una.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F127",
+    "passes": false,
+    "spec": "frases.md#AC-FRASES-05",
+    "phase": "P6",
+    "description": "Un sentido nunca pasa de 6 frases; con MAX_SENTENCES alcanzado (valor bajo inyectado) o la base de datos por encima del 70 % (simulado) no se generan frases nuevas.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F128",
+    "passes": false,
+    "spec": "frases.md#AC-FRASES-06",
+    "phase": "P6",
+    "description": "Una frase con served_count por encima de 200 se sustituye por una nueva del mismo sentido sin cambiar el número de frases; si la nueva no valida, la vieja se queda.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F129",
+    "passes": false,
+    "spec": "frases.md#AC-FRASES-07",
+    "phase": "P6",
+    "description": "El mantenimiento borra las frases de un sentido quitado de todas las colecciones y conserva las de los que siguen en alguna.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F130",
+    "passes": false,
+    "spec": "frases.md#AC-FRASES-08",
+    "phase": "P6",
+    "description": "POST /ai/review con una respuesta igual a una aceptada (otras mayúsculas, sin punto final) responde correct true sin IA ni cuota.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F131",
+    "passes": false,
+    "spec": "frases.md#AC-FRASES-09",
+    "phase": "P6",
+    "description": "POST /ai/review con una respuesta nueva que la IA falsa da por buena responde con la forma de ai-review.json, la añade a accepted (si hay menos de 4) y gasta una unidad de rework; la misma respuesta de otro usuario sale de caché sin cuota.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F132",
+    "passes": false,
+    "spec": "frases.md#AC-FRASES-10",
+    "phase": "P6",
+    "description": "POST /ai/review con una frase inexistente responde 404; con la cuota agotada, 429; con el freno global, 503.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F133",
+    "passes": false,
+    "spec": "frases.md#AC-FRASES-11",
+    "phase": "P6",
+    "description": "El escenario automático añade sentidos a una colección, espera al trabajo de frases y lee GET /sentences con 3 frases por sentido.",
+    "verify": "bun run escenario (evaluación)"
+  },
+  {
+    "id": "F134",
+    "passes": false,
+    "spec": "minichat.md#AC-CHAT-01",
+    "phase": "P7",
+    "description": "translate con «Mañana tengo que llamar al médico.» y el Gemini falso devuelve la forma de ai-chat-translate.json (sourceLanguage es, traducción y desglose).",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F135",
+    "passes": false,
+    "spec": "minichat.md#AC-CHAT-02",
+    "phase": "P7",
+    "description": "explain con una pregunta sobre «mit dem Zug» devuelve la forma de ai-chat-explain.json.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F136",
+    "passes": false,
+    "spec": "minichat.md#AC-CHAT-03",
+    "phase": "P7",
+    "description": "La misma consulta repetida (otras mayúsculas o espacios) sale de caché con cached true, sin Gemini ni cuota; con previous no se usa la caché.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F137",
+    "passes": false,
+    "spec": "minichat.md#AC-CHAT-04",
+    "phase": "P7",
+    "description": "text de 301 caracteres o previous.answer de 1501 responden 400.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F138",
+    "passes": false,
+    "spec": "minichat.md#AC-CHAT-05",
+    "phase": "P7",
+    "description": "La llamada a Gemini lleva maxOutputTokens 500, empieza por un flash-lite y su prompt de sistema tiene como mucho 300 palabras.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F139",
+    "passes": false,
+    "spec": "minichat.md#AC-CHAT-06",
+    "phase": "P7",
+    "description": "Con previous, el contenido enviado a la IA incluye solo ese intercambio anterior y la pregunta nueva.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F140",
+    "passes": false,
+    "spec": "minichat.md#AC-CHAT-07",
+    "phase": "P7",
+    "description": "Si la IA devuelve dos veces una salida que no encaja con el esquema, responde 502 AI_BAD_RESPONSE y la cuota no cambia.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
   }
 ]

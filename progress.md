@@ -458,3 +458,31 @@
 
 ### Needs Carlos
 - N007 y N008 abiertos.
+
+## 2026-12-08 — Iteración 1 (plan v2: P3 a P7)
+
+### Cambios en las specs
+- Specs ampliadas a la v2 (commit `78a4c54`): nuevas `modelo-datos.md`, `enriquecimiento.md`, `diccionario-colecciones.md`, `api-v2.md` (+ `ejemplos-api/`), `ia-control.md`, `correcciones.md`, `colecciones-ia.md`, `frases.md`, `minichat.md`; roadmap con P3 a P7.
+- Criterios cambiados (feature nueva y `evalNote` en la vieja): AC-PRUEBAS-03/04/05/08 y Datos (F003→F050, F004→F051, F005→F052, F008→F053, F014→F054), AC-COL-01/02/03/04/05 (F015→F055, F016→F056, F017→F057, F020→F058, F021→F059), AC-COM-09/10 (F041→F060, F042→F061), AC-CONTRATO-08 (F032→F062). Nuevos AC-CONTRATO-09/10 (F063, F064).
+- Features nuevas F050–F140 (91): modelo (F065–F073), enriquecimiento (F074–F083), diccionario y colecciones (F084–F094), control de IA (F095–F105), correcciones (F106–F112), colecciones con IA (F113–F122), frases (F123–F133), minichat (F134–F140).
+- Fases P3 a P7 añadidas con sus objetivos y demos; categorías nuevas (model, dictionary, ai, overrides, sentences, chat); tareas T023–T052. Todas las features en `false` tienen tarea.
+- Decisiones: D026 (corte a la v2 por pasos; búsqueda y enriquecimiento fuera del router entre T027 y T032/T034), D027 (arranque de la cola y el mantenimiento con una llamada en `index.ts`).
+
+### FEEDBACK.md procesado
+- «Specs ampliadas a la v2 (fases P3 a P7)… Actualiza CLAUDE.md»: `CLAUDE.md` actualizado (fuera la regla de no migrar; `drizzle-kit` con entorno falso; `src/ai/`, `src/db/seed/`, `evals/`, `specs/api-v2.md` y `specs/ejemplos-api/` compartidos con la app; sin dependencias nuevas en la v2; `index.ts` con una única llamada de arranque). Las fases y tareas salen de las specs (arriba).
+
+### Pendientes
+- N007 cerrado: `api-v2.md` fija que los 400 de validación siguen con el cuerpo de @hono/zod-validator.
+- N008 sigue abierto (mensajes de `authGuard` en español).
+
+### Spec issues
+- N009: `01-architecture.md` dice que `index.ts` no cambia, pero `ia-control.md` arranca la cola y el mantenimiento al iniciar el servidor. Lectura: una llamada en `index.ts` (D027).
+- N010: AC-IA-01 (cuota de chat) está en P4 y `/ai/chat` llega en P7. Lectura: en P4 se prueba a nivel de módulo y en P7 por HTTP.
+- N011: AC-CONTRATO-08 está en P3 pero abarca rutas de P4 a P7. Lectura: cada fase describe las rutas construidas; cierre completo en P7 (T052).
+
+### Needs Carlos
+- N008, N009, N010, N011 (ver `plan.json` → pending).
+
+### Notas para la siguiente iteración
+- Empieza por T023 (retirar rutas v1). T024, T025 y T026 son piezas puras independientes; T027 es el corte grande (migración v2): genera la migración con drizzle-kit y prueba la ruta v1→v2 sobre PGlite.
+- `drizzle.config.ts` importa `env.ts`: pon `ENV=PROD DATABASE_URL=postgres://test@127.0.0.1:1/test GEMINI_API_KEY=test` para `bun run db:generate`.

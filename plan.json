@@ -20,6 +20,36 @@
       "name": "Comunidad",
       "goal": "Listar y buscar colecciones de otros usuarios, enlazarlas y quitarlas, con el contrato al día.",
       "demo": "El escenario automático encuentra la colección de otro usuario, la enlaza, la ve con owner: false y la quita."
+    },
+    {
+      "id": "P3",
+      "name": "Modelo de sentidos y API v2",
+      "goal": "Borrar las tablas v1 de palabras y colecciones y crear el modelo de lexemas y sentidos con las clases cerradas sembradas; enriquecimiento nuevo con validación; diccionario y colecciones sobre sentidos; contrato v2 comprobado contra los ejemplos compartidos.",
+      "demo": "bun run escenario busca «verlassen» y obtiene sus dos sentidos (el segundo, sich verlassen auf + Akk), crea «Ir al médico», le añade sentidos y los lee con GET /collections/items; los tests validan todos los ejemplos de specs/ejemplos-api/ de esta fase."
+    },
+    {
+      "id": "P4",
+      "name": "Control de IA y correcciones",
+      "goal": "Módulo src/ai/ con cuotas por usuario, freno global, caché, cola de trabajos en PostgreSQL sin sondeo continuo y mantenimiento al arrancar; /status con el tamaño de la base de datos; correcciones por usuario a mano y con IA.",
+      "demo": "Con el Gemini falso, un usuario corrige las traducciones de Arzt y solo él las ve; «Rehacer con IA» le crea un sentido privado; al agotar la cuota recibe 429 y, con el cupo de Gemini agotado, 503 hasta el reinicio."
+    },
+    {
+      "id": "P5",
+      "name": "Crear colección con IA",
+      "goal": "POST /ai/collections con tema o texto y tamaño, ejecutado como trabajo en la cola con una sola llamada a la IA.",
+      "demo": "El escenario pide «ir al médico» (10 palabras), espera al trabajo y lee la colección creada con sus 10 sentidos."
+    },
+    {
+      "id": "P6",
+      "name": "Banco de frases y revisión con IA",
+      "goal": "Frases por sentido generadas en segundo plano al añadir sentidos, validadas y con techos de tamaño; GET /sentences; rotación sin crecer; limpieza; POST /ai/review con caché.",
+      "demo": "Tras añadir sentidos a una colección, GET /sentences devuelve 3 frases por sentido; una traducción alternativa revisada por la IA falsa pasa a aceptada."
+    },
+    {
+      "id": "P7",
+      "name": "Minichat",
+      "goal": "POST /ai/chat para traducir con desglose y explicar, con límites, caché y cuota.",
+      "demo": "Traducir «Mañana tengo que llamar al médico.» devuelve la traducción y su desglose; repetirla sale de caché sin gastar cuota."
     }
   ],
   "categories": [
@@ -46,21 +76,46 @@
     {
       "id": "community",
       "name": "Comunidad"
+    },
+    {
+      "id": "model",
+      "name": "Modelo de datos"
+    },
+    {
+      "id": "dictionary",
+      "name": "Diccionario y enriquecimiento"
+    },
+    {
+      "id": "ai",
+      "name": "Control de IA"
+    },
+    {
+      "id": "overrides",
+      "name": "Correcciones"
+    },
+    {
+      "id": "sentences",
+      "name": "Frases y revisión"
+    },
+    {
+      "id": "chat",
+      "name": "Minichat"
     }
   ],
   "areas": [
     {
       "name": "Tests",
       "paths": [
-        "tests/**",
-        "bunfig.toml"
+        "bunfig.toml",
+        "evals/**",
+        "tests/**"
       ]
     },
     {
       "name": "Servidor",
       "paths": [
-        "src/**",
-        "index.ts"
+        "index.ts",
+        "src/**"
       ]
     },
     {
@@ -73,8 +128,8 @@
     {
       "name": "Base de datos",
       "paths": [
-        "drizzle/**",
         "drizzle.config.ts",
+        "drizzle/**",
         "src/db/**"
       ]
     },
@@ -563,6 +618,682 @@
       "result": "La línea «drizzle/# Logs» del .gitignore pasa a «# Logs»; quitado el aprendizaje de CLAUDE.md. grep drizzle .gitignore vacío; git check-ignore no ignora drizzle/*.sql; git ls-files drizzle lista las migraciones; typecheck 0, bun test 186 OK, ./init.sh SMOKE OK.",
       "blockedReason": "",
       "evidence": []
+    },
+    {
+      "id": "T023",
+      "status": "todo",
+      "dependsOn": [],
+      "features": [
+        "F093"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P3",
+      "category": "core",
+      "title": "Retirar las nueve rutas v1",
+      "includes": "Quita del router, del contrato y de los tests las rutas retiradas de specs/api-v2.md (POST /collections/:id/words, DELETE /collections/erase-word, GET /collections/search, GET /words/by-collections, /words/by-ids, /words/exact, POST /words, /words/raw y POST /ai/enrich-word) y el código que solo ellas usan. Las tablas v1 siguen hasta T027.",
+      "doneWhen": "Las nueve rutas responden 404 «Route not found» y no aparecen en contract/openapi.json; un test las recorre.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 40
+    },
+    {
+      "id": "T024",
+      "status": "todo",
+      "dependsOn": [],
+      "features": [
+        "F079"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P3",
+      "category": "dictionary",
+      "title": "Normalización de texto y validación determinista de lexemas",
+      "includes": "Una sola utilidad de normalización (minúsculas, ä→ae, ö→oe, ü→ue, ß→ss, espacios unidos, puntuación final; acentos españoles fuera para buscar) y src/ai/validate/lexeme.ts con las reglas de specs/enriquecimiento.md (sustantivo, verbo separable e inseparable, adjetivo, sentidos y fusión de sentidos con el mismo uso). Funciones puras, con tests unitarios escritos primero.",
+      "doneWhen": "Tests unitarios de normalización y de cada regla de validación pasan, incluida la fusión de dos sentidos con el mismo uso y una traducción común.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 60
+    },
+    {
+      "id": "T025",
+      "status": "todo",
+      "dependsOn": [],
+      "features": [
+        "F071"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P3",
+      "category": "model",
+      "title": "Mapeador único de Lexeme, Sense y CollectionItem",
+      "includes": "Mapeador puro (src/services/lexeme.mapper.ts) que construye Lexeme, Sense y CollectionItem de specs/api-v2.md a partir de filas tipadas: gramática según pos y el resto a null, sentidos por order, preposition como objeto, private, overridden false (las correcciones llegan en T041). Esquemas Zod de respuesta Lexeme, Sense y CollectionItem registrados en contractSchemas.",
+      "doneWhen": "Un test construye filas a partir de enrich-verlassen.json y search-bank.json y obtiene exactamente las claves y valores del ejemplo.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 60
+    },
+    {
+      "id": "T026",
+      "status": "todo",
+      "dependsOn": [],
+      "features": [
+        "F082",
+        "F105"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P3",
+      "category": "ai",
+      "title": "Módulo src/ai: cliente y modelos por función",
+      "includes": "Mueve executeWithFallback y el cliente de Gemini a src/ai/client.ts y crea src/ai/models.ts con las listas gratuitas por función (enriquecimiento, correcciones y colecciones: Flash primero; chat y revisión: flash-lite primero). Ningún archivo de src/ ni scripts/ fuera de src/ai/ importa @google/genai; el Gemini falso de los tests sigue funcionando.",
+      "doneWhen": "Test que busca @google/genai fuera de src/ai/ (sin contar tests/) y falla si lo encuentra; test del orden de modelos por función.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 45
+    },
+    {
+      "id": "T027",
+      "status": "todo",
+      "dependsOn": [
+        "T023",
+        "T025"
+      ],
+      "features": [
+        "F050",
+        "F051",
+        "F065",
+        "F067",
+        "F069",
+        "F072",
+        "F092"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P3",
+      "category": "model",
+      "title": "Esquema v2 y migración de corte",
+      "includes": "Modelos Drizzle v2 (lexemes, noun_forms, verb_forms, adjective_forms, preposition_info, conjunction_info, senses, collections, collection_items, user_collections_saved) y migración generada con drizzle-kit (DATABASE_URL falsa en el entorno; no conecta) que borra las tablas y enums v1 sin uso y conserva users y api_keys. lemma_search y translations_search los rellena la base de datos al insertar o actualizar. Se quita el código v1 que lee tablas borradas; GET /collections y comunidad cuentan collection_items y GET /collections/:id devuelve { collection, items } con el mapeador. GET /words/search y POST /words/enrich salen del router y del contrato hasta T032 y T034 (D026).",
+      "doneWhen": "Tests: base PGlite con tablas y datos v1 migra a v2 y el usuario sigue entrando; tablas v2 presentes; dos Bank con plurales distintos y rechazo del duplicado; cascadas; columnas de búsqueda rellenas; UUID por defecto en lexemes; wordCount por items.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 110
+    },
+    {
+      "id": "T028",
+      "status": "todo",
+      "dependsOn": [
+        "T024",
+        "T027"
+      ],
+      "features": [
+        "F054",
+        "F068",
+        "F073"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P3",
+      "category": "model",
+      "title": "Servicio de guardado de lexemas y semillas de test v2",
+      "includes": "Servicio que guarda entradas validadas sin duplicar (reutiliza lexema por lemma, pos y signature; añade al final los sentidos nuevos; todo en una transacción) y rechaza con error claro las incoherencias de AC-MODELO-04. tests/fixtures y tests/support/seed.ts reescritos en v2 con los lexemas de specs/ejemplos-api/ y los mínimos de specs/pruebas.md, guardados con ese servicio.",
+      "doneWhen": "Tests del servicio (reutilización, sentidos añadidos al final con ids conservados, invariantes) y de las semillas pasan.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 75
+    },
+    {
+      "id": "T029",
+      "status": "todo",
+      "dependsOn": [
+        "T028"
+      ],
+      "features": [
+        "F066",
+        "F070"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P3",
+      "category": "model",
+      "title": "Clases cerradas sembradas",
+      "includes": "src/db/seed/closed-classes.ts con artículos, pronombres, preposiciones (caso y contracciones) y conjunciones de specs/modelo-datos.md, un sentido con traducciones cada uno, y el mapa de formas declinadas a su lexema. Una migración de datos las inserta con seeded = true; un test comprueba que la migración y el archivo coinciden.",
+      "doneWhen": "Sobre base vacía hay al menos 5 artículos, 16 pronombres, 33 preposiciones y 27 conjunciones; zu e in con su caso y contracciones.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 75
+    },
+    {
+      "id": "T030",
+      "status": "todo",
+      "dependsOn": [
+        "T025",
+        "T027"
+      ],
+      "features": [
+        "F063",
+        "F064",
+        "F062"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P3",
+      "category": "contract",
+      "title": "Contrato v2: componentes y ejemplos compartidos",
+      "includes": "Componentes Lexeme, Sense, CollectionItem, Collection, Sentence, AiQuota y AiJob en src/contract/schemas.ts. Test que valida cada archivo de specs/ejemplos-api/ contra el esquema de su route y status (nombra archivo y campo; salta y lista las rutas aún no construidas). apiRequest() compara además las claves de la respuesta con las del ejemplo de su ruta, a todos los niveles.",
+      "doneWhen": "El test de ejemplos pasa con las rutas construidas y lista las saltadas; un test de apiRequest falla si sobra o falta una clave respecto al ejemplo.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 60
+    },
+    {
+      "id": "T031",
+      "status": "todo",
+      "dependsOn": [
+        "T028",
+        "T030"
+      ],
+      "features": [
+        "F055",
+        "F056",
+        "F057",
+        "F058",
+        "F059",
+        "F060",
+        "F061",
+        "F087",
+        "F088",
+        "F089",
+        "F090",
+        "F091"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P3",
+      "category": "collections",
+      "title": "Items de colecciones: leer, añadir y quitar sentidos",
+      "includes": "GET /collections/items?ids= (1–50), POST /collections/:id/items (1–100 sentidos, sin duplicados, UNKNOWN_SENSE si alguno no existe o es privado de otro) y DELETE /collections/:id/items/:senseId ({ removed: true }), solo el autor (404 NOT_FOUND en ajenas). Gancho onSensesAdded vacío. Tests de propiedad y comunidad reescritos sobre items.",
+      "doneWhen": "Tests de items, propiedad, comunidad y GET /collections/:id con las claves de los ejemplos pasan.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 75
+    },
+    {
+      "id": "T032",
+      "status": "todo",
+      "dependsOn": [
+        "T028",
+        "T030"
+      ],
+      "features": [
+        "F052",
+        "F084",
+        "F085",
+        "F086"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P3",
+      "category": "dictionary",
+      "title": "Diccionario: búsqueda y lexema por id",
+      "includes": "GET /words/search?q= (2–60; lema exacto, luego prefijo, luego trigram; también por traducciones; hasta 20 lexemas con sus sentidos visibles, sin IA) y GET /lexemes/:id (404 NOT_FOUND; sin sentidos privados ajenos).",
+      "doneWhen": "Tests: bank devuelve las dos Bank con la forma de search-bank.json, medico encuentra Arzt, bahn encuentra los lemas con bahn, q=a da 400 sin IA, lexema por id y sentidos privados ajenos ocultos.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 60
+    },
+    {
+      "id": "T033",
+      "status": "todo",
+      "dependsOn": [
+        "T024",
+        "T026",
+        "T028"
+      ],
+      "features": [
+        "F081",
+        "F083"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P3",
+      "category": "dictionary",
+      "title": "Prompt, esquema y evals del enriquecimiento",
+      "includes": "src/ai/prompts/enrich.ts (en inglés, reglas y 8 ejemplos trampa de specs/enriquecimiento.md), src/ai/schemas/enrich.ts con orden de propiedades y analysis, evals/enrich.json con 14 casos y sus salidas correcta y rota para el Gemini falso.",
+      "doneWhen": "Test sobre el texto del prompt; para cada caso de evals, validación y guardado de la salida correcta dan exactamente lo esperado.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 75
+    },
+    {
+      "id": "T034",
+      "status": "todo",
+      "dependsOn": [
+        "T029",
+        "T033"
+      ],
+      "features": [
+        "F053",
+        "F074",
+        "F075",
+        "F076",
+        "F077",
+        "F078",
+        "F080"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P3",
+      "category": "dictionary",
+      "title": "POST /words/enrich v2",
+      "includes": "Orden de specs/enriquecimiento.md: forma de clase cerrada o lema sembrado, lemma_search exacto y, si no, IA con validación, un reintento por entrada rota, enlace a clases cerradas y guardado sin duplicar; 404 WORD_NOT_FOUND sin guardar nada si no hay entradas válidas. Vuelve al router y al contrato.",
+      "doneWhen": "Tests: dem, mich y mit sin IA; verlassen con la forma de enrich-verlassen.json y segunda petición desde la base; reintento y descarte; con → mit; sentido nuevo al final; WORD_NOT_FOUND; una llamada al falso por petición nueva.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 75
+    },
+    {
+      "id": "T035",
+      "status": "todo",
+      "dependsOn": [
+        "T031",
+        "T032",
+        "T034"
+      ],
+      "features": [
+        "F094"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P3",
+      "category": "infra",
+      "title": "Escenario automático v2",
+      "includes": "Reescribe bun run escenario (y init.sh si hace falta) para la v2: login, buscar verlassen con el Gemini falso, ver sus dos sentidos, crear «Ir al médico», añadir «confiar en» y Arzt, leer con GET /collections/:id y /collections/items, quitar un sentido, otro usuario lee pero no escribe, y el recorrido de Comunidad de P2.",
+      "doneWhen": "bun run escenario imprime OK por paso y termina con 0; ./init.sh SMOKE OK.",
+      "verify": "bun run escenario; ./init.sh; bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 45
+    },
+    {
+      "id": "T036",
+      "status": "todo",
+      "dependsOn": [
+        "T026",
+        "T027"
+      ],
+      "features": [
+        "F097",
+        "F095"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P4",
+      "category": "ai",
+      "title": "Tablas de IA, configuración y cuotas por usuario",
+      "includes": "Migración con ai_usage, ai_cache, ai_jobs, maintenance_runs y el estado del freno global; src/ai/config.ts con todas las constantes de specs/01-architecture.md; src/ai/quota.ts (reservar antes de llamar, devolver si falla; medianoche del Pacífico) y GET /ai/quota con la forma de ai-quota.json.",
+      "doneWhen": "Tests: GET /ai/quota con usos reales y resetsAt correcto; la reserva 101 de chat de un usuario da QUOTA_EXCEEDED y otro usuario sigue pudiendo (a nivel de módulo hasta que exista /ai/chat).",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 60
+    },
+    {
+      "id": "T037",
+      "status": "todo",
+      "dependsOn": [
+        "T036"
+      ],
+      "features": [
+        "F096"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P4",
+      "category": "ai",
+      "title": "Caché global y ejecución común de funciones de IA",
+      "includes": "src/ai/cache.ts (clave hash con Bun.hash o node:crypto, hits, last_used_at, recorte al máximo) y una ejecución común por función de IA (prompt + esquema + modelos + cuota como datos): freno, caché, cuota, llamada, devolución de la unidad si falla.",
+      "doneWhen": "Tests: una respuesta de caché no suma cuota; un fallo del servidor devuelve la unidad.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 50
+    },
+    {
+      "id": "T038",
+      "status": "todo",
+      "dependsOn": [
+        "T037",
+        "T034"
+      ],
+      "features": [
+        "F098"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P4",
+      "category": "ai",
+      "title": "Freno global de IA",
+      "includes": "Cuando todos los modelos responden RESOURCE_EXHAUSTED se guarda «IA no disponible» hasta la siguiente medianoche del Pacífico; las rutas con IA (POST /words/enrich y las siguientes) responden 503 AI_UNAVAILABLE sin llamar a Gemini; /ai/quota y /status muestran available.",
+      "doneWhen": "Test con el Gemini falso agotado, 503 sin llamadas, available false y vuelta a true con reloj simulado tras la medianoche.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 60
+    },
+    {
+      "id": "T039",
+      "status": "todo",
+      "dependsOn": [
+        "T038"
+      ],
+      "features": [
+        "F099",
+        "F100",
+        "F101",
+        "F102"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P4",
+      "category": "ai",
+      "title": "Cola de trabajos en PostgreSQL",
+      "includes": "Trabajador en proceso sin sondeo: se despierta al encolar y al arrancar (una llamada en index.ts tras las migraciones, D027), toma trabajos con FOR UPDATE SKIP LOCKED, locked_until 5 min, reintentos 30 s / 2 min / 10 min hasta 3 intentos, un temporizador para el run_after más próximo, aplazamiento sin gastar intento con el freno activo y mapa kind → handler. Reloj inyectable para los tests.",
+      "doneWhen": "Tests de AC-IA-05 a AC-IA-08 con reloj simulado.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check; bun test tests/production-client.test.ts",
+      "estimateMin": 100
+    },
+    {
+      "id": "T040",
+      "status": "todo",
+      "dependsOn": [
+        "T039"
+      ],
+      "features": [
+        "F103",
+        "F104"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P4",
+      "category": "ai",
+      "title": "Mantenimiento al arrancar y tamaño de la base de datos",
+      "includes": "Mantenimiento en segundo plano al arrancar si la última ejecución fue hace más de 24 h (borra ai_usage y ai_jobs terminados de más de 7 días, recorta ai_cache, llama a los ganchos de limpieza registrados) y GET /status con database.sizeBytes, limitBytes, usage y ai.available; isDatabaseNearLimit(). /health sin consultas.",
+      "doneWhen": "Tests de AC-IA-09 y AC-IA-10 (incluido /health sin ninguna consulta).",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 60
+    },
+    {
+      "id": "T041",
+      "status": "todo",
+      "dependsOn": [
+        "T031",
+        "T032"
+      ],
+      "features": [
+        "F106",
+        "F107",
+        "F108",
+        "F112"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P4",
+      "category": "overrides",
+      "title": "Correcciones manuales por usuario",
+      "includes": "Migración de user_overrides; PUT /lexemes/:id/override (fusiona con el patch, valida con src/ai/validate/lexeme.ts, 400 INVALID_OVERRIDE, nunca cambia lemma, pos ni la identidad de un sentido) y DELETE /lexemes/:id/override; el mapeador aplica el patch del usuario que pide en diccionario, colecciones e items.",
+      "doneWhen": "Tests de AC-CORR-01, 02, 03 y 07 con la forma de override-manual.json.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 75
+    },
+    {
+      "id": "T042",
+      "status": "todo",
+      "dependsOn": [
+        "T041",
+        "T038"
+      ],
+      "features": [
+        "F109",
+        "F110",
+        "F111"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P4",
+      "category": "overrides",
+      "title": "Rehacer con IA y sentidos privados",
+      "includes": "POST /lexemes/:id/override/ai: cuota rework, freno, prompt de enriquecimiento con la versión actual y el comentario; diferencias al patch y sentidos nuevos como privados del usuario. DELETE /override conserva los sentidos privados que estén en alguna colección y borra los demás.",
+      "doneWhen": "Tests de AC-CORR-04, 05 y 06 con la forma de override-ai.json.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 75
+    },
+    {
+      "id": "T043",
+      "status": "todo",
+      "dependsOn": [
+        "T039"
+      ],
+      "features": [
+        "F113",
+        "F119",
+        "F120"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P5",
+      "category": "ai",
+      "title": "POST /ai/collections y GET /ai/jobs/:id",
+      "includes": "Validación (exactamente uno de topic y text, size 10/20/30), freno (503), cuota collections (429, sin encolar), encolado de un trabajo collection y 202 con jobId; GET /ai/jobs/:id con la forma AiJob (404 si es de otro usuario).",
+      "doneWhen": "Tests de AC-COLIA-01, 07 y 08 con las formas de ai-collection-accepted.json y ai-job-running.json.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 50
+    },
+    {
+      "id": "T044",
+      "status": "todo",
+      "dependsOn": [
+        "T043",
+        "T034"
+      ],
+      "features": [
+        "F114",
+        "F115",
+        "F116",
+        "F117",
+        "F118",
+        "F121"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P5",
+      "category": "ai",
+      "title": "Trabajo «collection»: crear la colección con una llamada a la IA",
+      "includes": "Handler del trabajo collection: prompt src/ai/prompts/collection.ts que reutiliza reglas y esquema del enriquecimiento (title, description y size × 1,3 lexemas con un sentido), validación sin reintento, guardado sin duplicar, quitar sentidos que el usuario ya tiene, crear la colección con los size primeros, idempotente; errores NO_VALID_WORDS y AI_FAILED.",
+      "doneWhen": "Tests de AC-COLIA-02 a 06 y 09 con la forma de ai-job-done.json.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 90
+    },
+    {
+      "id": "T045",
+      "status": "todo",
+      "dependsOn": [
+        "T044"
+      ],
+      "features": [
+        "F122"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P5",
+      "category": "infra",
+      "title": "Escenario: colección creada con IA",
+      "includes": "El escenario automático pide «ir al médico» (10) con el Gemini falso, espera al trabajo y lee la colección con GET /collections/:id.",
+      "doneWhen": "bun run escenario imprime OK en los pasos nuevos y termina con 0.",
+      "verify": "bun run escenario; bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 30
+    },
+    {
+      "id": "T046",
+      "status": "todo",
+      "dependsOn": [
+        "T036"
+      ],
+      "features": [
+        "F125"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P6",
+      "category": "sentences",
+      "title": "Tablas de frases y validación determinista",
+      "includes": "Migración de sentences y sentence_senses; constantes de frases en src/ai/config.ts; src/ai/validate/sentence.ts con el rellenado de plantilla de specs/api-v2.md y todas las reglas de specs/frases.md.",
+      "doneWhen": "Las tres frases de sentences.json validan tal cual; tests de cada regla con frases rotas.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 60
+    },
+    {
+      "id": "T047",
+      "status": "todo",
+      "dependsOn": [
+        "T046",
+        "T039",
+        "T040",
+        "T031"
+      ],
+      "features": [
+        "F123",
+        "F127"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P6",
+      "category": "sentences",
+      "title": "Trabajo «sentences»: generar frases al añadir sentidos",
+      "includes": "onSensesAdded encola un trabajo sentences con los sentidos con menos de 3 frases; el handler agrupa hasta 10 sentidos por llamada (prompt src/ai/prompts/sentences.ts), valida y descarta sin reintento, y respeta SENTENCES_MAX, MAX_SENTENCES e isDatabaseNearLimit().",
+      "doneWhen": "Tests de AC-FRASES-01 y 05.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 90
+    },
+    {
+      "id": "T048",
+      "status": "todo",
+      "dependsOn": [
+        "T047"
+      ],
+      "features": [
+        "F124",
+        "F126",
+        "F128",
+        "F129"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P6",
+      "category": "sentences",
+      "title": "GET /sentences, rotación y limpieza",
+      "includes": "GET /sentences?collectionIds= (1–20) con frases sin repetir, preparing y reencolado de los que falten, suma de served_count; sustitución de frases con más de 200 usos solo si la nueva valida; gancho de mantenimiento que borra frases de sentidos que ya no están en ninguna colección.",
+      "doneWhen": "Tests de AC-FRASES-02, 04, 06 y 07 con la forma de sentences.json.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 75
+    },
+    {
+      "id": "T049",
+      "status": "todo",
+      "dependsOn": [
+        "T046",
+        "T038"
+      ],
+      "features": [
+        "F130",
+        "F131",
+        "F132"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P6",
+      "category": "sentences",
+      "title": "POST /ai/review con caché",
+      "includes": "Igualdad normalizada con las aceptadas sin IA; caché por frase y respuesta normalizada; si no, cuota rework y pregunta a la IA (flash-lite primero); añade la respuesta correcta a accepted si hay menos de 4; 404, 429 y 503.",
+      "doneWhen": "Tests de AC-FRASES-08 a 10 con la forma de ai-review.json.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 60
+    },
+    {
+      "id": "T050",
+      "status": "todo",
+      "dependsOn": [
+        "T048"
+      ],
+      "features": [
+        "F133"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P6",
+      "category": "infra",
+      "title": "Escenario: banco de frases",
+      "includes": "El escenario añade sentidos a una colección, espera al trabajo de frases y lee GET /sentences con 3 frases por sentido.",
+      "doneWhen": "bun run escenario imprime OK en los pasos nuevos y termina con 0.",
+      "verify": "bun run escenario; bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 30
+    },
+    {
+      "id": "T051",
+      "status": "todo",
+      "dependsOn": [
+        "T037",
+        "T038"
+      ],
+      "features": [
+        "F134",
+        "F135",
+        "F136",
+        "F137",
+        "F138",
+        "F139",
+        "F140",
+        "F095"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P7",
+      "category": "chat",
+      "title": "POST /ai/chat: traducir y explicar",
+      "includes": "Prompts cortos (≤ 300 palabras, en inglés) en src/ai/prompts/chat.ts, esquemas Zod de salida, maxOutputTokens 500, flash-lite primero, caché sin previous, cuota chat, un reintento si la salida no encaja y 502 AI_BAD_RESPONSE devolviendo la unidad. Test HTTP de AC-IA-01 con la ruta real.",
+      "doneWhen": "Tests de AC-CHAT-01 a 07 con las formas de ai-chat-translate.json y ai-chat-explain.json, y AC-IA-01 sobre /ai/chat.",
+      "verify": "bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 90
+    },
+    {
+      "id": "T052",
+      "status": "todo",
+      "dependsOn": [
+        "T051"
+      ],
+      "features": [
+        "F062",
+        "F063"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P7",
+      "category": "contract",
+      "title": "Cierre del contrato v2 y escenario de minichat",
+      "includes": "Test que compara las rutas de specs/api-v2.md con las del contrato (ninguna falta, ninguna retirada) y comprueba que el test de ejemplos ya no salta ninguna; el escenario traduce «Mañana tengo que llamar al médico.» dos veces y la segunda sale de caché.",
+      "doneWhen": "Tests del contrato completos sin rutas saltadas; bun run escenario con OK en los pasos de minichat.",
+      "verify": "bun run escenario; bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
+      "estimateMin": 30
     }
   ],
   "decisions": [
@@ -715,6 +1446,18 @@
       "date": "2026-12-01",
       "task": "T021",
       "text": "El JSON vacío o mal formado se trata en app.onError: el HTTPException 400 «Malformed JSON in request body» del validador de Hono se responde con { success: false, error: ZodError } (un issue custom con ese mensaje), el mismo cuerpo que @hono/zod-validator. Una sola solución central, sin tocar routers ni controllers; el resto de errores sigue igual. El contrato solo cambia la descripción del 400 en las rutas con cuerpo JSON."
+    },
+    {
+      "id": "D026",
+      "date": "2026-12-08",
+      "task": "T027",
+      "text": "Corte a la v2 en pasos: primero se retiran las rutas v1 (T023) y se escriben las piezas puras (normalización, validación, mapeador); la migración de corte (T027) quita todo el código que lee tablas borradas y deja GET /words/search y POST /words/enrich fuera del router y del contrato hasta T032 y T034, dentro de la misma fase P3 (main no recibe P3 hasta que su evaluación apruebe). Así cada commit compila y pasa los tests."
+    },
+    {
+      "id": "D027",
+      "date": "2026-12-08",
+      "task": "T039",
+      "text": "El trabajador de la cola y el mantenimiento arrancan con una única llamada añadida a index.ts después de las migraciones: specs/01-architecture.md dice que index.ts «no cambia», pero specs/ia-control.md pide arrancarlos al iniciar el servidor; un arranque perezoso en la primera petición despertaría Neon también con /health. Apuntado como N009."
     }
   ],
   "pending": [
@@ -798,9 +1541,9 @@
       "task": "T021",
       "keys": [],
       "opened": "2026-12-01",
-      "status": "open",
-      "resolution": "",
-      "resolved": ""
+      "status": "resolved",
+      "resolution": "specs/api-v2.md (v2) fija que los errores de validación siguen con el cuerpo de @hono/zod-validator, sin code: se queda como está.",
+      "resolved": "2026-12-08"
     },
     {
       "id": "N008",
@@ -813,6 +1556,42 @@
       "status": "open",
       "resolution": "",
       "resolved": ""
+    },
+    {
+      "id": "N009",
+      "keys": [],
+      "opened": "2026-12-08",
+      "status": "open",
+      "resolution": "",
+      "resolved": "",
+      "kind": "spec-issue",
+      "phase": "P4",
+      "task": "T039",
+      "text": "specs/01-architecture.md dice que index.ts «no cambia», pero specs/ia-control.md pide que la cola y el mantenimiento arranquen al iniciar el servidor. Lectura elegida: una sola llamada nueva en index.ts tras las migraciones (D027). Si prefieres otra forma, dímelo."
+    },
+    {
+      "id": "N010",
+      "keys": [],
+      "opened": "2026-12-08",
+      "status": "open",
+      "resolution": "",
+      "resolved": "",
+      "kind": "spec-issue",
+      "phase": "P4",
+      "task": "T036",
+      "text": "AC-IA-01 cuenta 100 respuestas de chat en P4, pero POST /ai/chat llega en P7. Lectura elegida: en P4 se prueba la cuota chat a nivel de módulo (src/ai/quota.ts) y en P7 (T051) se repite el test por HTTP con /ai/chat."
+    },
+    {
+      "id": "N011",
+      "keys": [],
+      "opened": "2026-12-08",
+      "status": "open",
+      "resolution": "",
+      "resolved": "",
+      "kind": "spec-issue",
+      "phase": "P3",
+      "task": "T030",
+      "text": "AC-CONTRATO-08 está en P3, pero pide que el contrato describa todas las rutas de specs/api-v2.md, incluidas las de P4 a P7. Lectura elegida: en cada fase el contrato describe las rutas ya construidas y ninguna retirada; la comprobación completa se cierra en P7 (T052)."
     }
   ]
 }

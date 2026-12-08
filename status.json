@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 5,
+  "iteration": 6,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T028",
+    "title": "Servicio de guardado de lexemas y semillas de test v2",
+    "phase": "P3"
+  },
+  "iterationStartedAt": "2026-12-08T21:34:12.597Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "T027 está terminada y subida a `dev` (commit `bda6a95`). Esquema v2 con lexemas y sentidos, y tres migraciones: la primera borra las tablas v1, la segunda crea las funciones de búsqueda y la tercera crea las tablas nuevas. La migración de corte vacía las colecciones v1, porque la especificación dice que no se migran datos; `users` y `api_keys` quedan intactas. `GET /collections/:id` devuelve ahora `{ collection, items }`, y `wordCount` cuenta los items.\nPasan las siete features de la tarea: typecheck sin errores, 229 tests OK, contrato al día, SMOKE OK y ESCENARIO OK. `GET /words/search` y `POST /words/enrich` quedan fuera del API hasta T032 y T034, como estaba previsto (D026); por eso F005 y F008 llevan una nota. Lo siguiente es T028: el servicio de guardado de lexemas y las semillas de test guardadas con él.",
   "head": "bda6a95d040018cce16288612e8495c6a45cbeee",
-  "updated": "2026-12-08T21:34:06.366Z"
+  "updated": "2026-12-08T21:34:12.597Z"
 }

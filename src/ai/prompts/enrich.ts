@@ -3,6 +3,7 @@
 // and mirrored by the trap cases of evals/enrich.json.
 import type { GenerateRequest } from "../client";
 import { ENRICH_RESPONSE_SCHEMA, MAX_SENSES, type EnrichEntry } from "../schemas/enrich";
+import type { LexemeDraft } from "../validate/lexeme";
 
 export interface TrapExample {
   input: string;
@@ -109,4 +110,20 @@ export function buildEnrichRetryRequest(input: string, entry: EnrichEntry, error
     ].join("\n"),
     config: { ...BASE_CONFIG },
   };
+}
+
+/**
+ * Per-user correction with AI (specs/correcciones.md): the enrichment prompt
+ * for one lexeme, with the version the user sees and the user's comment.
+ */
+export function buildOverrideAiRequest(current: LexemeDraft, comment: string | null): GenerateRequest {
+  const lines = [
+    `Input: ${JSON.stringify(current.lemma)}`,
+    `A learner thinks this ${current.pos} entry of the dictionary is wrong or incomplete. Current entry: ${JSON.stringify(current)}`,
+  ];
+  if (comment?.trim()) lines.push(`Learner's comment: ${JSON.stringify(comment.trim())}`);
+  lines.push(
+    `Return only this lexeme (same lemma and pos), corrected, as the single item of "entries": keep what is right, fix what is wrong and add the missing sense the learner describes, if it really exists.`,
+  );
+  return { contents: lines.join("\n"), config: { ...BASE_CONFIG } };
 }

@@ -13,7 +13,7 @@ import {
   updateCollectionSchema,
 } from "../validators/collections.validator";
 import { enrichSchema, lexemeIdParamSchema, searchQuerySchema } from "../validators/dictionary.validator";
-import { overrideSchema } from "../validators/overrides.validator";
+import { overrideAiSchema, overrideSchema } from "../validators/overrides.validator";
 import { statusQuerySchema } from "../validators/status.validator";
 import {
   createUserSchema,
@@ -328,6 +328,22 @@ export const contractRoutes: ContractRoute[] = [
         schema: errorBody(["INVALID_OVERRIDE"]),
       },
       404: { description: "Lexeme not found", schema: errorBody(["NOT_FOUND"]) },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "POST",
+    path: "/lexemes/:id/override/ai",
+    summary: "Asks the AI to correct a lexeme for the user (spends rework): differences go to the user's patch, new senses become private senses",
+    tag: "overrides",
+    auth: true,
+    request: { params: lexemeIdParamSchema, json: overrideAiSchema },
+    responses: {
+      200: { description: "Override saved", schema: successBody(lexemeSchema) },
+      404: { description: "Lexeme not found", schema: errorBody(["NOT_FOUND"]) },
+      429: { description: "Daily rework quota exceeded", schema: errorBody(["QUOTA_EXCEEDED"]) },
+      502: { description: "The AI returned no valid entry for the lexeme twice", schema: errorBody(["AI_BAD_RESPONSE"]) },
+      ...aiUnavailable,
       ...internalError,
     },
   }),

@@ -3,7 +3,7 @@ import { zValidator } from "@hono/zod-validator";
 import { dictionaryController } from "../controllers/dictionary.controller";
 import { overridesController } from "../controllers/overrides.controller";
 import { lexemeIdParamSchema } from "../validators/dictionary.validator";
-import { overrideSchema } from "../validators/overrides.validator";
+import { overrideAiSchema, overrideSchema } from "../validators/overrides.validator";
 import { authGuard } from "../middlewares/auth.middleware";
 
 const router = new Hono();
@@ -16,6 +16,12 @@ router.put(
   zValidator("param", lexemeIdParamSchema),
   zValidator("json", overrideSchema),
   overridesController.save,
+);
+router.post(
+  "/:id/override/ai",
+  zValidator("param", lexemeIdParamSchema),
+  zValidator("json", overrideAiSchema),
+  overridesController.rework,
 );
 router.delete("/:id/override", zValidator("param", lexemeIdParamSchema), overridesController.remove);
 

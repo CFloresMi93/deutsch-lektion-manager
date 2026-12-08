@@ -9,6 +9,7 @@ import { createCollection } from "./seed";
 import { eq } from "drizzle-orm";
 import { db } from "../../src/lib/client";
 import { senses } from "../../src/db/models/senses";
+import { fakeGemini } from "./fake-gemini";
 
 export type RouteContext = {
   headers: Record<string, string>;
@@ -210,6 +211,45 @@ export const ROUTE_CASES: RouteCase[] = [
     badRequest: async ({ headers, ids }) => {
       const [sense] = await db.select().from(senses).where(eq(senses.id, ids.get("Arzt")!));
       return call("PUT", `/lexemes/${sense!.lexemeId}/override`, { headers, body: { lemma: "Ärztin" } });
+    },
+  },
+  {
+    method: "POST",
+    path: "/lexemes/:id/override/ai",
+    ok: {
+      status: 200,
+      send: async ({ headers, ids }) => {
+        const [sense] = await db.select().from(senses).where(eq(senses.id, ids.get("Arzt")!));
+        const arzt = {
+          lemma: "Arzt",
+          pos: "noun",
+          noun: { gender: "r", plural: "Ärzte", genitiveSingular: "Arztes", number: "both", nDeclension: false },
+          verb: null,
+          adjective: null,
+          senses: [
+            {
+              translations: ["médico", "galeno"],
+              note: null,
+              reflexive: "none",
+              preposition: null,
+              auxiliary: null,
+              exampleDe: null,
+              exampleEs: null,
+            },
+          ],
+        };
+        fakeGemini.respondWith({ analysis: "", entries: [arzt] });
+        try {
+          return await call("POST", `/lexemes/${sense!.lexemeId}/override/ai`, { headers, body: { comment: null } });
+        } finally {
+          fakeGemini.reset();
+        }
+      },
+      check: (b) => expect(b.data.overridden).toBe(true),
+    },
+    badRequest: async ({ headers, ids }) => {
+      const [sense] = await db.select().from(senses).where(eq(senses.id, ids.get("Arzt")!));
+      return call("POST", `/lexemes/${sense!.lexemeId}/override/ai`, { headers, body: { comment: "x".repeat(201) } });
     },
   },
   {

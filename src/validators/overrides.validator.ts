@@ -26,3 +26,10 @@ export const overrideSchema = z.strictObject({
 });
 
 export type OverrideInput = z.output<typeof overrideSchema>;
+
+/** POST /lexemes/:id/override/ai: what the user is missing or thinks is wrong. */
+export const overrideAiSchema = z.strictObject({
+  comment: z.string().trim().max(200).nullable().optional(),
+});
+
+export type OverrideAiInput = z.output<typeof overrideAiSchema>;

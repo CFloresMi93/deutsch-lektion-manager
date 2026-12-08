@@ -1047,7 +1047,7 @@
     },
     {
       "id": "T042",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T041",
         "T038"
@@ -1057,7 +1057,7 @@
         "F110",
         "F111"
       ],
-      "result": "",
+      "result": "tests/api/override-ai.test.ts (10 casos: AC-CORR-04, 05 y 06, 502 y 404) en verde con la forma de override-ai.json; typecheck 0; bun test 465 OK, 9 saltados; contract --check al día; SMOKE OK; ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P4",
@@ -1764,6 +1764,24 @@
       "date": "2026-12-09",
       "task": "T041",
       "text": "DELETE /lexemes/:id/override ya borra los sentidos privados del usuario en ese lexema que no están en ninguna colección (lo necesitará T042); el mapeador recibe el patch como argumento opcional (toLexeme, toLexemeHeader, toCollectionItem) y findOverrides(userId, ids) lo carga en lexeme-records."
+    },
+    {
+      "id": "D079",
+      "date": "2026-12-09",
+      "task": "T042",
+      "text": "Las funciones de IA admiten un check opcional (errores de contenido de una respuesta con forma válida): se trata como respuesta mala, con un reintento y luego 502 AI_BAD_RESPONSE devolviendo la unidad. POST /override/ai lo usa con la validación del enriquecimiento, así un fallo de la IA no gasta cuota rework."
+    },
+    {
+      "id": "D080",
+      "date": "2026-12-09",
+      "task": "T042",
+      "text": "Rehacer con IA usa la función corrections (modelos Flash primero), el prompt de sistema del enriquecimiento y su salida; no se cachea porque la respuesta depende del patch de cada usuario. Se toma la entrada con el mismo lema y pos; un sentido de la respuesta con el mismo uso (reflexivo y preposición) y una traducción en común con uno visible va al patch (traducciones y nota); el resto se crea como sentido privado; los sentidos que la IA omite no se tocan."
+    },
+    {
+      "id": "D081",
+      "date": "2026-12-09",
+      "task": "T042",
+      "text": "Una fila de user_overrides marca el lexema como overridden para su usuario: si tras podar el patch no queda nada pero el usuario tiene sentidos privados en ese lexema, se guarda con patch vacío (override-ai.json da overridden true con solo un sentido privado nuevo). DELETE borra la fila, así que devuelve overridden false aunque conserve sentidos privados que estén en colecciones."
     }
   ],
   "pending": [

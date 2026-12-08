@@ -32,6 +32,11 @@ export interface AiFunctionDefinition<I, O> {
   request(input: I): GenerateRequest;
   /** Normalized parts identifying `input` in the global cache; omitted or null = not cached. */
   cacheParts?(input: I): readonly unknown[] | null;
+  /**
+   * Content errors of an answer that fits `output` (empty = accepted). A
+   * rejected answer is handled like a bad shape: one retry, then 502.
+   */
+  check?(output: O, input: I): readonly string[];
 }
 
 export interface AiFunctionResult<O> {
@@ -62,7 +67,7 @@ function parseJson(text: string): unknown {
   }
 }
 
-/** Calls the AI and validates its answer, retrying once on a bad shape. */
+/** Calls the AI and validates its answer, retrying once on a bad shape or a rejected content. */
 async function callValidated<I, O>(definition: AiFunctionDefinition<I, O>, input: I): Promise<O> {
   const base = definition.request(input);
   const request: GenerateRequest = {
@@ -76,8 +81,13 @@ async function callValidated<I, O>(definition: AiFunctionDefinition<I, O>, input
   for (let attempt = 0; attempt <= BAD_RESPONSE_RETRIES; attempt++) {
     const text = await geminiClient.generateText(definition.fn, request);
     const parsed = definition.output.safeParse(parseJson(text));
-    if (parsed.success) return parsed.data;
-    logger.warn({ fn: definition.fn, attempt, issues: parsed.error.issues.length }, "AI answer does not fit its schema");
+    if (!parsed.success) {
+      logger.warn({ fn: definition.fn, attempt, issues: parsed.error.issues.length }, "AI answer does not fit its schema");
+      continue;
+    }
+    const errors = definition.check?.(parsed.data, input) ?? [];
+    if (errors.length === 0) return parsed.data;
+    logger.warn({ fn: definition.fn, attempt, errors }, "AI answer rejected by its check");
   }
   throw new AiBadResponseError();
 }

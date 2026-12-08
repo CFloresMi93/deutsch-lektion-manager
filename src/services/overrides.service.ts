@@ -1,11 +1,18 @@
 /**
  * Per-user corrections of a lexeme (specs/correcciones.md): PUT merges the
  * body into the user's patch and validates the result with the enrichment
- * validation; DELETE removes the patch and the user's private senses of the
- * lexeme that no collection uses. Other users never see a correction.
+ * validation; POST .../ai asks the AI for the corrected lexeme and turns the
+ * differences into patch entries and new private senses; DELETE removes the
+ * patch and the user's private senses of the lexeme that no collection uses.
+ * Other users never see a correction.
+ *
+ * A `user_overrides` row marks the lexeme as `overridden` for its user: it is
+ * kept (with an empty patch) while the user owns private senses of it.
  */
 import { and, asc, eq, notExists } from "drizzle-orm";
-import { validateLexeme, type LexemeDraft } from "../ai/validate/lexeme";
+import { AiBadResponseError, runAiFunction } from "../ai/functions";
+import { overrideAiFunction, reworkedLexeme } from "../ai/override";
+import { validateLexeme, type LexemeDraft, type SenseDraft } from "../ai/validate/lexeme";
 import { collectionItems } from "../db/models/collections";
 import { userOverrides } from "../db/models/overrides";
 import { senses } from "../db/models/senses";
@@ -13,7 +20,7 @@ import { AppError, HTTP_STATUS } from "../lib/appError";
 import { db, runInTransaction } from "../lib/client";
 import { clock } from "../lib/clock";
 import { normalizeText } from "../lib/text";
-import type { OverrideInput } from "../validators/overrides.validator";
+import type { OverrideAiInput, OverrideInput } from "../validators/overrides.validator";
 import {
   findLexemeRecords,
   findLexemes,
@@ -22,8 +29,8 @@ import {
   toSenseRecord,
   visibleTo,
 } from "./lexeme-records";
-import { toLexeme, type Lexeme, type LexemeRecord, type SenseRecord } from "./lexeme.mapper";
-import { lexemesService } from "./lexemes.service";
+import { toLexeme, type Lexeme, type LexemeRecord, type Sense, type SenseRecord } from "./lexeme.mapper";
+import { lexemesService, sharesTranslation } from "./lexemes.service";
 import {
   PATCH_GRAMMAR_KEYS,
   mergePatches,
@@ -89,27 +96,73 @@ function toPatch(input: OverrideInput, record: LexemeRecord, visible: readonly S
   return patch;
 }
 
+/** What a reworked lexeme changes for the user: patch entries and senses to add as private. */
+interface ReworkChanges {
+  patch: OverridePatch;
+  newSenses: SenseDraft[];
+}
+
+const prepositionKey = (preposition: { word: string; case: string } | null) =>
+  preposition ? `${preposition.word.toLowerCase()}:${preposition.case}` : null;
+
+/** Same use = same reflexive and same governed preposition and case (as `lexemesService` matches senses). */
+const sameUse = (sense: Sense, draft: SenseDraft) =>
+  sense.reflexive === draft.reflexive && prepositionKey(sense.preposition) === prepositionKey(draft.preposition);
+
+/**
+ * Differences between the version the user sees and the AI's corrected one:
+ * the grammar of the lexeme's pos and the translations and note of the senses
+ * with the same use and a translation in common go to the patch; any other
+ * sense of the answer is new. Senses the answer leaves out stay as they are.
+ */
+function reworkChanges(current: Lexeme, reworked: LexemeDraft): ReworkChanges {
+  const patch: OverridePatch = {};
+  for (const key of PATCH_GRAMMAR_KEYS) {
+    const fields = reworked[key];
+    if (current.pos === key && fields) (patch as Record<string, unknown>)[key] = fields;
+  }
+  const sensePatches: Record<string, SensePatch> = {};
+  const newSenses: SenseDraft[] = [];
+  const matched = new Set<string>();
+  for (const draft of reworked.senses) {
+    const sense = current.senses.find((s) => !matched.has(s.id) && sameUse(s, draft) && sharesTranslation(s, draft));
+    if (!sense) {
+      newSenses.push(draft);
+      continue;
+    }
+    matched.add(sense.id);
+    sensePatches[sense.id] = { translations: [...new Set(draft.translations.map(normalizeText))], note: draft.note };
+  }
+  if (Object.keys(sensePatches).length > 0) patch.senses = sensePatches;
+  return { patch, newSenses };
+}
+
+/** The lexeme, the senses `userId` sees and their current patch, locked for the update. */
+async function loadForUpdate(userId: string, lexemeId: string) {
+  const record = (await findLexemeRecords([lexemeId])).get(lexemeId);
+  if (!record) throw notFound();
+  const visible = (
+    await db
+      .select(senseRecordColumns)
+      .from(senses)
+      .leftJoin(...prepLexemeJoin)
+      .where(and(eq(senses.lexemeId, lexemeId), visibleTo(userId)))
+      .orderBy(asc(senses.order))
+  ).map(toSenseRecord);
+  const [existing] = await db
+    .select({ patch: userOverrides.patch })
+    .from(userOverrides)
+    .where(and(eq(userOverrides.userId, userId), eq(userOverrides.lexemeId, lexemeId)))
+    .for("update");
+  return { record, visible, current: existing?.patch ?? {} };
+}
+
 class OverridesService {
   /** PUT /lexemes/:id/override: the lexeme as `userId` sees it after the correction. */
   async save(userId: string, lexemeId: string, input: OverrideInput): Promise<Lexeme> {
     return await runInTransaction(async () => {
-      const record = (await findLexemeRecords([lexemeId])).get(lexemeId);
-      if (!record) throw notFound();
-      const visible = (
-        await db
-          .select(senseRecordColumns)
-          .from(senses)
-          .leftJoin(...prepLexemeJoin)
-          .where(and(eq(senses.lexemeId, lexemeId), visibleTo(userId)))
-          .orderBy(asc(senses.order))
-      ).map(toSenseRecord);
-
-      const [existing] = await db
-        .select({ patch: userOverrides.patch })
-        .from(userOverrides)
-        .where(and(eq(userOverrides.userId, userId), eq(userOverrides.lexemeId, lexemeId)))
-        .for("update");
-      const merged = mergePatches(existing?.patch ?? {}, toPatch(input, record, visible));
+      const { record, visible, current } = await loadForUpdate(userId, lexemeId);
+      const merged = mergePatches(current, toPatch(input, record, visible));
 
       const validation = validateLexeme(
         toDraft(toLexeme(record, visible, merged)),
@@ -117,24 +170,33 @@ class OverridesService {
       );
       if (!validation.ok) throw invalid(validation.errors);
 
-      const global = toLexeme(record, visible);
-      const patch = prunePatch(merged, {
-        noun: global.noun,
-        verb: global.verb,
-        adjective: global.adjective,
-        senses: new Map(global.senses.map((sense) => [sense.id, sense])),
-      });
-      if (patch) {
-        await db
-          .insert(userOverrides)
-          .values({ userId, lexemeId, patch, updatedAt: clock.now() })
-          .onConflictDoUpdate({
-            target: [userOverrides.userId, userOverrides.lexemeId],
-            set: { patch, updatedAt: clock.now() },
-          });
-      } else {
-        await this.deletePatch(userId, lexemeId);
-      }
+      await this.storePatch(userId, lexemeId, record, visible, merged);
+      return (await findLexemes(userId, [lexemeId]))[0]!;
+    });
+  }
+
+  /**
+   * POST /lexemes/:id/override/ai: spends `rework` (429), needs the AI (503),
+   * and answers 502 when the AI gives no valid entry for the lexeme twice.
+   * With no difference the lexeme comes back unchanged.
+   */
+  async rework(userId: string, lexemeId: string, input: OverrideAiInput): Promise<Lexeme> {
+    const [before] = await findLexemes(userId, [lexemeId]);
+    if (!before) throw notFound();
+    const aiInput = {
+      current: toDraft(before),
+      comment: input.comment ?? null,
+      context: await lexemesService.validationContext(),
+    };
+    const { value } = await runAiFunction(overrideAiFunction, aiInput, userId);
+    const reworked = reworkedLexeme(value, aiInput);
+    if (!reworked.ok) throw new AiBadResponseError();
+
+    return await runInTransaction(async () => {
+      const { record, visible, current } = await loadForUpdate(userId, lexemeId);
+      const changes = reworkChanges(toLexeme(record, visible, current), reworked.lexeme);
+      if (changes.newSenses.length > 0) await lexemesService.addPrivateSenses(lexemeId, userId, changes.newSenses);
+      await this.storePatch(userId, lexemeId, record, visible, mergePatches(current, changes.patch));
       return (await findLexemes(userId, [lexemeId]))[0]!;
     });
   }
@@ -158,6 +220,47 @@ class OverridesService {
         );
       return (await findLexemes(userId, [lexemeId]))[0]!;
     });
+  }
+
+  /**
+   * Saves what `patch` changes from the global version. With nothing left the
+   * row is deleted, or kept empty while the user owns private senses of the lexeme.
+   */
+  private async storePatch(
+    userId: string,
+    lexemeId: string,
+    record: LexemeRecord,
+    visible: readonly SenseRecord[],
+    patch: OverridePatch,
+  ) {
+    const global = toLexeme(record, visible);
+    const pruned = prunePatch(patch, {
+      noun: global.noun,
+      verb: global.verb,
+      adjective: global.adjective,
+      senses: new Map(global.senses.map((sense) => [sense.id, sense])),
+    });
+    const stored = pruned ?? ((await this.ownsPrivateSenses(userId, lexemeId)) ? {} : null);
+    if (!stored) {
+      await this.deletePatch(userId, lexemeId);
+      return;
+    }
+    await db
+      .insert(userOverrides)
+      .values({ userId, lexemeId, patch: stored, updatedAt: clock.now() })
+      .onConflictDoUpdate({
+        target: [userOverrides.userId, userOverrides.lexemeId],
+        set: { patch: stored, updatedAt: clock.now() },
+      });
+  }
+
+  private async ownsPrivateSenses(userId: string, lexemeId: string): Promise<boolean> {
+    const rows = await db
+      .select({ id: senses.id })
+      .from(senses)
+      .where(and(eq(senses.lexemeId, lexemeId), eq(senses.ownerUserId, userId)))
+      .limit(1);
+    return rows.length > 0;
   }
 
   private async deletePatch(userId: string, lexemeId: string) {

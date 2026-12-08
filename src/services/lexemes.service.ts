@@ -151,25 +151,53 @@ class LexemesService {
         senseIds.push(match.id);
         continue;
       }
-      const [row] = await db
-        .insert(senses)
-        .values({
-          lexemeId,
-          order: nextOrder++,
-          translations: sense.translations,
-          note: sense.note,
-          reflexive: sense.reflexive,
-          prepLexemeId,
-          prepCase,
-          auxOverride: sense.auxiliary,
-          exampleDe: sense.exampleDe,
-          exampleEs: sense.exampleEs,
-        })
-        .returning();
-      stored.push(row!);
-      senseIds.push(row!.id);
+      const row = await this.insertSense(lexemeId, nextOrder++, sense, prepLexemeId, null);
+      stored.push(row);
+      senseIds.push(row.id);
     }
     return { lexemeId, created: !existing, senseIds };
+  }
+
+  /**
+   * Adds senses only `ownerUserId` sees (specs/correcciones.md) after every
+   * sense of the lexeme. Returns their ids in input order.
+   */
+  async addPrivateSenses(lexemeId: string, ownerUserId: string, drafts: readonly SenseDraft[]): Promise<string[]> {
+    return runInTransaction(async () => {
+      let nextOrder = await this.nextOrder(lexemeId);
+      const ids: string[] = [];
+      for (const sense of drafts) {
+        const prepLexemeId = sense.preposition ? await this.prepositionId(sense.preposition.word) : null;
+        ids.push((await this.insertSense(lexemeId, nextOrder++, sense, prepLexemeId, ownerUserId)).id);
+      }
+      return ids;
+    });
+  }
+
+  private async insertSense(
+    lexemeId: string,
+    order: number,
+    sense: SenseDraft,
+    prepLexemeId: string | null,
+    ownerUserId: string | null,
+  ) {
+    const [row] = await db
+      .insert(senses)
+      .values({
+        lexemeId,
+        order,
+        translations: sense.translations,
+        note: sense.note,
+        reflexive: sense.reflexive,
+        prepLexemeId,
+        prepCase: sense.preposition?.case ?? null,
+        auxOverride: sense.auxiliary,
+        exampleDe: sense.exampleDe,
+        exampleEs: sense.exampleEs,
+        ownerUserId,
+      })
+      .returning();
+    return row!;
   }
 
   private async insertLexeme(input: LexemeInput, lemma: string, signature: string): Promise<string> {
@@ -221,7 +249,7 @@ function sameUse(stored: StoredSense, sense: SenseDraft, prepLexemeId: string | 
   return stored.reflexive === sense.reflexive && stored.prepLexemeId === prepLexemeId && stored.prepCase === prepCase;
 }
 
-function sharesTranslation(stored: StoredSense, sense: SenseDraft): boolean {
+export function sharesTranslation(stored: { translations: readonly string[] }, sense: { translations: readonly string[] }): boolean {
   const known = new Set(stored.translations.map(normalizeText));
   return sense.translations.some((t) => known.has(normalizeText(t)));
 }

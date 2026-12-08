@@ -803,3 +803,18 @@
 
 ### Notas para la siguiente iteración
 - T042 (`POST /lexemes/:id/override/ai`): reutilizar `mergePatches`/`prunePatch` y la validación de `overridesService.save`; los sentidos privados nuevos se crean con `owner_user_id`. El borrado de privados sin colección ya está en `overridesService.remove`.
+
+## 2026-12-09 — Iteración 21 (build T042)
+
+### Cambios
+- `POST /lexemes/:id/override/ai` (`overridesService.rework`): función de IA `overrideAiFunction` en `src/ai/override.ts` (fn `corrections`, cuota `rework`, sin caché) con `buildOverrideAiRequest` (prompt de sistema del enriquecimiento + versión actual del usuario + comentario). Las diferencias de gramática y de traducciones/nota de sentidos con el mismo uso van al patch; los sentidos nuevos se crean como privados con `lexemesService.addPrivateSenses`.
+- `runAiFunction` admite `check(output, input)`: errores de contenido cuentan como respuesta mala (un reintento, luego 502 y se devuelve la unidad).
+- `overridesService`: `loadForUpdate` y `storePatch` compartidos por PUT y por la IA; la fila de `user_overrides` se guarda con patch vacío mientras el usuario tenga sentidos privados del lexema.
+- Contrato regenerado; la ruta sale de `PENDING_V2_ROUTES`; caso en `tests/support/route-cases.ts`. Decisiones D079–D081.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 465 OK, 9 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F109, F110 y F111 pasan a `true` (`tests/api/override-ai.test.ts`).
+
+### Notas para la siguiente iteración
+- Fase P4 completa. Las siguientes funciones de IA (colecciones, revisión, chat) pueden usar `check` en `defineAiFunction` para validar contenido con reintento.

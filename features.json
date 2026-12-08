@@ -885,7 +885,7 @@
   },
   {
     "id": "F109",
-    "passes": false,
+    "passes": true,
     "spec": "correcciones.md#AC-CORR-04",
     "phase": "P4",
     "description": "POST /override/ai con el Gemini falso devolviendo un sentido nuevo «irse de» crea un sentido privado de A, visible para A y no para B, con la forma de override-ai.json.",
@@ -893,7 +893,7 @@
   },
   {
     "id": "F110",
-    "passes": false,
+    "passes": true,
     "spec": "correcciones.md#AC-CORR-05",
     "phase": "P4",
     "description": "POST /override/ai gasta una unidad de rework; con la cuota agotada responde 429 y con el freno global 503, sin llamar a Gemini.",
@@ -901,7 +901,7 @@
   },
   {
     "id": "F111",
-    "passes": false,
+    "passes": true,
     "spec": "correcciones.md#AC-CORR-06",
     "phase": "P4",
     "description": "DELETE /override devuelve la versión global; un sentido privado que estaba en una colección de A se conserva en ella; otro que no estaba en ninguna se borra.",

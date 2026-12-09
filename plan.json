@@ -1138,14 +1138,14 @@
     },
     {
       "id": "T046",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T036"
       ],
       "features": [
         "F125"
       ],
-      "result": "",
+      "result": "Migración 0014 (sentences, sentence_senses con cascada y 1–4 aceptadas) y src/ai/validate/sentence.ts (fillTemplate, sameAnswer, validateSentence con reglas como datos). Las tres frases de sentences.json validan tal cual y 22 casos de frases rotas se rechazan (tests/ai/validate-sentence.test.ts, tests/db/sentences.test.ts). typecheck 0; bun test 530 OK, 5 saltados; contract al día; SMOKE OK; ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P6",
@@ -1812,6 +1812,12 @@
       "date": "2026-12-09",
       "task": "T044",
       "text": "Colección con IA: la IA se llama con runAiFunction (función collections, sin cuota porque la reservó la petición, sin caché). Se descartan las entradas de clases cerradas; de cada entrada solo se usa el primer sentido; si tras quitar los sentidos que el usuario ya tiene no queda ninguno, NO_VALID_WORDS. El título se recorta a 60 y la descripción a 160 caracteres (sin reintento); título vacío -> el tema o «Colección». Las reglas del prompt de enriquecimiento se comparten como LEXEME_RULES (texto del prompt de enriquecimiento sin cambios)."
+    },
+    {
+      "id": "D087",
+      "date": "2026-12-09",
+      "task": "T046",
+      "text": "validateSentence(draft, requested) recibe el sentido pedido como { senseId, pos, lemma, forms }: verbo y sustantivo exigen su hueco (verb/nominal); el resto, que el lema o una de sus formas aparezca en de como palabras seguidas. Los huecos se validan con sentenceSlotSchema del contrato (una sola lista de enums). Reglas añadidas por coherencia con api-v2: P debe llevar el senseId del verbo, R exige hueco V y en subordinada text2 es null. Las 5–14 palabras se cuentan separando de por espacios."
     }
   ],
   "pending": [

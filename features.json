@@ -1013,7 +1013,7 @@
   },
   {
     "id": "F125",
-    "passes": false,
+    "passes": true,
     "spec": "frases.md#AC-FRASES-03",
     "phase": "P6",
     "description": "Las tres frases de sentences.json pasan la validación tal cual.",

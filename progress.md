@@ -883,3 +883,16 @@
 
 ### Notas para la siguiente iteración
 - Detalle menor sin tarea: un trabajo cuyo último intento se cae con el servicio se marca `failed` (worker, `attempts > JOB_MAX_ATTEMPTS`) sin devolver la unidad de `collections`.
+
+## 2026-12-09 — Iteración 27 (build T046)
+
+### Cambios
+- Tablas `sentences` y `sentence_senses` (`src/db/models/sentences.ts`, migración `drizzle/0014_sentences.sql`): cascada desde frase y sentido, `accepted` con 1–4 elementos, `served_count` a 0.
+- `src/ai/validate/sentence.ts`: `fillTemplate()` (regla de rellenado de `specs/api-v2.md`), `sameAnswer()` (comprobador de igualdad con `normalizeText`) y `validateSentence(draft, requested)` con todas las reglas de `specs/frases.md` como lista de datos. Las constantes de frases ya estaban en `src/ai/config.ts` (T036). Decisión en `plan.json`.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 530 OK, 5 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F125 pasa a `true` (las tres frases de `sentences.json` validan tal cual).
+
+### Notas para la siguiente iteración
+- El trabajo `sentences` debe pasar a `validateSentence` el sentido pedido con `pos`, `lemma` y `forms` (formas del adjetivo/adverbio, etc.) y usar `sameAnswer` también en `POST /ai/review`.

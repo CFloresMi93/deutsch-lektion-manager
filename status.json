@@ -13,5 +13,5 @@
   "lastStatus": "EVAL_PASS",
   "lastSummary": "- **Rutas v1:** las 8 que siguen igual coinciden con sus ejemplos en claves y estados.\n- **Cosa nueva para ti (N014):** 6 de los ejemplos v1 nuevos traen un `message` distinto del que la API da desde la v1 (login, pow, lista, comunidad, save y unsave). He dejado los de la v1 porque `api-v2.md` dice que esas rutas siguen igual y manda sobre los ejemplos; los tests no comparan mensajes y por eso no lo detectan. Decide si se corrigen los ejemplos en los dos repos o se cambian los mensajes de la API.\nEl informe está en `docs/progreso/P7-20261209-2038/README.md`, con commit y push en `dev`. Siguen abiertos N008–N012. El MCP de Playwright no conectó, pero no hacía falta para una API sin interfaz.",
   "head": "7aa01c6413f0267958ca3759e15a78390afe3d55",
-  "updated": "2026-12-09T19:38:44.655Z"
+  "updated": "2026-12-09T19:38:49.246Z"
 }

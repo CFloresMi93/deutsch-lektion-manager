@@ -166,6 +166,25 @@ class SentenceBank {
     return new Map(rows.map((row) => [row.id, row.servedCount]));
   }
 
+  /** The Spanish text and accepted answers of a sentence, or undefined when it does not exist. */
+  async findForReview(sentenceId: string): Promise<{ es: string; accepted: string[] } | undefined> {
+    const [row] = await db
+      .select({ es: sentences.es, accepted: sentences.accepted })
+      .from(sentences)
+      .where(eq(sentences.id, sentenceId));
+    return row;
+  }
+
+  /** Appends `answer` to the accepted answers while there are fewer than `max`; true when added. */
+  async addAccepted(sentenceId: string, answer: string, max: number): Promise<boolean> {
+    const rows = await db
+      .update(sentences)
+      .set({ accepted: sql`array_append(${sentences.accepted}, ${answer})` })
+      .where(and(eq(sentences.id, sentenceId), sql`cardinality(${sentences.accepted}) < ${max}`))
+      .returning({ id: sentences.id });
+    return rows.length > 0;
+  }
+
   /** Deletes a sentence (its sense links go with it). */
   async remove(sentenceId: string): Promise<void> {
     await db.delete(sentences).where(eq(sentences.id, sentenceId));

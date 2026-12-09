@@ -1205,7 +1205,7 @@
     },
     {
       "id": "T049",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T046",
         "T038"
@@ -1215,7 +1215,7 @@
         "F131",
         "F132"
       ],
-      "result": "",
+      "result": "tests/api/ai-review.test.ts (11 tests): respuesta igual a una aceptada → correct sin IA ni cuota; respuesta nueva buena → forma de ai-review.json, añadida a accepted, 1 unidad de rework, flash-lite primero; con 4 aceptadas no se añade y otro usuario la recibe de caché sin cuota; 404, 429 y 503. typecheck 0, bun test 569 OK, contract al día, SMOKE OK, ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P6",
@@ -1842,6 +1842,12 @@
       "date": "2026-12-09",
       "task": "T048",
       "text": "Limpieza `orphanSentences`: borra las frases en las que ninguno de sus sentidos está en alguna colección (una frase compartida con un sentido que sigue en una colección se conserva). `GET /sentences` deja leer colecciones de cualquier usuario (como `GET /collections/items`) e ignora ids inexistentes; `senseIds` de cada frase sale ordenado por id."
+    },
+    {
+      "id": "D092",
+      "date": "2026-12-09",
+      "task": "T049",
+      "text": "POST /ai/review: si la respuesta coincide con una aceptada, la explicación es fija («Correcta: coincide con una respuesta aceptada.»), cached false. La caché guarda solo { correct, explanation } por (sentenceId, respuesta normalizada); added se calcula en cada petición (solo si es correcta y hay menos de 4, con un UPDATE condicional). Se guarda la respuesta del usuario tal cual (recortada). La IA recibe es, las aceptadas y la respuesta; una explicación de más de 140 caracteres cuenta como respuesta inválida (reintento y 502 devolviendo la unidad)."
     }
   ],
   "pending": [

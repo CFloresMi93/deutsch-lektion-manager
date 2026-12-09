@@ -3,7 +3,8 @@ import { handleControllerError } from "../lib/controllerError";
 import type { AppContext } from "../lib/appContext";
 import { aiQuota } from "../ai/quota";
 import { aiJobsService } from "../services/ai-jobs.service";
-import type { aiCollectionSchema, aiJobIdParamSchema } from "../validators/ai.validator";
+import { reviewService } from "../services/review.service";
+import type { aiCollectionSchema, aiJobIdParamSchema, aiReviewSchema } from "../validators/ai.validator";
 
 class AiController {
   async quota(c: AppContext<{}>) {
@@ -26,6 +27,18 @@ class AiController {
       return c.json({ message: "Job queued", data: accepted }, HTTP_STATUS.ACCEPTED);
     } catch (error) {
       return handleControllerError(c, error, "Collection cannot be requested");
+    }
+  }
+
+  async review(c: AppContext<{ json: typeof aiReviewSchema }>) {
+    const { sentenceId, answer } = c.req.valid("json");
+    const { userId } = c.get("auth");
+
+    try {
+      const review = await reviewService.review(userId, sentenceId, answer);
+      return c.json({ message: "Review", data: review }, HTTP_STATUS.OK);
+    } catch (error) {
+      return handleControllerError(c, error, "Answer cannot be reviewed");
     }
   }
 

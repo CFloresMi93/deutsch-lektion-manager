@@ -15,7 +15,7 @@ import {
 import { enrichSchema, lexemeIdParamSchema, searchQuerySchema } from "../validators/dictionary.validator";
 import { overrideAiSchema, overrideSchema } from "../validators/overrides.validator";
 import { statusQuerySchema } from "../validators/status.validator";
-import { aiCollectionSchema, aiJobIdParamSchema } from "../validators/ai.validator";
+import { aiCollectionSchema, aiJobIdParamSchema, aiReviewSchema as aiReviewRequestSchema } from "../validators/ai.validator";
 import { sentencesQuerySchema } from "../validators/sentences.validator";
 import {
   createUserSchema,
@@ -32,6 +32,7 @@ import {
   aiQuotaSchema,
   aiJobSchema,
   aiJobAcceptedSchema,
+  aiReviewSchema,
   sentenceListSchema,
   collectionRowSchema,
   removedItemSchema,
@@ -388,6 +389,22 @@ export const contractRoutes: ContractRoute[] = [
     responses: {
       202: { description: "Job queued", schema: successBody(aiJobAcceptedSchema) },
       429: { description: "Daily collections quota exceeded (nothing queued)", schema: errorBody(["QUOTA_EXCEEDED"]) },
+      ...aiUnavailable,
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "POST",
+    path: "/ai/review",
+    summary: "Reviews a German translation of a bank sentence: equal to an accepted answer needs no AI; otherwise the global cache or the AI (spends rework); a correct new answer joins accepted while it has fewer than 4",
+    tag: "ai",
+    auth: true,
+    request: { json: aiReviewRequestSchema },
+    responses: {
+      200: { description: "Review", schema: successBody(aiReviewSchema) },
+      404: { description: "Sentence not found", schema: errorBody(["NOT_FOUND"]) },
+      429: { description: "Daily rework quota exceeded", schema: errorBody(["QUOTA_EXCEEDED"]) },
+      502: { description: "The AI returned an invalid response twice", schema: errorBody(["AI_BAD_RESPONSE"]) },
       ...aiUnavailable,
       ...internalError,
     },

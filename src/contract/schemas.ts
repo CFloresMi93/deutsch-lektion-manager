@@ -376,6 +376,14 @@ export const aiJobAcceptedSchema = z.strictObject({
   jobId: z.uuid(),
 });
 
+/** POST /ai/review: the AI's (or the accepted list's) verdict on a translation. */
+export const aiReviewSchema = z.strictObject({
+  correct: z.boolean(),
+  explanation: z.string(),
+  added: z.boolean(),
+  cached: z.boolean(),
+});
+
 //#endregion
 
 //#region named schemas
@@ -419,6 +427,7 @@ export const namedSchemas: Record<string, z.ZodType> = {
   SentenceList: sentenceListSchema,
   AiQuota: aiQuotaSchema,
   AiJob: aiJobSchema,
+  AiReview: aiReviewSchema,
 };
 
 for (const [id, schema] of Object.entries(namedSchemas)) contractSchemas.add(schema, { id });

@@ -22,3 +22,9 @@ export type AiCollectionInput = z.output<typeof aiCollectionSchema>;
 export const aiJobIdParamSchema = z.object({
   id: z.uuid(),
 });
+
+/** POST /ai/review (specs/api-v2.md): a bank sentence and the learner's German answer (1–300). */
+export const aiReviewSchema = z.strictObject({
+  sentenceId: z.uuid(),
+  answer: z.string().trim().min(1).max(300),
+});

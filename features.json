@@ -1053,7 +1053,7 @@
   },
   {
     "id": "F130",
-    "passes": false,
+    "passes": true,
     "spec": "frases.md#AC-FRASES-08",
     "phase": "P6",
     "description": "POST /ai/review con una respuesta igual a una aceptada (otras mayúsculas, sin punto final) responde correct true sin IA ni cuota.",
@@ -1061,7 +1061,7 @@
   },
   {
     "id": "F131",
-    "passes": false,
+    "passes": true,
     "spec": "frases.md#AC-FRASES-09",
     "phase": "P6",
     "description": "POST /ai/review con una respuesta nueva que la IA falsa da por buena responde con la forma de ai-review.json, la añade a accepted (si hay menos de 4) y gasta una unidad de rework; la misma respuesta de otro usuario sale de caché sin cuota.",
@@ -1069,7 +1069,7 @@
   },
   {
     "id": "F132",
-    "passes": false,
+    "passes": true,
     "spec": "frases.md#AC-FRASES-10",
     "phase": "P6",
     "description": "POST /ai/review con una frase inexistente responde 404; con la cuota agotada, 429; con el freno global, 503.",

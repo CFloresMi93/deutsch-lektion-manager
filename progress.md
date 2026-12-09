@@ -632,3 +632,16 @@
 ### Notas para la siguiente iteración
 - Tests que necesiten ver un trabajo aún en cola: `holdWorker()` en `tests/api/sentences.test.ts` (espía `jobWorker.wake` y lo suelta después).
 - El escenario (AC-FRASES-11) puede leer `GET /sentences` tras `jobWorker.idle()`.
+
+## 2026-12-09 — Iteración 30 (build T049)
+
+### Cambios
+- `POST /ai/review` (`src/services/review.service.ts`, controlador y validador en `ai.*`): respuesta igual (normalizada, `sameAnswer`) a una aceptada → `correct: true` sin IA ni cuota; si no, función de IA `review` (`src/ai/review.ts`: flash-lite primero, cuota `rework`, caché global por frase y respuesta normalizada; prompt `src/ai/prompts/review.ts`, salida `src/ai/schemas/review.ts` con explicación ≤ 140). Si es correcta y hay menos de 4 aceptadas, se añade (`sentenceBank.addAccepted`, UPDATE condicional). 404 si la frase no existe; 429 y 503 vienen de `runAiFunction`.
+- Contrato: ruta `POST /ai/review` y esquema `AiReview`; sale de `PENDING_V2_ROUTES`. Caso en `tests/support/route-cases.ts`. Decisión D092.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 569 OK, 3 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F130, F131 y F132 pasan a `true` (`tests/api/ai-review.test.ts`).
+
+### Notas para la siguiente iteración
+- Para probar la caché de review con otra persona hace falta que la primera respuesta no se añada (frase con 4 aceptadas o respuesta incorrecta): si se añade, la siguiente coincide con una aceptada y no llega a la caché.

@@ -9,6 +9,7 @@ import { createCollection } from "./seed";
 import { eq } from "drizzle-orm";
 import { db } from "../../src/lib/client";
 import { senses } from "../../src/db/models/senses";
+import { sentences } from "../../src/db/models/sentences";
 import { fakeGemini } from "./fake-gemini";
 import { aiJobsStore } from "../../src/ai/jobs/store";
 import { jobWorker } from "../../src/ai/jobs/worker";
@@ -293,6 +294,22 @@ export const ROUTE_CASES: RouteCase[] = [
       check: (b) => expect(b.data.jobId).toBeString(),
     },
     badRequest: ({ headers }) => call("POST", "/ai/collections", { headers, body: { topic: "ir al médico", size: 15 } }),
+  },
+  {
+    method: "POST",
+    path: "/ai/review",
+    ok: {
+      status: 200,
+      send: async ({ headers }) => {
+        const [row] = await db
+          .insert(sentences)
+          .values({ de: "Ich gehe heute zum Arzt.", es: "Hoy voy al médico.", template: "Ich gehe heute zum Arzt.", slots: [], accepted: ["Ich gehe heute zum Arzt."] })
+          .returning({ id: sentences.id });
+        return call("POST", "/ai/review", { headers, body: { sentenceId: row!.id, answer: "ich gehe heute zum arzt" } });
+      },
+      check: (b) => expect(b.data).toMatchObject({ correct: true, added: false, cached: false }),
+    },
+    badRequest: ({ headers }) => call("POST", "/ai/review", { headers, body: { sentenceId: "not-a-uuid", answer: "x" } }),
   },
   {
     method: "GET",

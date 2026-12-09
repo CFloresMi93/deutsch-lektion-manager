@@ -8,14 +8,10 @@
   "iteration": 28,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T047",
-    "title": "Trabajo «sentences»: generar frases al añadir sentidos",
-    "phase": "P6"
-  },
-  "iterationStartedAt": "2026-12-09T01:08:09.127Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "T046 está hecha: añadí las tablas `sentences` y `sentence_senses` (migración `drizzle/0014_sentences.sql`) y el validador `src/ai/validate/sentence.ts`, que rellena la plantilla y aplica todas las reglas de `specs/frases.md`.\nLas tres frases de `sentences.json` validan tal cual, así que F125 pasa a `true`. Hay un test por cada tipo de frase rota, todos rechazados. El typecheck da 0 errores, la suite 530 OK y 5 saltados, y el contrato, el smoke y el escenario salen OK. Tuve que añadir las dos tablas nuevas a la lista de tablas esperadas del test de corte a v2.\nLo siguiente es el trabajo `sentences` de P6, que genera las frases y las pasa por este validador.",
-  "head": "610b7f6af04c1e5975762e153bae98efdead1a64",
-  "updated": "2026-12-09T01:08:09.127Z"
+  "lastSummary": "- **Cambio en tests existentes:** añadir sentidos ahora también llama a la IA en segundo plano, así que los tests de colecciones con IA y el escenario cuentan solo las llamadas de colecciones.\n- **Limitación:** en adverbios, expresiones y «otros», la frase solo se acepta si lleva el lema tal cual. Una expresión como «Bescheid sagen» escrita separada se descarta y el sentido queda pendiente. Está apuntado en las decisiones del plan.\nLos tests de AC-FRASES-01 y 05 pasan y F123 y F127 quedan en `true`. Lo siguiente es `GET /sentences`, que volverá a encolar los sentidos pendientes.",
+  "head": "904639546b88ce3836f5f1935824a406116fe527",
+  "updated": "2026-12-09T01:19:01.576Z"
 }

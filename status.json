@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 24,
+  "iteration": 25,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T045",
+    "title": "Escenario: colección creada con IA",
+    "phase": "P5"
+  },
+  "iterationStartedAt": "2026-12-09T00:55:26.901Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "Hice T044: el trabajo «collection» ya crea la colección con una sola llamada a la IA. Valida cada palabra sin reintentar, reutiliza los lexemas que ya existen y deja fuera los sentidos que el usuario ya tiene en sus colecciones. Si se ejecuta dos veces, sigue habiendo una sola colección. Si no queda ninguna palabra válida termina con `NO_VALID_WORDS`, si la IA responde mal termina con `AI_FAILED`, y en los dos casos se devuelve la unidad de cuota.\nPasan typecheck, contrato, smoke, escenario y la suite completa (502 tests). Los criterios F114–F118 y F121 quedan en verde.\nLo siguiente es el resto de la fase P5: el escenario automático que crea una colección con IA (AC-COLIA-10).",
   "head": "293414d29a97be05cb9f7e7c3947dd0525853a16",
-  "updated": "2026-12-09T00:55:20.040Z"
+  "updated": "2026-12-09T00:55:26.901Z"
 }

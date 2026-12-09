@@ -3,7 +3,7 @@
   "repo": "deutsch-lektion-manager",
   "branch": "dev",
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
-  "state": "running",
+  "state": "stopped",
   "loopStartedAt": "2026-12-09T17:04:42.924Z",
   "iteration": 1,
   "mode": "plan",
@@ -13,5 +13,6 @@
   "lastStatus": "NOTHING_LEFT",
   "lastSummary": "He revisado el único cambio de las specs: ahora POST y PATCH de `/collections` responden con la forma del detalle (`{ collection, items }`). Eso ya estaba hecho desde T031 (decisión D039), así que no hay features ni tareas nuevas. `FEEDBACK.md` estaba vacío.\nTests completos: 598 pasan y 0 fallan, y los dos ejemplos nuevos (`collection-create.json` y `collection-update.json`) encajan con el contrato. El typecheck termina sin errores. El commit `chore: update the plan` está subido a `dev`.\nNo queda trabajo para el bucle: las 52 tareas están hechas y las 140 features pasan. Siguen abiertas cinco cuestiones que solo puedes resolver tú: los mensajes de `authGuard` en español (N008), tres lecturas que elegí de las specs (N009 a N011) y el código 404 de las rutas de items (N012).",
   "head": "4ff1f78d0fd632ec17999b84f54373c3f5014b80",
-  "updated": "2026-12-09T17:07:20.310Z"
+  "updated": "2026-12-09T17:07:22.760Z",
+  "reason": "Vuelta plan terminada (NOTHING_LEFT)."
 }

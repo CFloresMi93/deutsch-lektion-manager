@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 23,
+  "iteration": 24,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T044",
+    "title": "Trabajo «collection»: crear la colección con una llamada a la IA",
+    "phase": "P5"
+  },
+  "iterationStartedAt": "2026-12-09T00:47:26.919Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "He terminado T043. Retomé el trabajo que una iteración anterior dejó a medias sin commit, lo revisé y lo completé: ya funcionan `POST /ai/collections` (responde 202 con `jobId`, 400 si los datos no son válidos, 429 si se agotó la cuota y 503 si la IA está frenada) y `GET /ai/jobs/:id` (devuelve el trabajo; si es de otro usuario, 404).\nTypecheck sin errores, 490 tests correctos, contrato al día, y smoke y escenario OK. F113, F119 y F120 pasan, y el commit está subido a `dev`. Aún no hay código que ejecute los trabajos `collection`, así que de momento terminan como fallidos; ese código es la siguiente tarea, T044.",
   "head": "8f65671bce15a073bf2c747248c7e67e3e3a62f7",
-  "updated": "2026-12-09T00:47:20.826Z"
+  "updated": "2026-12-09T00:47:26.919Z"
 }

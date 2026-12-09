@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 30,
+  "iteration": 31,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T050",
+    "title": "Escenario: banco de frases",
+    "phase": "P6"
+  },
+  "iterationStartedAt": "2026-12-09T01:35:16.398Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "He hecho `POST /ai/review` (T049). Si la respuesta coincide con una aceptada, contesta sin IA ni cuota. Si no, mira primero la caché global; si no está, gasta una unidad de `rework` y pregunta a la IA, probando primero los modelos flash-lite. Una respuesta correcta se añade a `accepted` si hay menos de 4. Si la frase no existe da 404; con la cuota agotada, 429; con el freno global, 503.\nResultado: typecheck limpio, 569 tests en verde (3 saltados), contrato al día y smoke y escenario OK. F130, F131 y F132 pasan a verdaderas y la decisión está en D092.\nSiguiente: la tarea que queda de P6.",
   "head": "236806ca5de986f5324755526cf84fa98eb87e3d",
-  "updated": "2026-12-09T01:35:09.494Z"
+  "updated": "2026-12-09T01:35:16.398Z"
 }

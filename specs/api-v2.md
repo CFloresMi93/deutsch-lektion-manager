@@ -3,7 +3,7 @@
 ## Propósito
 Backend (`CFloresMi93/deutsch-lektion-manager`) y app (`CFloresMi93/deutsch-lektion-manager-unity`) se construyen con bucles distintos que no ven el código del otro. Este archivo es **idéntico en los dos repos** y fija la API v2: rutas, formas JSON y códigos de error. Los ejemplos de `specs/ejemplos-api/` (también idénticos en los dos repos) son la prueba compartida: el backend comprueba que sus respuestas encajan con ellos y la app que los parsea. Si este archivo y un ejemplo discrepan, manda este archivo y la discrepancia va a «Spec issues».
 
-Sustituye a las rutas de palabras y de contenido de colecciones de la v1. Usuarios, Comunidad, `GET /collections`, `POST /collections`, `PATCH /collections/:id` y `DELETE /collections/:id` siguen como en la v1.
+Sustituye a las rutas de palabras y de contenido de colecciones de la v1. Usuarios, Comunidad, `GET /collections` y `DELETE /collections/:id` siguen como en la v1; `POST /collections` y `PATCH /collections/:id` mantienen su entrada pero responden con la forma del detalle (ver «Colecciones»).
 
 ## Reglas comunes
 - Cabecera `x-api-key` en todo salvo `/health`, `/status`, `/users/login`, `/users/register` y `/users/pow/challenge`. Sin clave o con una inválida: 401.
@@ -139,7 +139,8 @@ Sustituye a las rutas de palabras y de contenido de colecciones de la v1. Usuari
 - `GET /collections/items?ids=<uuid>,<uuid>…` (1–50 ids) → 200 `{ "items": CollectionItem[] }` (orden: colección en el orden de `ids`, después `addedAt`). Ids inexistentes se ignoran.
 - `POST /collections/:id/items` `{ "senseIds": uuid[] (1–100) }` → 200 `{ "items": CollectionItem[] }` con los añadidos (los que ya estaban se ignoran sin error). Un sentido inexistente, o privado de otro usuario: 400 `UNKNOWN_SENSE` y no se añade ninguno.
 - `DELETE /collections/:id/items/:senseId` → 200 `{ "removed": true }`; 404 `NOT_FOUND` si no estaba.
-- Se mantienen sin cambios: `GET /collections`, `POST /collections`, `PATCH /collections/:id`, `DELETE /collections/:id` y las de Comunidad (`GET /collections/community`, `POST` y `DELETE /collections/:id/save`).
+- `POST /collections` (201) y `PATCH /collections/:id` (200) responden **igual que `GET /collections/:id`**: `{ "collection": Collection, "items": CollectionItem[] }` (al crear, `items` vacío). Ejemplos `collection-create.json` y `collection-update.json`. Sus cuerpos de entrada no cambian.
+- Se mantienen sin cambios: `GET /collections`, `DELETE /collections/:id` y las de Comunidad (`GET /collections/community`, `POST` y `DELETE /collections/:id/save`).
 
 ### Correcciones por usuario
 - `PUT /lexemes/:id/override` `{ "noun": {...}|null, "verb": {...}|null, "adjective": {...}|null, "senses": [{ "id": uuid, "translations": string[]|null, "note": string|null }]|null }` (cada objeto de gramática con solo los campos que cambian) → 200 `Lexeme` con `overridden: true`. 400 `INVALID_OVERRIDE` si no pasa la validación del enriquecimiento.

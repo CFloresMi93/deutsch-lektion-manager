@@ -3,7 +3,7 @@
   "repo": "deutsch-lektion-manager",
   "branch": "dev",
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
-  "state": "waiting-limit",
+  "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
   "iteration": 23,
   "mode": "build",
@@ -13,10 +13,10 @@
     "title": "POST /ai/collections y GET /ai/jobs/:id",
     "phase": "P5"
   },
-  "iterationStartedAt": "2026-12-09T00:25:17.228Z",
+  "iterationStartedAt": "2026-12-09T00:45:30.253Z",
   "lastStatus": "EVAL_PASS",
   "lastSummary": "- **Cuota gastada si falla el guardado:** si la IA responde bien pero luego falla el guardado, la unidad de «rehacer» no se devuelve. Hoy no conozco ninguna forma de provocarlo.\n- **Sentido privado tras quitar la corrección:** si un sentido privado se conserva por estar en una colección, sigue saliendo en tu diccionario aunque la palabra ya no figure como corregida.\nHe subido el informe y la entrada en `progress.md` a `dev` (`test: evaluate P4`). El script pasará `dev` a `main`; la siguiente es P5.",
   "head": "0be86069bfc860826697483fe90774a0e491db55",
-  "updated": "2026-12-09T00:25:23.674Z",
+  "updated": "2026-12-09T00:45:30.253Z",
   "reason": "Limite de uso; vuelve: 1:40am (Europe/Madrid)"
 }

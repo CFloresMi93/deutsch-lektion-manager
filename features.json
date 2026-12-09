@@ -1077,7 +1077,7 @@
   },
   {
     "id": "F133",
-    "passes": false,
+    "passes": true,
     "spec": "frases.md#AC-FRASES-11",
     "phase": "P6",
     "description": "El escenario automático añade sentidos a una colección, espera al trabajo de frases y lee GET /sentences con 3 frases por sentido.",

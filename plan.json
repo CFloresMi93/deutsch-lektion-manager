@@ -1228,14 +1228,14 @@
     },
     {
       "id": "T050",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T048"
       ],
       "features": [
         "F133"
       ],
-      "result": "",
+      "result": "bun run escenario: 3 pasos nuevos OK (colección con Bus, warten y Zug; 1 llamada de frases al Gemini falso; GET /sentences devuelve 3 frases por sentido, preparing vacío y sin IA) y ESCENARIO OK con salida 0. typecheck 0, 569 tests OK, contrato al día, SMOKE OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P6",

@@ -645,3 +645,16 @@
 
 ### Notas para la siguiente iteración
 - Para probar la caché de review con otra persona hace falta que la primera respuesta no se añada (frase con 4 aceptadas o respuesta incorrecta): si se añade, la siguiente coincide con una aceptada y no llega a la caché.
+
+## 2026-12-09 — Iteración 31 (build T050)
+
+### Cambios
+- `scripts/escenario.ts`: tres pasos nuevos de P6 (AC-FRASES-11). Anna crea la colección «En la estación», añade Bus, warten y Zug con el Gemini falso respondiendo `sentencesAnswer`, el escenario espera con `jobWorker.idle()` (una sola llamada de frases para los tres sentidos) y lee `GET /sentences`: 3 frases por sentido, `preparing` vacío y ninguna llamada nueva a la IA.
+- Los trabajos de frases lanzados por pasos anteriores fallan (el Gemini falso responde otra cosa) y dejan un aviso en el log; no afecta a los pasos.
+
+### Verificación
+- `bun run escenario` → ESCENARIO OK (salida 0); `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 569 OK, 3 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK.
+- F133 pasa a `true`.
+
+### Notas para la siguiente iteración
+- P6 queda completa (5/5 tareas).

@@ -1,8 +1,9 @@
 // Automatic scenario (`bun run escenario`, specs/diccionario-colecciones.md AC-DICC-11):
 // in-memory PGlite, fake Gemini, no network. Seeds two users and the v2 test vocabulary
 // (without «verlassen», which comes from the fake Gemini), then walks the v2 dictionary
-// and collections flow, the P2 community flow and the P5 AI collection job
-// (specs/colecciones-ia.md AC-COLIA-10) over HTTP (app.request) and prints
+// and collections flow, the P2 community flow, the P5 AI collection job
+// (specs/colecciones-ia.md AC-COLIA-10) and the P6 sentence bank
+// (specs/frases.md AC-FRASES-11) over HTTP (app.request) and prints
 // OK/FALLO per step. Exits 0 only if every step passes.
 import { call } from "./support/offline-app";
 import { createUser } from "../tests/support/auth";
@@ -12,6 +13,8 @@ import { SEED_LEXEMES } from "../tests/fixtures/lexemes";
 import { collectionAnswer, medicalEntries } from "../tests/support/collection-ai";
 import evals from "../evals/enrich.json";
 import { COLLECTION_SYSTEM_INSTRUCTION } from "../src/ai/prompts/collection";
+import { sentenceCalls, sentencesAnswer } from "../tests/support/sentence-ai";
+import { jobWorker } from "../src/ai/jobs/worker";
 
 type Ctx = Record<string, any>;
 const ctx: Ctx = {};
@@ -296,6 +299,54 @@ await step("IA: leer la colección con GET /collections/:id", async () => {
   }
   fakeGemini.reset();
   return `«${collection.name}», ${items.length} palabras: ${items.slice(0, 3).map((i: any) => i.lexeme.lemma).join(", ")}…`;
+});
+
+// P6 demo (sentence bank): Anna adds three senses to a new collection, the worker
+// runs the sentences job with the fake Gemini and GET /sentences returns 3 per sense.
+const SENTENCE_KEYS = ["Bus", "warten", "Zug"];
+const SENTENCES_PER_SENSE = 3;
+
+await step("frases: añadir Bus, warten y Zug a una colección nueva", async () => {
+  await jobWorker.idle(); // earlier steps may still have jobs running
+  fakeGemini.reset();
+  fakeGemini.respondWith(sentencesAnswer);
+  const created = await call("POST", "/collections", {
+    headers: ctx.annaHeaders,
+    body: { name: "En la estación", description: "Frases para practicar" },
+  });
+  expectStatus(created, 201);
+  ctx.sentencesCollectionId = created.body.data.collection.id;
+  ctx.sentenceSenseIds = SENTENCE_KEYS.map((key) => ctx.ids.get(key));
+  const res = await call("POST", `/collections/${ctx.sentencesCollectionId}/items`, {
+    headers: ctx.annaHeaders,
+    body: { senseIds: ctx.sentenceSenseIds },
+  });
+  expectStatus(res, 200);
+  return `${res.body.data.items.length} sentidos`;
+});
+
+await step("frases: esperar a que el trabajo de frases termine", async () => {
+  await jobWorker.idle();
+  const calls = sentenceCalls().length;
+  if (calls !== 1) throw new Error(`${calls} llamadas de frases a Gemini`);
+  return "1 llamada a Gemini para los 3 sentidos";
+});
+
+await step("frases: leer GET /sentences con 3 frases por sentido", async () => {
+  const res = await call("GET", `/sentences?collectionIds=${ctx.sentencesCollectionId}`, { headers: ctx.annaHeaders });
+  expectStatus(res, 200);
+  const { sentences, preparing } = res.body.data as { sentences: any[]; preparing: string[] };
+  if (preparing.length !== 0) throw new Error(`preparing=${JSON.stringify(preparing)}`);
+  const counts = SENTENCE_KEYS.map(
+    (key, i) => [key, sentences.filter((s) => s.senseIds.includes(ctx.sentenceSenseIds[i])).length] as const,
+  );
+  const wrong = counts.filter(([, n]) => n !== SENTENCES_PER_SENSE);
+  if (wrong.length > 0 || sentences.length !== SENTENCE_KEYS.length * SENTENCES_PER_SENSE) {
+    throw new Error(`${sentences.length} frases: ${counts.map(([k, n]) => `${k}=${n}`).join(", ")}`);
+  }
+  if (sentenceCalls().length !== 1) throw new Error("GET /sentences llamó a Gemini");
+  fakeGemini.reset();
+  return `${counts.map(([k, n]) => `${k}: ${n}`).join(", ")}, sin IA; ej. «${sentences[0].de}»`;
 });
 
 console.log(failures === 0 ? "ESCENARIO OK" : `ESCENARIO FALLO (${failures} pasos)`);

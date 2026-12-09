@@ -5,13 +5,17 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 29,
+  "iteration": 30,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T049",
+    "title": "POST /ai/review con caché",
+    "phase": "P6"
+  },
+  "iterationStartedAt": "2026-12-09T01:27:37.775Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "- **Limpieza**: si una frase comparte un sentido que sigue en alguna colección, se conserva.\n- **Dos decisiones (D090 y D091 en `plan.json`)**: como no se guarda para qué sentido se pidió cada frase, la sustituta se pide para el sentido de la frase vieja que tenga menos frases. Y cualquier usuario puede leer las frases de colecciones ajenas, igual que en `GET /collections/items`.\n**Pruebas**: el typecheck y los 553 tests pasan (4 saltados, 9 nuevos), el contrato está al día, el smoke y el escenario dan OK, y F124, F126, F128 y F129 pasan a `true`. Lo siguiente en P6 es `POST /ai/review` (T049).",
   "head": "b5cccb7b6c1fa21bc0c638d01999900587474a7e",
-  "updated": "2026-12-09T01:27:31.510Z"
+  "updated": "2026-12-09T01:27:37.775Z"
 }

@@ -1248,7 +1248,7 @@
     },
     {
       "id": "T051",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T037",
         "T038"
@@ -1263,7 +1263,7 @@
         "F140",
         "F095"
       ],
-      "result": "",
+      "result": "tests/api/ai-chat.test.ts (18 tests): formas de ai-chat-translate.json y ai-chat-explain.json, caché con otras mayúsculas/espacios sin Gemini ni cuota y sin caché con previous, 400 con 301/1501, maxOutputTokens 500 + flash-lite + prompts ≤ 300 palabras, contenido con previous, 502 sin gastar y AC-IA-01 con 100 peticiones reales. typecheck 0, bun test 594 OK, contract --check al día, SMOKE OK, ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P7",
@@ -1848,6 +1848,12 @@
       "date": "2026-12-09",
       "task": "T049",
       "text": "POST /ai/review: si la respuesta coincide con una aceptada, la explicación es fija («Correcta: coincide con una respuesta aceptada.»), cached false. La caché guarda solo { correct, explanation } por (sentenceId, respuesta normalizada); added se calcula en cada petición (solo si es correcta y hay menos de 4, con un UPDATE condicional). Se guarda la respuesta del usuario tal cual (recortada). La IA recibe es, las aceptadas y la respuesta; una explicación de más de 140 caracteres cuenta como respuesta inválida (reintento y 502 devolviendo la unidad)."
+    },
+    {
+      "id": "D093",
+      "date": "2026-12-09",
+      "task": "T051",
+      "text": "POST /ai/chat usa dos funciones de IA declaradas como datos (chatAiFunctions.translate y .explain en src/ai/chat.ts), las dos con fn chat y cuota chat; la clave de caché es (modo, texto normalizado con normalizeText, que también quita ¿¡ iniciales) y no se usa con previous. El contenido enviado es JSON {text} o {previous, text}. El límite de 120 palabras de explain se comprueba con check (reintento y luego 502), no en el esquema de Gemini."
     }
   ],
   "pending": [

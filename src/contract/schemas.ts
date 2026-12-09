@@ -15,6 +15,7 @@ import {
   VERB_CLASSES,
   WORD_ORDERS,
 } from "../ai/validate/lexeme";
+import { CHAT_LANGUAGES } from "../ai/schemas/chat";
 import {
   AI_JOB_ERRORS,
   AI_JOB_KINDS,
@@ -384,6 +385,34 @@ export const aiReviewSchema = z.strictObject({
   cached: z.boolean(),
 });
 
+/** One word of the German sentence in a chat translation. */
+export const aiChatWordSchema = z.strictObject({
+  surface: z.string(),
+  lemma: z.string(),
+  pos: z.enum(POS_VALUES),
+});
+
+/** POST /ai/chat, mode translate: the translation and the German sentence word by word. */
+export const aiChatTranslateSchema = z.strictObject({
+  mode: z.literal("translate"),
+  sourceLanguage: z.enum(CHAT_LANGUAGES),
+  translation: z.string(),
+  breakdown: z.array(aiChatWordSchema),
+  note: z.string().nullable(),
+  cached: z.boolean(),
+});
+
+/** POST /ai/chat, mode explain: a short answer in Spanish with an optional example. */
+export const aiChatExplainSchema = z.strictObject({
+  mode: z.literal("explain"),
+  answer: z.string(),
+  example: z.strictObject({ de: z.string(), es: z.string() }).nullable(),
+  cached: z.boolean(),
+});
+
+/** POST /ai/chat: the answer of either mode. */
+export const aiChatSchema = z.discriminatedUnion("mode", [aiChatTranslateSchema, aiChatExplainSchema]);
+
 //#endregion
 
 //#region named schemas
@@ -428,6 +457,10 @@ export const namedSchemas: Record<string, z.ZodType> = {
   AiQuota: aiQuotaSchema,
   AiJob: aiJobSchema,
   AiReview: aiReviewSchema,
+  AiChatWord: aiChatWordSchema,
+  AiChatTranslate: aiChatTranslateSchema,
+  AiChatExplain: aiChatExplainSchema,
+  AiChat: aiChatSchema,
 };
 
 for (const [id, schema] of Object.entries(namedSchemas)) contractSchemas.add(schema, { id });

@@ -312,6 +312,23 @@ export const ROUTE_CASES: RouteCase[] = [
     badRequest: ({ headers }) => call("POST", "/ai/review", { headers, body: { sentenceId: "not-a-uuid", answer: "x" } }),
   },
   {
+    method: "POST",
+    path: "/ai/chat",
+    ok: {
+      status: 200,
+      send: async ({ headers }) => {
+        fakeGemini.respondWith({ answer: "«mit» rige dativo.", example: { de: "Ich fahre mit dem Zug.", es: "Voy en tren." } });
+        try {
+          return await call("POST", "/ai/chat", { headers, body: { mode: "explain", text: "¿Por qué mit dem Zug?" } });
+        } finally {
+          fakeGemini.reset();
+        }
+      },
+      check: (b) => expect(b.data).toMatchObject({ mode: "explain", cached: false }),
+    },
+    badRequest: ({ headers }) => call("POST", "/ai/chat", { headers, body: { mode: "explain", text: "x".repeat(301) } }),
+  },
+  {
     method: "GET",
     path: "/ai/jobs/:id",
     ok: {

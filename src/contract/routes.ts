@@ -15,7 +15,12 @@ import {
 import { enrichSchema, lexemeIdParamSchema, searchQuerySchema } from "../validators/dictionary.validator";
 import { overrideAiSchema, overrideSchema } from "../validators/overrides.validator";
 import { statusQuerySchema } from "../validators/status.validator";
-import { aiCollectionSchema, aiJobIdParamSchema, aiReviewSchema as aiReviewRequestSchema } from "../validators/ai.validator";
+import {
+  aiChatSchema as aiChatRequestSchema,
+  aiCollectionSchema,
+  aiJobIdParamSchema,
+  aiReviewSchema as aiReviewRequestSchema,
+} from "../validators/ai.validator";
 import { sentencesQuerySchema } from "../validators/sentences.validator";
 import {
   createUserSchema,
@@ -33,6 +38,7 @@ import {
   aiJobSchema,
   aiJobAcceptedSchema,
   aiReviewSchema,
+  aiChatSchema,
   sentenceListSchema,
   collectionRowSchema,
   removedItemSchema,
@@ -404,6 +410,21 @@ export const contractRoutes: ContractRoute[] = [
       200: { description: "Review", schema: successBody(aiReviewSchema) },
       404: { description: "Sentence not found", schema: errorBody(["NOT_FOUND"]) },
       429: { description: "Daily rework quota exceeded", schema: errorBody(["QUOTA_EXCEEDED"]) },
+      502: { description: "The AI returned an invalid response twice", schema: errorBody(["AI_BAD_RESPONSE"]) },
+      ...aiUnavailable,
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "POST",
+    path: "/ai/chat",
+    summary: "Mini chat: translates a sentence (Spanish <-> German) with the German words broken down, or explains German grammar in Spanish; one optional previous exchange; global cache without previous, then the chat quota",
+    tag: "ai",
+    auth: true,
+    request: { json: aiChatRequestSchema },
+    responses: {
+      200: { description: "Answer", schema: successBody(aiChatSchema) },
+      429: { description: "Daily chat quota exceeded", schema: errorBody(["QUOTA_EXCEEDED"]) },
       502: { description: "The AI returned an invalid response twice", schema: errorBody(["AI_BAD_RESPONSE"]) },
       ...aiUnavailable,
       ...internalError,

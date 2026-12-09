@@ -777,7 +777,7 @@
     "phase": "P4",
     "description": "Tras 100 respuestas de chat no cacheadas, la petición 101 del mismo usuario responde 429 QUOTA_EXCEEDED sin llamar a Gemini; otro usuario sigue pudiendo.",
     "verify": "env -u DATABASE_URL bun test; bun run typecheck",
-    "evalNote": "A nivel de módulo (aiQuota.reserve); la ruta POST /ai/chat llega en T051."
+    "evalNote": "Probado también sobre la ruta real POST /ai/chat (tests/api/ai-chat.test.ts, T051)."
   },
   {
     "id": "F096",
@@ -1085,7 +1085,7 @@
   },
   {
     "id": "F134",
-    "passes": false,
+    "passes": true,
     "spec": "minichat.md#AC-CHAT-01",
     "phase": "P7",
     "description": "translate con «Mañana tengo que llamar al médico.» y el Gemini falso devuelve la forma de ai-chat-translate.json (sourceLanguage es, traducción y desglose).",
@@ -1093,7 +1093,7 @@
   },
   {
     "id": "F135",
-    "passes": false,
+    "passes": true,
     "spec": "minichat.md#AC-CHAT-02",
     "phase": "P7",
     "description": "explain con una pregunta sobre «mit dem Zug» devuelve la forma de ai-chat-explain.json.",
@@ -1101,7 +1101,7 @@
   },
   {
     "id": "F136",
-    "passes": false,
+    "passes": true,
     "spec": "minichat.md#AC-CHAT-03",
     "phase": "P7",
     "description": "La misma consulta repetida (otras mayúsculas o espacios) sale de caché con cached true, sin Gemini ni cuota; con previous no se usa la caché.",
@@ -1109,7 +1109,7 @@
   },
   {
     "id": "F137",
-    "passes": false,
+    "passes": true,
     "spec": "minichat.md#AC-CHAT-04",
     "phase": "P7",
     "description": "text de 301 caracteres o previous.answer de 1501 responden 400.",
@@ -1117,7 +1117,7 @@
   },
   {
     "id": "F138",
-    "passes": false,
+    "passes": true,
     "spec": "minichat.md#AC-CHAT-05",
     "phase": "P7",
     "description": "La llamada a Gemini lleva maxOutputTokens 500, empieza por un flash-lite y su prompt de sistema tiene como mucho 300 palabras.",
@@ -1125,7 +1125,7 @@
   },
   {
     "id": "F139",
-    "passes": false,
+    "passes": true,
     "spec": "minichat.md#AC-CHAT-06",
     "phase": "P7",
     "description": "Con previous, el contenido enviado a la IA incluye solo ese intercambio anterior y la pregunta nueva.",
@@ -1133,7 +1133,7 @@
   },
   {
     "id": "F140",
-    "passes": false,
+    "passes": true,
     "spec": "minichat.md#AC-CHAT-07",
     "phase": "P7",
     "description": "Si la IA devuelve dos veces una salida que no encaja con el esquema, responde 502 AI_BAD_RESPONSE y la cuota no cambia.",

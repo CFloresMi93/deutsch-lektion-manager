@@ -108,6 +108,7 @@ describe("AC-CONTRATO-08: v2 shapes are reused contract components", () => {
       "GET /ai/quota",
       "POST /ai/collections",
       "POST /ai/review",
+      "POST /ai/chat",
       "GET /ai/jobs/:id",
       "GET /sentences",
       ...Object.keys(PENDING_V2_ROUTES),

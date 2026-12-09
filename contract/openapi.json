@@ -1,6 +1,140 @@
 {
   "components": {
     "schemas": {
+      "AiChat": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AiChatTranslate"
+          },
+          {
+            "$ref": "#/components/schemas/AiChatExplain"
+          }
+        ]
+      },
+      "AiChatExplain": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "cached": {
+            "type": "boolean"
+          },
+          "example": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "de": {
+                    "type": "string"
+                  },
+                  "es": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "de",
+                  "es"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "const": "explain",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "answer",
+          "example",
+          "cached"
+        ],
+        "type": "object"
+      },
+      "AiChatTranslate": {
+        "additionalProperties": false,
+        "properties": {
+          "breakdown": {
+            "items": {
+              "$ref": "#/components/schemas/AiChatWord"
+            },
+            "type": "array"
+          },
+          "cached": {
+            "type": "boolean"
+          },
+          "mode": {
+            "const": "translate",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceLanguage": {
+            "enum": [
+              "es",
+              "de"
+            ],
+            "type": "string"
+          },
+          "translation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "sourceLanguage",
+          "translation",
+          "breakdown",
+          "note",
+          "cached"
+        ],
+        "type": "object"
+      },
+      "AiChatWord": {
+        "additionalProperties": false,
+        "properties": {
+          "lemma": {
+            "type": "string"
+          },
+          "pos": {
+            "enum": [
+              "noun",
+              "verb",
+              "adjective",
+              "adverb",
+              "preposition",
+              "conjunction",
+              "pronoun",
+              "article",
+              "expression",
+              "other"
+            ],
+            "type": "string"
+          },
+          "surface": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "surface",
+          "lemma",
+          "pos"
+        ],
+        "type": "object"
+      },
       "AiJob": {
         "additionalProperties": false,
         "properties": {
@@ -1508,6 +1642,279 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/ai/chat": {
+      "post": {
+        "operationId": "postAiChat",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "mode": {
+                    "enum": [
+                      "translate",
+                      "explain"
+                    ],
+                    "type": "string"
+                  },
+                  "previous": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "answer": {
+                            "maxLength": 1500,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "text": {
+                            "maxLength": 300,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "text",
+                          "answer"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "text": {
+                    "maxLength": 300,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "mode",
+                  "text"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AiChat"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Answer"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "error": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "message": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "const": "ZodError",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "message"
+                          ],
+                          "type": "object"
+                        },
+                        "success": {
+                          "const": false,
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "success",
+                        "error"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid input (also an empty or malformed JSON body), or malformed API key"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired API key"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "QUOTA_EXCEEDED"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Daily chat quota exceeded"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "INTERNAL_ERROR"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unexpected server error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "AI_BAD_RESPONSE"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The AI returned an invalid response twice"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "AI_UNAVAILABLE"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "AI is resting until the daily quota resets (global brake)"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Mini chat: translates a sentence (Spanish <-> German) with the German words broken down, or explains German grammar in Spanish; one optional previous exchange; global cache without previous, then the chat quota",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
     "/ai/collections": {
       "post": {
         "operationId": "postAiCollections",

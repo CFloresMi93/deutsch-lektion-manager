@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CHAT_MODES } from "../ai/prompts/chat";
 
 export const AI_COLLECTION_SIZES = [10, 20, 30] as const;
 
@@ -28,3 +29,21 @@ export const aiReviewSchema = z.strictObject({
   sentenceId: z.uuid(),
   answer: z.string().trim().min(1).max(300),
 });
+
+/**
+ * POST /ai/chat (specs/api-v2.md, specs/minichat.md): a message (1–300) and at
+ * most one previous exchange (text ≤ 300, answer ≤ 1500).
+ */
+export const aiChatSchema = z.strictObject({
+  mode: z.enum(CHAT_MODES),
+  text: z.string().trim().min(1).max(300),
+  previous: z
+    .strictObject({
+      text: z.string().trim().min(1).max(300),
+      answer: z.string().trim().min(1).max(1500),
+    })
+    .nullable()
+    .default(null),
+});
+
+export type AiChatInput = z.output<typeof aiChatSchema>;

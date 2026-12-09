@@ -669,3 +669,16 @@
 ### Notas para la siguiente iteración
 - Observación menor sin tarea: la validación de frases no exige hueco `P`/`R` para verbos con preposición o reflexivos (la especificación solo lo pide en el prompt).
 - El MCP de Playwright no conectó; no hace falta para esta API sin interfaz.
+
+## 2026-12-09 — Iteración 33 (build T051)
+
+### Cambios
+- `POST /ai/chat`: validador `aiChatSchema` (texto 1–300, `previous` opcional con text ≤ 300 y answer ≤ 1500), servicio `src/services/chat.service.ts` y dos funciones de IA como datos en `src/ai/chat.ts` (cuota `chat`, flash-lite primero, caché por modo y texto normalizado solo sin `previous`; explain rechaza más de 120 palabras con `check`). Prompts en `src/ai/prompts/chat.ts` (inglés, ≤ 300 palabras, `maxOutputTokens` 500) y esquemas de salida en `src/ai/schemas/chat.ts`.
+- Contrato: ruta `POST /ai/chat` con `AiChat` (unión por `mode` de `AiChatTranslate` y `AiChatExplain`) y `AiChatWord`; sale de `PENDING_V2_ROUTES`; caso en `tests/support/route-cases.ts`; los tests de contrato cuentan 22 rutas protegidas. Decisión D093.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 594 OK, 0 fallos; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F134–F140 pasan a `true`; F095 probado también sobre la ruta real (`tests/api/ai-chat.test.ts`).
+
+### Notas para la siguiente iteración
+- Queda la otra tarea de P7.

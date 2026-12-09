@@ -5,13 +5,13 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 34,
-  "mode": "build",
+  "iteration": 35,
+  "mode": "eval",
   "model": "opus",
   "task": null,
-  "iterationStartedAt": null,
+  "iterationStartedAt": "2026-12-09T01:53:46.088Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "He terminado T052: el test del contrato ahora lee las rutas directamente de `specs/api-v2.md`. Comprueba que todas las rutas vigentes están en el contrato, que no queda ninguna de las 9 retiradas y que el test de ejemplos ya no se salta ninguna. Además, el escenario traduce «Mañana tengo que llamar al médico.» dos veces, y la segunda respuesta sale de la caché sin llamar a Gemini ni gastar cuota.\nLa suite completa pasa con 596 tests, sin fallos ni tests saltados. También pasan el typecheck, `bun run escenario`, la comprobación del contrato y el smoke. F062 ya cumple y F063 sigue cumpliendo.\nCon esto P7 queda completa; lo siguiente es evaluarla.",
   "head": "112b2531fe60fb8cfe6dc72dcfc05e32fe57b127",
-  "updated": "2026-12-09T01:53:39.502Z"
+  "updated": "2026-12-09T01:53:46.088Z"
 }

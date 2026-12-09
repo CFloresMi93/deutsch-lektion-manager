@@ -16,6 +16,7 @@ import { enrichSchema, lexemeIdParamSchema, searchQuerySchema } from "../validat
 import { overrideAiSchema, overrideSchema } from "../validators/overrides.validator";
 import { statusQuerySchema } from "../validators/status.validator";
 import { aiCollectionSchema, aiJobIdParamSchema } from "../validators/ai.validator";
+import { sentencesQuerySchema } from "../validators/sentences.validator";
 import {
   createUserSchema,
   loginSchema,
@@ -31,6 +32,7 @@ import {
   aiQuotaSchema,
   aiJobSchema,
   aiJobAcceptedSchema,
+  sentenceListSchema,
   collectionRowSchema,
   removedItemSchema,
   collectionSchema,
@@ -400,6 +402,18 @@ export const contractRoutes: ContractRoute[] = [
     responses: {
       200: { description: "Job", schema: successBody(aiJobSchema) },
       404: { description: "Job not found or owned by another user", schema: errorBody(["NOT_FOUND"]) },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "GET",
+    path: "/sentences",
+    summary: "Sentences of the senses of 1-20 collections (each once; every one served adds 1 to its use count) and the senses still lacking sentences (queued again); no AI call",
+    tag: "sentences",
+    auth: true,
+    request: { query: sentencesQuerySchema },
+    responses: {
+      200: { description: "Sentences", schema: successBody(sentenceListSchema) },
       ...internalError,
     },
   }),

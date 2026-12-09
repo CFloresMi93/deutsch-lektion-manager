@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { uuidListQuery } from "./common";
 
 export const createCollectionSchema = z.object({
   name: z.string().min(1).max(255),
@@ -34,11 +35,7 @@ export const ADD_ITEMS_MAX_SENSES = 100;
 
 // GET /collections/items?ids=<uuid>,<uuid>…: 1–50 collection ids, duplicates dropped (order kept)
 export const collectionItemsQuerySchema = z.object({
-  ids: z
-    .string()
-    .transform((value) => value.split(",").map((id) => id.trim()).filter(Boolean))
-    .pipe(z.array(z.uuid()).min(1).max(COLLECTION_ITEMS_MAX_IDS))
-    .transform((ids) => [...new Set(ids)]),
+  ids: uuidListQuery(COLLECTION_ITEMS_MAX_IDS),
 });
 
 // POST /collections/:id/items: 1–100 sense ids, duplicates dropped (order kept)

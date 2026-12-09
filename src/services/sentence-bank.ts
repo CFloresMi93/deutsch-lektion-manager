@@ -1,12 +1,14 @@
 // Database access of the sentence bank (`sentences`, `sentence_senses`,
 // specs/frases.md): counts per sense, the total, the senses to write sentences
-// for (with what the prompt and the validation need) and saving a valid sentence.
-import { count, eq, inArray } from "drizzle-orm";
+// for (with what the prompt and the validation need), saving, serving, replacing
+// and cleaning up sentences.
+import { and, asc, count, eq, exists, gt, inArray, not, sql, type SQL } from "drizzle-orm";
+import { collectionItems } from "../db/models/collections";
 import { lexemes } from "../db/models/lexemes";
 import { senses } from "../db/models/senses";
 import { sentenceSenses, sentences } from "../db/models/sentences";
 import type { SentencePromptSense } from "../ai/prompts/sentences";
-import type { RequestedSense, ValidSentence } from "../ai/validate/sentence";
+import type { RequestedSense, SentenceSlot, ValidSentence } from "../ai/validate/sentence";
 import { db } from "../lib/client";
 import type { LexemeHeader } from "./lexeme.mapper";
 import { toLexemeHeader } from "./lexeme.mapper";
@@ -17,6 +19,16 @@ export interface SentenceRequest {
   senseId: string;
   prompt: SentencePromptSense;
   requested: RequestedSense;
+}
+
+/** A sentence of the bank in the API shape (specs/api-v2.md «Sentence»). */
+export interface StoredSentence extends ValidSentence {
+  id: string;
+}
+
+/** A sentence with how many times it has been served (rotation). */
+export interface ServedSentence extends StoredSentence {
+  servedCount: number;
 }
 
 /** Endings of a declined adjective (schnell -> schnelle, schnellen, schneller...). */
@@ -94,6 +106,85 @@ class SentenceBank {
         },
       ];
     });
+  }
+
+  /** Distinct senses of the given collections, in the order they were added. */
+  async collectionSenseIds(collectionIds: readonly string[]): Promise<string[]> {
+    if (collectionIds.length === 0) return [];
+    const rows = await db
+      .select({ senseId: collectionItems.senseId })
+      .from(collectionItems)
+      .where(inArray(collectionItems.collectionId, [...collectionIds]))
+      .orderBy(asc(collectionItems.addedAt), asc(collectionItems.senseId));
+    return [...new Set(rows.map((row) => row.senseId))];
+  }
+
+  /** Sentences using any of `senseIds` (each once), oldest first, with all their senses. */
+  async findBySenses(senseIds: readonly string[]): Promise<ServedSentence[]> {
+    if (senseIds.length === 0) return [];
+    const uses = exists(
+      db
+        .select({ one: sql`1` })
+        .from(sentenceSenses)
+        .where(and(eq(sentenceSenses.sentenceId, sentences.id), inArray(sentenceSenses.senseId, [...senseIds]))),
+    );
+    return await this.find(uses);
+  }
+
+  /** The given sentences that still exist and were served more than `servedOver` times. */
+  async findServedOver(sentenceIds: readonly string[], servedOver: number): Promise<ServedSentence[]> {
+    if (sentenceIds.length === 0) return [];
+    return await this.find(and(inArray(sentences.id, [...sentenceIds]), gt(sentences.servedCount, servedOver)));
+  }
+
+  private async find(where: SQL | undefined): Promise<ServedSentence[]> {
+    const rows = await db
+      .select({
+        id: sentences.id,
+        de: sentences.de,
+        es: sentences.es,
+        template: sentences.template,
+        accepted: sentences.accepted,
+        slots: sentences.slots,
+        servedCount: sentences.servedCount,
+        senseIds: sql<string[]>`(select array_agg(${sentenceSenses.senseId} order by ${sentenceSenses.senseId}) from ${sentenceSenses} where ${sentenceSenses.sentenceId} = ${sentences.id})`,
+      })
+      .from(sentences)
+      .where(where)
+      .orderBy(asc(sentences.createdAt), asc(sentences.id));
+    return rows.map((row) => ({ ...row, slots: row.slots as SentenceSlot[], senseIds: row.senseIds ?? [] }));
+  }
+
+  /** Adds 1 to `served_count` of each sentence; returns the new counts. */
+  async markServed(sentenceIds: readonly string[]): Promise<Map<string, number>> {
+    if (sentenceIds.length === 0) return new Map();
+    const rows = await db
+      .update(sentences)
+      .set({ servedCount: sql`${sentences.servedCount} + 1` })
+      .where(inArray(sentences.id, [...sentenceIds]))
+      .returning({ id: sentences.id, servedCount: sentences.servedCount });
+    return new Map(rows.map((row) => [row.id, row.servedCount]));
+  }
+
+  /** Deletes a sentence (its sense links go with it). */
+  async remove(sentenceId: string): Promise<void> {
+    await db.delete(sentences).where(eq(sentences.id, sentenceId));
+  }
+
+  /** Deletes the sentences none of whose senses is in a collection; returns how many. */
+  async removeOrphans(): Promise<number> {
+    const inACollection = exists(
+      db
+        .select({ one: sql`1` })
+        .from(sentenceSenses)
+        .innerJoin(collectionItems, eq(collectionItems.senseId, sentenceSenses.senseId))
+        .where(eq(sentenceSenses.sentenceId, sentences.id)),
+    );
+    const removed = await db
+      .delete(sentences)
+      .where(not(inACollection))
+      .returning({ id: sentences.id });
+    return removed.length;
   }
 
   /** Saves a validated sentence and links it to its senses. */

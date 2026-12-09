@@ -338,6 +338,12 @@ export const sentenceSchema = z.strictObject({
   slots: z.array(sentenceSlotSchema),
 });
 
+/** GET /sentences: the sentences of some collections and the senses still being prepared. */
+export const sentenceListSchema = z.strictObject({
+  sentences: z.array(sentenceSchema),
+  preparing: z.array(z.uuid()),
+});
+
 const quotaUsageSchema = z.strictObject({
   used: z.number().int().nonnegative(),
   limit: z.number().int().nonnegative(),
@@ -410,6 +416,7 @@ export const namedSchemas: Record<string, z.ZodType> = {
   RemovedItem: removedItemSchema,
   SentenceSlot: sentenceSlotSchema,
   Sentence: sentenceSchema,
+  SentenceList: sentenceListSchema,
   AiQuota: aiQuotaSchema,
   AiJob: aiJobSchema,
 };

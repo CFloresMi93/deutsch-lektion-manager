@@ -312,6 +312,22 @@ export const ROUTE_CASES: RouteCase[] = [
   },
   {
     method: "GET",
+    path: "/sentences",
+    ok: {
+      status: 200,
+      send: async ({ headers, userId, ids }) => {
+        const col = await createCollection(userId, "Sentences", [ids.get("Arzt")!]);
+        const res = await call("GET", `/sentences?collectionIds=${col.id}`, { headers });
+        // Arzt has no sentences: GET queues its job; let it end before other cases
+        await jobWorker.idle();
+        return res;
+      },
+      check: (b) => expect(b.data.preparing).toHaveLength(1),
+    },
+    badRequest: ({ headers }) => call("GET", "/sentences?collectionIds=not-a-uuid", { headers }),
+  },
+  {
+    method: "GET",
     path: "/collections/items",
     ok: {
       status: 200,

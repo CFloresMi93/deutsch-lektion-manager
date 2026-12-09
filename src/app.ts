@@ -9,6 +9,7 @@ import statusRouter from "./routers/status.router";
 import wordsRouter from "./routers/words.router";
 import lexemesRouter from "./routers/lexemes.router";
 import aiRouter from "./routers/ai.router";
+import sentencesRouter from "./routers/sentences.router";
 
 export const app = new Hono();
 
@@ -41,6 +42,7 @@ app.route("/collections", collectionsRouter);
 app.route("/words", wordsRouter);
 app.route("/lexemes", lexemesRouter);
 app.route("/ai", aiRouter);
+app.route("/sentences", sentencesRouter);
 
 app.notFound((c) => c.json({ message: "Route not found" }, HTTP_STATUS.NOT_FOUND));
 

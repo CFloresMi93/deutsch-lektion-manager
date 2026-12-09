@@ -616,3 +616,19 @@
 ### Notas para la siguiente iteración
 - `GET /sentences` puede reencolar los de `preparing` con `enqueueSentences()` (ya filtra los que están en cola). Las sustituciones (rotación) deben saltarse `generationStopped()`.
 - Respuestas falsas de frases: `tests/support/sentence-ai.ts` (`sentencesAnswer`, `validSentence`, `sentenceCalls`).
+
+## 2026-12-09 — Iteración 29 (build T048)
+
+### Cambios
+- `GET /sentences?collectionIds=` (1–20): router, controlador, validador (`uuidListQuery` compartido con `GET /collections/items` en `src/validators/common.ts`) y servicio `src/services/sentences.service.ts`. Devuelve las frases de los sentidos de esas colecciones una sola vez, suma 1 a `served_count`, calcula `preparing` y, en la misma transacción, reencola los que faltan (`enqueueSentences`) y las frases con más de 200 usos (`enqueueRotation`). Sin IA ni cuota. Contrato: `SentenceList` y la ruta; `GET /sentences` sale de `PENDING_V2_ROUTES`.
+- Rotación: trabajo `sentence-rotation` en `src/services/sentences-job.ts` (validación compartida con `sentences` en `acceptGenerated`); la nueva se guarda y la vieja se borra solo si la nueva valida, también cerca del límite de la BD.
+- Limpieza: gancho de mantenimiento `orphanSentences` (`sentenceBank.removeOrphans()`), registrado al cargar `sentences.service.ts`.
+- Decisiones D090 y D091.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 553 OK, 4 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F124, F126, F128 y F129 pasan a `true` (`tests/api/sentences.test.ts`).
+
+### Notas para la siguiente iteración
+- Tests que necesiten ver un trabajo aún en cola: `holdWorker()` en `tests/api/sentences.test.ts` (espía `jobWorker.wake` y lo suelta después).
+- El escenario (AC-FRASES-11) puede leer `GET /sentences` tras `jobWorker.idle()`.

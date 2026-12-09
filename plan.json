@@ -1182,7 +1182,7 @@
     },
     {
       "id": "T048",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T047"
       ],
@@ -1192,7 +1192,7 @@
         "F128",
         "F129"
       ],
-      "result": "",
+      "result": "tests/api/sentences.test.ts (9): GET /sentences sin repetir con la forma de sentences.json y served_count +1 por lectura, sin IA; frases rotas descartadas → sentido en preparing y reencolado una vez; frase con 201 usos sustituida sin cambiar el número (también cerca del límite de la BD) y conservada si la nueva no valida; mantenimiento borra solo las frases de sentidos fuera de toda colección. Typecheck OK, 553 tests OK, contrato al día, smoke y escenario OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P6",
@@ -1830,6 +1830,18 @@
       "date": "2026-12-09",
       "task": "T047",
       "text": "Frases generadas: senseIds solo puede nombrar sentidos del lote (la IA no conoce otros ids); una frase que dejaría algún sentido por encima de 6 se descarta; se guardan como mucho las que le faltan al sentido pedido. Techos leídos de sentenceLimits (src/services/sentences-job.ts) para poder bajarlos en tests. Para adjetivos, «aparece en de» acepta lema, comparativo y superlativo con terminaciones de declinación; adverbios, expresiones y otros solo el lema tal cual. La salida de Gemini usa huecos planos con campos anulables (sin uniones) y toSlot deja solo los campos de su tipo antes de validar."
+    },
+    {
+      "id": "D090",
+      "date": "2026-12-09",
+      "task": "T048",
+      "text": "Rotación como trabajo aparte `sentence-rotation` (payload `sentenceIds`, lotes de 10) en `src/services/sentences-job.ts`, con el mismo prompt y la misma validación que `sentences`; no aplica los techos de crecimiento (MAX_SENTENCES, base de datos cerca del límite). Como no se guarda para qué sentido se pidió cada frase, la sustituta se pide para el sentido de la frase vieja con menos frases. Nueva y vieja se cambian en una transacción solo si la nueva valida."
+    },
+    {
+      "id": "D091",
+      "date": "2026-12-09",
+      "task": "T048",
+      "text": "Limpieza `orphanSentences`: borra las frases en las que ninguno de sus sentidos está en alguna colección (una frase compartida con un sentido que sigue en una colección se conserva). `GET /sentences` deja leer colecciones de cualquier usuario (como `GET /collections/items`) e ignora ids inexistentes; `senseIds` de cada frase sale ordenado por id."
     }
   ],
   "pending": [

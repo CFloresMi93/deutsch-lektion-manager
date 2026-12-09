@@ -1005,7 +1005,7 @@
   },
   {
     "id": "F124",
-    "passes": false,
+    "passes": true,
     "spec": "frases.md#AC-FRASES-02",
     "phase": "P6",
     "description": "Una frase cuya plantilla rellenada no da de, o sin hueco para el verbo pedido, se descarta; su sentido sale en preparing de GET /sentences y se vuelve a encolar.",
@@ -1021,7 +1021,7 @@
   },
   {
     "id": "F126",
-    "passes": false,
+    "passes": true,
     "spec": "frases.md#AC-FRASES-04",
     "phase": "P6",
     "description": "GET /sentences?collectionIds= devuelve las frases de los sentidos de esas colecciones sin repetir, con la forma de sentences.json, y suma 1 a served_count de cada una.",
@@ -1037,7 +1037,7 @@
   },
   {
     "id": "F128",
-    "passes": false,
+    "passes": true,
     "spec": "frases.md#AC-FRASES-06",
     "phase": "P6",
     "description": "Una frase con served_count por encima de 200 se sustituye por una nueva del mismo sentido sin cambiar el número de frases; si la nueva no valida, la vieja se queda.",
@@ -1045,7 +1045,7 @@
   },
   {
     "id": "F129",
-    "passes": false,
+    "passes": true,
     "spec": "frases.md#AC-FRASES-07",
     "phase": "P6",
     "description": "El mantenimiento borra las frases de un sentido quitado de todas las colecciones y conserva las de los que siguen en alguna.",

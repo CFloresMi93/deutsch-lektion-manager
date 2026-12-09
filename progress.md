@@ -658,3 +658,14 @@
 
 ### Notas para la siguiente iteración
 - P6 queda completa (5/5 tareas).
+
+## 2026-12-09 — Iteración 32 (eval P6)
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 569 OK, 3 saltados, 0 fallos; `bun run contract --check` y `seed:closed-classes --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- Sondeo HTTP propio sobre la app en memoria (26 sentidos → 3 llamadas y 78 frases; lectura sin repetir y `served_count` +1; review igual/nueva/404/400; limpieza tras quitar un sentido y tras borrar la colección): todo correcto.
+- F123–F133 siguen en `true`; sin tareas nuevas. Informe: `docs/progreso/P6-20261209-0238/README.md`.
+
+### Notas para la siguiente iteración
+- Observación menor sin tarea: la validación de frases no exige hueco `P`/`R` para verbos con preposición o reflexivos (la especificación solo lo pide en el prompt).
+- El MCP de Playwright no conectó; no hace falta para esta API sin interfaz.

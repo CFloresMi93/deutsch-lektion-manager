@@ -1,0 +1,18 @@
+PROBE keys 26 mit,zu,auf,für,Arzt,Bank.banco,Bank.entidad,Leute,Bus,Zug,Haus,Milch,Bahn,Bahnhof,Autobahn,fahren.ir,fahren.conducir,anrufen,warten,verlassen.abandonar,verlassen.confiar,sein,krank,schnell,weil,heute
+PROBE add 200 Items added
+PROBE sentence calls 3
+PROBE GET 200 sentences 78 unique 78 preparing 0
+PROBE preparing keys 
+PROBE sample keys id,de,es,template,accepted,slots,senseIds
+PROBE GET dup ids 200 78 preparing 0 calls 3
+PROBE served [{"mn":2,"mx":2}]
+PROBE review same 200 {"message":"Review","data":{"correct":true,"explanation":"Correcta: coincide con una respuesta aceptada.","added":false,"cached":false}}
+PROBE review blank 400 {"success":false,"error":…}}
+PROBE review new 200 {"correct":true,"explanation":"Correcta: mismo significado.","added":true,"cached":false} calls 1
+PROBE review again other user 200 {"correct":true,"explanation":"Correcta: coincide con una respuesta aceptada.","added":false,"cached":false} calls 1
+PROBE quota a {"available":true,"resetsAt":"2026-12-09T08:00:00.000Z","functions":{"chat":{"used":0,"limit":100},"collections":{"used":0,"limit":50},"rework":{"used":1,"limit":50}}}
+PROBE review 404 404 NOT_FOUND
+PROBE delete items 200 Item removed
+PROBE maintenance {"aiUsage":0,"aiJobs":0,"aiCache":0,"orphanSentences":3} before 78 after 75
+PROBE GET after 75 with Bus 0
+PROBE after deleting collection 0

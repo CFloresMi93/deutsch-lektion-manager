@@ -1,0 +1,72 @@
+const R = "/home/carlos/proyectos/deutsch-lektion-manager";
+const { call } = await import(`${R}/scripts/support/offline-app.ts`);
+const { createUser } = await import(`${R}/tests/support/auth.ts`);
+const { seedLexemes } = await import(`${R}/tests/support/seed.ts`);
+const { fakeGemini } = await import(`${R}/tests/support/fake-gemini.ts`);
+const { SEED_LEXEMES } = await import(`${R}/tests/fixtures/lexemes.ts`);
+const { sentencesAnswer, sentenceCalls } = await import(`${R}/tests/support/sentence-ai.ts`);
+const { jobWorker } = await import(`${R}/src/ai/jobs/worker.ts`);
+const { maintenance } = await import(`${R}/src/ai/maintenance.ts`);
+const { db } = await import(`${R}/src/lib/client.ts`);
+const { sql } = await import("drizzle-orm");
+const log = (...a: any[]) => console.log("PROBE", ...a);
+
+const ids = (await seedLexemes(SEED_LEXEMES)).senseIds as Map<string, string>;
+const users: any = {};
+for (const n of ["a", "b"]) {
+  const u = await createUser(n, `${n}@p.local`);
+  const r = await call("POST", "/users/login", { body: { email: u.email, password: u.password } });
+  users[n] = { "x-api-key": r.body.data.apiKey.key };
+}
+fakeGemini.respondWith(sentencesAnswer);
+const c = await call("POST", "/collections", { headers: users.a, body: { name: "Probe", description: "Probe desc" } });
+if (c.status !== 201) { console.log("PROBE create", c.status, JSON.stringify(c.body)); process.exit(1); }
+const cid = c.body.data.collection.id;
+const keys = [...ids.keys()];
+log("keys", keys.length, keys.join(","));
+const add = await call("POST", `/collections/${cid}/items`, { headers: users.a, body: { senseIds: [...ids.values()] } });
+log("add", add.status, add.body?.message);
+await jobWorker.idle();
+log("sentence calls", sentenceCalls().length);
+let g = await call("GET", `/sentences?collectionIds=${cid}`, { headers: users.b });
+const s = g.body.data.sentences;
+log("GET", g.status, "sentences", s.length, "unique", new Set(s.map((x: any) => x.id)).size, "preparing", g.body.data.preparing.length);
+const prepNames = g.body.data.preparing.map((p: string) => keys.find((k) => ids.get(k) === p));
+log("preparing keys", prepNames.join(","));
+log("sample keys", Object.keys(s[0]).join(","));
+await jobWorker.idle();
+g = await call("GET", `/sentences?collectionIds=${cid},${cid}`, { headers: users.b });
+log("GET dup ids", g.status, g.body.data.sentences.length, "preparing", g.body.data.preparing.length, "calls", sentenceCalls().length);
+const r1: any = await db.execute(sql`select min(served_count) mn, max(served_count) mx from sentences`);
+log("served", JSON.stringify(r1.rows));
+// review
+const t = s[0];
+let rv = await call("POST", "/ai/review", { headers: users.a, body: { sentenceId: t.id, answer: "  " + t.de.toUpperCase().replace(/\.$/, "") } });
+log("review same", rv.status, JSON.stringify(rv.body));
+rv = await call("POST", "/ai/review", { headers: users.a, body: { sentenceId: t.id, answer: "   " } });
+log("review blank", rv.status, JSON.stringify(rv.body));
+fakeGemini.reset();
+fakeGemini.respondWith({ correct: true, explanation: "Correcta: mismo significado." });
+rv = await call("POST", "/ai/review", { headers: users.a, body: { sentenceId: t.id, answer: "Heute ich Bus sehe gern" } });
+log("review new", rv.status, JSON.stringify(rv.body.data), "calls", fakeGemini.calls.length);
+rv = await call("POST", "/ai/review", { headers: users.b, body: { sentenceId: t.id, answer: "heute ich bus sehe gern." } });
+log("review again other user", rv.status, JSON.stringify(rv.body.data), "calls", fakeGemini.calls.length);
+const q = await call("GET", "/ai/quota", { headers: users.a });
+log("quota a", JSON.stringify(q.body.data).slice(0, 300));
+rv = await call("POST", "/ai/review", { headers: users.a, body: { sentenceId: "00000000-0000-4000-8000-000000000000", answer: "x" } });
+log("review 404", rv.status, rv.body.code);
+// remove one sense, maintenance
+const busId = ids.get("Bus")!;
+const del = await call("DELETE", `/collections/${cid}/items/${busId}`, { headers: users.a });
+log("delete items", del.status, del.body?.message);
+const before: any = await db.execute(sql`select count(*)::int n from sentences`);
+const sum = await maintenance.run();
+const after: any = await db.execute(sql`select count(*)::int n from sentences`);
+log("maintenance", JSON.stringify(sum), "before", before.rows[0].n, "after", after.rows[0].n);
+g = await call("GET", `/sentences?collectionIds=${cid}`, { headers: users.a });
+log("GET after", g.body.data.sentences.length, "with Bus", g.body.data.sentences.filter((x: any) => x.senseIds.includes(busId)).length);
+await call("DELETE", `/collections/${cid}`, { headers: users.a });
+await maintenance.run();
+const fin: any = await db.execute(sql`select count(*)::int n from sentences`);
+log("after deleting collection", fin.rows[0].n);
+process.exit(0);

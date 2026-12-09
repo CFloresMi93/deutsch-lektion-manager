@@ -8,14 +8,10 @@
   "iteration": 1,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T053",
-    "title": "Contrato: ejemplos de las rutas v1 que siguen igual",
-    "phase": "P7"
-  },
-  "iterationStartedAt": "2026-12-09T19:30:56.501Z",
-  "lastStatus": null,
-  "lastSummary": "",
-  "head": "28d294d85de9bf24c03b2ad2aa1b3942cc44e032",
-  "updated": "2026-12-09T19:30:56.501Z"
+  "task": null,
+  "iterationStartedAt": null,
+  "lastStatus": "TASK_DONE",
+  "lastSummary": "- La suite completa pasa: 607 tests y 0 fallos. Typecheck, `contract --check`, smoke y escenario también salen bien.\n- El test nuevo comprueba que los 8 ejemplos v1 existen, que sus rutas están en el contrato y que ninguna es retirada. Las retiradas siguen siendo 9.\n- F062 vuelve a `true` y el commit está subido a `dev`. Siguen abiertos N008–N012, esperando tu respuesta.",
+  "head": "3723af0914f617f7c82e98d06e90e76960130634",
+  "updated": "2026-12-09T19:33:18.910Z"
 }

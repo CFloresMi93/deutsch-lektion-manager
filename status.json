@@ -5,13 +5,13 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 25,
-  "mode": "build",
+  "iteration": 26,
+  "mode": "eval",
   "model": "opus",
   "task": null,
-  "iterationStartedAt": null,
+  "iterationStartedAt": "2026-12-09T00:57:38.695Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "T045 está hecha. He añadido al escenario automático tres pasos de la fase P5: pedir la colección «ir al médico» de 10 palabras con el Gemini falso, consultar el trabajo hasta que termina y leer la colección con `GET /collections/:id`.\nEl escenario sale con ESCENARIO OK y los tres pasos nuevos en OK. El typecheck pasa, los tests dan 502 OK y 5 saltados, el contrato está al día y el smoke da OK. F122 pasa a `true`.\nYa están hechas las tres tareas de P5; lo siguiente es su evaluación.",
   "head": "e5da1d0c2a44a3e5075d52f5ba3a9b3f71b01aea",
-  "updated": "2026-12-09T00:57:32.914Z"
+  "updated": "2026-12-09T00:57:38.695Z"
 }

@@ -8,14 +8,10 @@
   "iteration": 29,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T048",
-    "title": "GET /sentences, rotación y limpieza",
-    "phase": "P6"
-  },
-  "iterationStartedAt": "2026-12-09T01:19:10.754Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "- **Cambio en tests existentes:** añadir sentidos ahora también llama a la IA en segundo plano, así que los tests de colecciones con IA y el escenario cuentan solo las llamadas de colecciones.\n- **Limitación:** en adverbios, expresiones y «otros», la frase solo se acepta si lleva el lema tal cual. Una expresión como «Bescheid sagen» escrita separada se descarta y el sentido queda pendiente. Está apuntado en las decisiones del plan.\nLos tests de AC-FRASES-01 y 05 pasan y F123 y F127 quedan en `true`. Lo siguiente es `GET /sentences`, que volverá a encolar los sentidos pendientes.",
-  "head": "904639546b88ce3836f5f1935824a406116fe527",
-  "updated": "2026-12-09T01:19:10.754Z"
+  "lastSummary": "- **Limpieza**: si una frase comparte un sentido que sigue en alguna colección, se conserva.\n- **Dos decisiones (D090 y D091 en `plan.json`)**: como no se guarda para qué sentido se pidió cada frase, la sustituta se pide para el sentido de la frase vieja que tenga menos frases. Y cualquier usuario puede leer las frases de colecciones ajenas, igual que en `GET /collections/items`.\n**Pruebas**: el typecheck y los 553 tests pasan (4 saltados, 9 nuevos), el contrato está al día, el smoke y el escenario dan OK, y F124, F126, F128 y F129 pasan a `true`. Lo siguiente en P6 es `POST /ai/review` (T049).",
+  "head": "b5cccb7b6c1fa21bc0c638d01999900587474a7e",
+  "updated": "2026-12-09T01:27:31.510Z"
 }

@@ -8,14 +8,10 @@
   "iteration": 31,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T050",
-    "title": "Escenario: banco de frases",
-    "phase": "P6"
-  },
-  "iterationStartedAt": "2026-12-09T01:35:16.398Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "He hecho `POST /ai/review` (T049). Si la respuesta coincide con una aceptada, contesta sin IA ni cuota. Si no, mira primero la caché global; si no está, gasta una unidad de `rework` y pregunta a la IA, probando primero los modelos flash-lite. Una respuesta correcta se añade a `accepted` si hay menos de 4. Si la frase no existe da 404; con la cuota agotada, 429; con el freno global, 503.\nResultado: typecheck limpio, 569 tests en verde (3 saltados), contrato al día y smoke y escenario OK. F130, F131 y F132 pasan a verdaderas y la decisión está en D092.\nSiguiente: la tarea que queda de P6.",
-  "head": "236806ca5de986f5324755526cf84fa98eb87e3d",
-  "updated": "2026-12-09T01:35:16.398Z"
+  "lastSummary": "Añadí al escenario automático tres pasos nuevos para el banco de frases: crea una colección con Bus, warten y Zug, espera a que termine el trabajo de frases y lee `GET /sentences`.\n`bun run escenario` imprime OK en los tres pasos y sale con 0: hay 3 frases por sentido, ninguno queda pendiente de preparar, el trabajo de frases hace una sola llamada al Gemini falso y `GET /sentences` no hace ninguna. También pasan el typecheck, la batería completa (569 tests correctos, 3 saltados), la comprobación del contrato y la de arranque. F133 pasa a cumplido y el cambio ya está subido a `dev`.\nEn el log salen avisos de trabajos de frases fallidos. Los lanzan los pasos anteriores, porque en ese momento el Gemini falso tiene otra respuesta preparada, y no afectan al resultado. Con esto la fase P6 queda completa (5 de 5 tareas).",
+  "head": "476d47d85ee3712ea0d31219f8fb4f22b3f7b007",
+  "updated": "2026-12-09T01:38:08.257Z"
 }

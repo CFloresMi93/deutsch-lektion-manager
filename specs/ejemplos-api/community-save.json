@@ -1,0 +1,17 @@
+{
+  "route": "POST /collections/:id/save",
+  "status": 200,
+  "body": {
+    "message": "Collection saved",
+    "data": {
+      "id": "29a3a11f-9da2-5325-ab93-07e435beb6e8",
+      "name": "En la Oficina",
+      "description": "Vocabulario de trabajo",
+      "userId": "4e0777a9-70ae-5907-ba18-623dfe8b475c",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "wordCount": 12,
+      "owner": false,
+      "authorName": "Ana"
+    }
+  }
+}

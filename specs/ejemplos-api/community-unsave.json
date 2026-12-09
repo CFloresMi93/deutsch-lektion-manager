@@ -1,0 +1,11 @@
+{
+  "route": "DELETE /collections/:id/save",
+  "status": 200,
+  "body": {
+    "message": "Collection removed",
+    "data": {
+      "collectionId": "29a3a11f-9da2-5325-ab93-07e435beb6e8",
+      "userId": "7414c7e9-cf9c-5687-813c-5527e1df0657"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "route": "POST /users/pow/challenge",
+  "status": 200,
+  "body": {
+    "message": "Challenge created",
+    "data": {
+      "nonce": "a3f1c9e27b4d",
+      "difficulty": 5
+    }
+  }
+}

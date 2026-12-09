@@ -1,0 +1,20 @@
+{
+  "route": "POST /users/login",
+  "status": 200,
+  "body": {
+    "message": "User logged in successfully",
+    "data": {
+      "user": {
+        "id": "7414c7e9-cf9c-5687-813c-5527e1df0657",
+        "name": "Carlos",
+        "email": "carlos@example.com",
+        "createdAt": "2026-11-30T10:00:00.000Z",
+        "updatedAt": "2026-11-30T10:00:00.000Z"
+      },
+      "apiKey": {
+        "key": "3f9c2a7e5b1d4c8a9e6f0b2d7a1c5e8f3b9d6a2c7e1f4b8d",
+        "expiresAt": "2027-03-09T10:00:00.000Z"
+      }
+    }
+  }
+}

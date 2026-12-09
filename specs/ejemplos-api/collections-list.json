@@ -1,0 +1,29 @@
+{
+  "route": "GET /collections",
+  "status": 200,
+  "body": {
+    "message": "Collections found",
+    "data": [
+      {
+        "id": "7d468d75-c7ea-55c1-b5f3-01d2243b2dfe",
+        "name": "Ir al médico",
+        "description": "Vocabulario para una visita al médico",
+        "userId": "7414c7e9-cf9c-5687-813c-5527e1df0657",
+        "createdAt": "2026-12-08T09:00:00.000Z",
+        "wordCount": 8,
+        "owner": true,
+        "authorName": "Carlos"
+      },
+      {
+        "id": "29a3a11f-9da2-5325-ab93-07e435beb6e8",
+        "name": "En la Oficina",
+        "description": "Vocabulario de trabajo",
+        "userId": "4e0777a9-70ae-5907-ba18-623dfe8b475c",
+        "createdAt": "2026-12-01T09:00:00.000Z",
+        "wordCount": 12,
+        "owner": false,
+        "authorName": "Ana"
+      }
+    ]
+  }
+}

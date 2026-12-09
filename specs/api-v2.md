@@ -163,5 +163,8 @@ Sustituye a las rutas de palabras y de contenido de colecciones de la v1. Usuari
 ### Rutas retiradas de la v1
 `POST /collections/:id/words`, `DELETE /collections/erase-word`, `GET /collections/search`, `GET /words/by-collections`, `GET /words/by-ids`, `GET /words/exact`, `POST /words`, `POST /words/raw` y `POST /ai/enrich-word`: responden 404.
 
+## Rutas de la v1 que siguen igual
+Su forma no cambia, pero también tienen ejemplo compartido para que los dos repos la comprueben: `users-login.json` (`{ user: { id, name, email, createdAt, updatedAt }, apiKey: { key, expiresAt } }` dentro de `data`), `users-register.json` (igual, 201), `users-pow-challenge.json` (`{ nonce, difficulty }`), `collections-list.json` (array de `Collection`), `collection-delete.json` (la colección borrada sin `wordCount`, `owner` ni `authorName`), `community.json` (`{ items: [{ id, name, description, createdAt, wordCount, authorName, saved }], total }`), `community-save.json` (`Collection`) y `community-unsave.json` (`{ collectionId, userId }`). Como en todas las rutas, el contenido va dentro de `data`.
+
 ## Ejemplos compartidos
 `specs/ejemplos-api/*.json`, cada uno `{ "route": "MÉTODO /ruta", "status": número, "body": {...} }` con el cuerpo completo de la respuesta (envoltorio incluido). Los dos repos tienen los mismos archivos.

@@ -1,0 +1,21 @@
+{
+  "route": "GET /collections/community",
+  "status": 200,
+  "body": {
+    "message": "Community collections",
+    "data": {
+      "items": [
+        {
+          "id": "29a3a11f-9da2-5325-ab93-07e435beb6e8",
+          "name": "En la Oficina",
+          "description": "Vocabulario de trabajo",
+          "createdAt": "2026-12-01T09:00:00.000Z",
+          "wordCount": 12,
+          "authorName": "Ana",
+          "saved": false
+        }
+      ],
+      "total": 1
+    }
+  }
+}

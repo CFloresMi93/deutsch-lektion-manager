@@ -707,3 +707,22 @@
 ### Notas para la siguiente iteración
 - Observación menor sin tarea: las respuestas de caché devuelven las claves en otro orden (jsonb); no afecta al contrato.
 - El MCP de Playwright no conectó; no hace falta para esta API sin interfaz.
+
+## 2026-12-09 — Iteración 36 (plan)
+
+### Cambios en las specs
+- `specs/api-v2.md` (commit d55bf5e): `POST /collections` (201) y `PATCH /collections/:id` (200) responden con la forma del detalle `{ collection, items }`; ejemplos nuevos `collection-create.json` y `collection-update.json`. No hay criterios nuevos ni cambiados: lo cubren AC-CONTRATO-09/10 (F-ya existentes, en `true`).
+- El código ya lo hacía desde T031 (D039): el contrato declara `CollectionDetail` en las dos rutas y los mensajes coinciden con los ejemplos.
+
+### Verificación
+- `env -u DATABASE_URL bun test` → 598 OK, 0 fallos (los dos ejemplos nuevos validan contra el contrato y los tests de API de esas rutas comparan claves con ellos); `bun run typecheck` → 0.
+
+### FEEDBACK.md
+- Vacío; nada que procesar.
+
+### Plan
+- Sin tareas ni features nuevas: 52 tareas hechas, 0 pendientes, 140 features en `true`.
+- Siguen abiertos N008–N012 (esperan a Carlos).
+
+### Needs Carlos
+- Los mismos de antes: N008 (mensajes de authGuard en español), N009–N011 (lecturas elegidas de las specs) y N012 (código 404 de las rutas de items).

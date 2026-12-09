@@ -5,13 +5,13 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-08T21:08:33.598Z",
-  "iteration": 31,
-  "mode": "build",
+  "iteration": 32,
+  "mode": "eval",
   "model": "opus",
   "task": null,
-  "iterationStartedAt": null,
+  "iterationStartedAt": "2026-12-09T01:38:14.905Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "Añadí al escenario automático tres pasos nuevos para el banco de frases: crea una colección con Bus, warten y Zug, espera a que termine el trabajo de frases y lee `GET /sentences`.\n`bun run escenario` imprime OK en los tres pasos y sale con 0: hay 3 frases por sentido, ninguno queda pendiente de preparar, el trabajo de frases hace una sola llamada al Gemini falso y `GET /sentences` no hace ninguna. También pasan el typecheck, la batería completa (569 tests correctos, 3 saltados), la comprobación del contrato y la de arranque. F133 pasa a cumplido y el cambio ya está subido a `dev`.\nEn el log salen avisos de trabajos de frases fallidos. Los lanzan los pasos anteriores, porque en ese momento el Gemini falso tiene otra respuesta preparada, y no afectan al resultado. Con esto la fase P6 queda completa (5 de 5 tareas).",
   "head": "476d47d85ee3712ea0d31219f8fb4f22b3f7b007",
-  "updated": "2026-12-09T01:38:08.257Z"
+  "updated": "2026-12-09T01:38:14.905Z"
 }

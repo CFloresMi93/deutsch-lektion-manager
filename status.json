@@ -3,7 +3,7 @@
   "repo": "deutsch-lektion-manager",
   "branch": "dev",
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
-  "state": "running",
+  "state": "stopped",
   "loopStartedAt": "2026-12-09T19:27:04.212Z",
   "iteration": 1,
   "mode": "plan",
@@ -13,5 +13,6 @@
   "lastStatus": "PLAN_READY",
   "lastSummary": "Ya está el plan al día con el último cambio de specs: los ocho ejemplos compartidos de las rutas v1 que siguen igual (login, registro, comunidad…). Commit hecho y subido a `dev`.\nLa suite da 605 tests OK y 1 fallo. El test de contrato exige que la ruta de cada ejemplo aparezca en la sección «Rutas» de `specs/api-v2.md`, y `POST /users/login` no está ahí. Los ocho ejemplos nuevos sí encajan con el contrato y con los tests de sus rutas.\nHe vuelto a poner F062 en `false` y he añadido la tarea T053 en P7 para que ese test lea también la sección nueva (decisión D094). Siguen abiertos N008–N012, que esperan tu respuesta.",
   "head": "28d294d85de9bf24c03b2ad2aa1b3942cc44e032",
-  "updated": "2026-12-09T19:29:17.536Z"
+  "updated": "2026-12-09T19:29:19.788Z",
+  "reason": "Vuelta plan terminada (PLAN_READY)."
 }

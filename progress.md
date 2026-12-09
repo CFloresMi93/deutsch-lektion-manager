@@ -696,3 +696,14 @@
 
 ### Notas para la siguiente iteración
 - P7 queda completa (2/2 tareas); toca evaluarla.
+
+## 2026-12-09 — Iteración 35 (eval P7)
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 596 OK, 0 fallos; `bun run contract --check` y `seed:closed-classes --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- Sondeo HTTP propio de `POST /ai/chat` (translate, explain, caché con mayúsculas/espacios/signo final, previous sin caché, 400 de límites, 401, 502 con cuota intacta, 503 con freno y caché que sigue sirviendo): todo correcto.
+- F134–F140 siguen en `true`; sin tareas nuevas. Informe: `docs/progreso/P7-20261209-0253/README.md`.
+
+### Notas para la siguiente iteración
+- Observación menor sin tarea: las respuestas de caché devuelven las claves en otro orden (jsonb); no afecta al contrato.
+- El MCP de Playwright no conectó; no hace falta para esta API sin interfaz.

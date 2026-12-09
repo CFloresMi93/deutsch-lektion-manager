@@ -873,3 +873,13 @@
 
 ### Notas para la siguiente iteración
 - P5 tiene sus 3 tareas hechas: toca la evaluación de P5.
+
+## 2026-12-09 — Iteración 26 (evaluación P5)
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 502 OK, 5 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- Pruebas propias por HTTP (app en memoria): validaciones 400, 401, 404 de otro usuario, size 20 (26 entradas pedidas), todo ya en colecciones → NO_VALID_WORDS con la unidad devuelta, título largo recortado, respuesta rota → AI_FAILED, cuota correcta.
+- Las 10 features de P5 siguen en `true`. Informe en `docs/progreso/P5-20261209-0159/README.md`. Resultado: aprobada.
+
+### Notas para la siguiente iteración
+- Detalle menor sin tarea: un trabajo cuyo último intento se cae con el servicio se marca `failed` (worker, `attempts > JOB_MAX_ATTEMPTS`) sin devolver la unidad de `collections`.

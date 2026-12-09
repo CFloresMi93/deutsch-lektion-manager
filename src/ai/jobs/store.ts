@@ -75,6 +75,14 @@ class AiJobsStore {
       .where(isClaimedRun(run));
   }
 
+  /**
+   * Stores a handler's result before the job ends, so a handler can record its
+   * effect in the same transaction that makes it (idempotent reruns).
+   */
+  async saveResult(id: string, result: unknown, now: Date): Promise<void> {
+    await db.update(aiJobs).set({ result, updatedAt: now }).where(eq(aiJobs.id, id));
+  }
+
   /** Back to the queue after a failed attempt. */
   async retry(run: ClaimedRun, error: string, runAfter: Date, now: Date): Promise<void> {
     await db

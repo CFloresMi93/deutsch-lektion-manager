@@ -925,7 +925,7 @@
   },
   {
     "id": "F114",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia.md#AC-COLIA-02",
     "phase": "P5",
     "description": "Con 13 entradas válidas del Gemini falso, el trabajo termina done y crea una colección con título y descripción de la IA y exactamente 10 sentidos; GET /ai/jobs/:id devuelve su collectionId.",
@@ -933,7 +933,7 @@
   },
   {
     "id": "F115",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia.md#AC-COLIA-03",
     "phase": "P5",
     "description": "Si 4 de 13 entradas no pasan la validación se descartan y la colección tiene 9 sentidos, con una sola llamada a la IA.",
@@ -941,7 +941,7 @@
   },
   {
     "id": "F116",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia.md#AC-COLIA-04",
     "phase": "P5",
     "description": "Los sentidos que el usuario ya tenía en otra colección propia no se repiten en la nueva.",
@@ -949,7 +949,7 @@
   },
   {
     "id": "F117",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia.md#AC-COLIA-05",
     "phase": "P5",
     "description": "Un lexema que ya existía se reutiliza (mismo id) y no se duplica.",
@@ -957,7 +957,7 @@
   },
   {
     "id": "F118",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia.md#AC-COLIA-06",
     "phase": "P5",
     "description": "Si el trabajo se ejecuta dos veces (servicio dormido tras crear la colección), solo existe una colección.",
@@ -981,7 +981,7 @@
   },
   {
     "id": "F121",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia.md#AC-COLIA-09",
     "phase": "P5",
     "description": "Con text (párrafo alemán de 80 palabras), el prompt contiene el texto y pide lemas; se guardan lemas («gehen», no «ging»).",

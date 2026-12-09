@@ -1,12 +1,14 @@
 // AI requests answered with a background job (specs/colecciones-ia.md):
 // POST /ai/collections accepts the request and GET /ai/jobs/:id reports it.
 import { aiBrakeState } from "../ai/brake";
+import { jobHandlers } from "../ai/jobs/registry";
 import { aiJobsStore, type AiJob } from "../ai/jobs/store";
 import { jobWorker } from "../ai/jobs/worker";
 import { aiQuota } from "../ai/quota";
 import { AI_JOB_ERRORS, type AI_JOB_KINDS } from "../contract/values";
 import { AppError, HTTP_STATUS } from "../lib/appError";
 import type { AiCollectionInput } from "../validators/ai.validator";
+import { runCollectionJob } from "./collection-job";
 
 type AiJobKind = (typeof AI_JOB_KINDS)[number];
 type AiJobError = (typeof AI_JOB_ERRORS)[number];
@@ -69,3 +71,5 @@ class AiJobsService {
 }
 
 export const aiJobsService = new AiJobsService();
+
+jobHandlers.register(COLLECTION_JOB_KIND, runCollectionJob);

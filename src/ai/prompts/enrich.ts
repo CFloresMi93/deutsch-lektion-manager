@@ -49,17 +49,22 @@ export const ENRICH_TRAP_EXAMPLES: readonly TrapExample[] = [
 const renderExamples = (examples: readonly TrapExample[]): string =>
   examples.map(({ input, output }) => `- "${input}" -> ${output}`).join("\n");
 
-export const ENRICH_SYSTEM_INSTRUCTION = `ROLE
-You are a German lexicographer writing a learner dictionary for Spanish speakers. Your answer is validated by code and saved for every user, so exactness matters more than length.
+/** Who the model is; shared by every prompt that writes dictionary entries. */
+export const LEXICOGRAPHER_ROLE = `ROLE
+You are a German lexicographer writing a learner dictionary for Spanish speakers. Your answer is validated by code and saved for every user, so exactness matters more than length.`;
 
-INPUT
+const ENRICH_INPUT = `INPUT
 - The input may be German or Spanish. Always evaluate both readings.
 - German reading: the German word, resolved to its lemma if it is an inflected form (ging -> gehen) or has an obvious typo.
 - Spanish reading: the German words that translate it (perro -> Hund).
 - Never invent German words. If no real German word exists, return "entries": [].
-- An optional context sentence only helps to fix typos and to order the senses; never drop a reading because of it.
+- An optional context sentence only helps to fix typos and to order the senses; never drop a reading because of it.`;
 
-ENTRIES
+/**
+ * How to describe lexemes, senses and grammar (entries, senses, grammar, trap
+ * examples): shared with the collection prompt so both write the same entries.
+ */
+export const LEXEME_RULES = `ENTRIES
 - One entry per lexeme. Describe only open classes in full: noun, verb, adjective, adverb, expression (fixed multi-word expressions) and other (interjections, numerals).
 - If a reading leads to a closed-class word (an article, pronoun, preposition or conjunction), return only its lemma and pos, with null grammar and "senses": []; it is already in the dictionary.
 - Never return a bare verb particle as an entry.
@@ -80,9 +85,11 @@ GRAMMAR
 - Adjective: comparative and superlative both filled (schneller, schnellste) or both null for non-gradable adjectives.
 
 TRAP EXAMPLES (input -> summarized output)
-${renderExamples(ENRICH_TRAP_EXAMPLES)}
+${renderExamples(ENRICH_TRAP_EXAMPLES)}`;
 
-Before the entries, write "analysis": at most 60 words on both readings, the lexemes found and the distinct uses of each one.`;
+const ENRICH_ANALYSIS = `Before the entries, write "analysis": at most 60 words on both readings, the lexemes found and the distinct uses of each one.`;
+
+export const ENRICH_SYSTEM_INSTRUCTION = [LEXICOGRAPHER_ROLE, ENRICH_INPUT, LEXEME_RULES, ENRICH_ANALYSIS].join("\n\n");
 
 const BASE_CONFIG = {
   systemInstruction: ENRICH_SYSTEM_INSTRUCTION,

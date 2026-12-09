@@ -846,3 +846,18 @@
 
 ### Notas para la siguiente iteración
 - Aún no hay handler para el tipo `collection`: el worker marca esos trabajos `failed` (`UNKNOWN_KIND`, publicado como `AI_FAILED`). T044 debe registrarlo con `jobHandlers.register(COLLECTION_JOB_KIND, …)` (payload `CollectionJobPayload`, resultado `{ collectionId }`, ver `ai-jobs.service.ts`).
+
+## 2026-12-09 — Iteración 24 (build T044)
+
+### Cambios
+- Handler del trabajo `collection` (`src/services/collection-job.ts`, registrado en `ai-jobs.service.ts`): una llamada con `collectionAiFunction` (`src/ai/collection.ts`, prompt `src/ai/prompts/collection.ts`, esquema `src/ai/schemas/collection.ts`), validación por entrada sin reintento, `saveMany`, quita los sentidos que el usuario ya tiene en colecciones propias, crea la colección con los `size` primeros (`collectionsService.createWithItems`, que pasa por `addItems` y `onSensesAdded`).
+- Idempotencia: `{ collectionId }` se guarda en `ai_jobs.result` en la misma transacción (`aiJobsStore.saveResult`); al repetirse se devuelve sin IA.
+- `JobFailedError(code)` en el registro: el trabajador marca `failed` al momento (NO_VALID_WORDS, AI_FAILED). Al fallar del todo se devuelve la unidad de `collections`.
+- Prompt de enriquecimiento partido en `LEXICOGRAPHER_ROLE` + `LEXEME_RULES` (texto final idéntico) para compartir reglas. Decisiones D084–D086.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 502 OK, 5 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F114–F118 y F121 pasan a `true` (`tests/api/ai-collection-job.test.ts`).
+
+### Notas para la siguiente iteración
+- `tests/support/collection-ai.ts` tiene respuestas falsas de colección (`collectionAnswer`, `medicalEntries`, `nounEntry`, `verbEntry`); el escenario (AC-COLIA-10) puede usarlas.

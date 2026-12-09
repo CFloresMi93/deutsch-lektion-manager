@@ -8,7 +8,7 @@ import { errorMessage } from "../../lib/utils";
 import { AiUnavailableError } from "../brake";
 import { JOB_MAX_ATTEMPTS, JOB_RETRY_DELAYS_MS } from "../config";
 import { nextQuotaReset } from "../reset-time";
-import { jobHandlers, type JobRegistry } from "./registry";
+import { JobFailedError, jobHandlers, type JobRegistry } from "./registry";
 import { aiJobsStore, type AiJob } from "./store";
 
 /** Timer functions, injectable so tests can move time by hand. */
@@ -124,6 +124,9 @@ export class JobWorker {
       const now = clock.now();
       if (error instanceof AiUnavailableError) {
         await aiJobsStore.defer(job, nextQuotaReset(now), now);
+      } else if (error instanceof JobFailedError) {
+        logger.warn({ jobId: job.id, kind: job.kind, error: error.code }, "Job failed for good");
+        await aiJobsStore.fail(job, error.code, now);
       } else if (job.attempts >= JOB_MAX_ATTEMPTS) {
         logger.warn({ jobId: job.id, kind: job.kind, error: errorMessage(error) }, "Job failed for good");
         await aiJobsStore.fail(job, errorMessage(error), now);

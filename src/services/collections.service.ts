@@ -163,6 +163,26 @@ class CollectionsService {
     });
   }
 
+  /** Which of `senseIds` are already in some collection of the user's own. */
+  async ownedSenseIds(userId: string, senseIds: readonly string[]): Promise<Set<string>> {
+    if (senseIds.length === 0) return new Set();
+    const rows = await db
+      .selectDistinct({ senseId: collectionItems.senseId })
+      .from(collectionItems)
+      .innerJoin(collections, eq(collections.id, collectionItems.collectionId))
+      .where(and(eq(collections.userId, userId), inArray(collectionItems.senseId, [...senseIds])));
+    return new Set(rows.map((row) => row.senseId));
+  }
+
+  /** A new collection of the user with these senses, in order (same rules and hooks as addItems). */
+  async createWithItems(userId: string, data: { name: string; description: string | null }, senseIds: string[]) {
+    return await runInTransaction(async () => {
+      const collection = await this.insert({ userId, ...data });
+      await this.addItems(userId, collection.id, senseIds);
+      return collection.id;
+    });
+  }
+
   /**
    * DELETE /collections/:id/items/:senseId: only the author; a sense that is
    * not in the collection answers 404 NOT_FOUND.

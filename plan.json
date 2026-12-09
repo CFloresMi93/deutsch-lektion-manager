@@ -1092,7 +1092,7 @@
     },
     {
       "id": "T044",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T043",
         "T034"
@@ -1105,7 +1105,7 @@
         "F118",
         "F121"
       ],
-      "result": "",
+      "result": "tests/api/ai-collection-job.test.ts (11 casos): 13 entradas -> colección de 10 con título y descripción de la IA y collectionId en GET /ai/jobs/:id (forma ai-job-done.json); 4 rotas de 13 -> 9 con una sola llamada; NO_VALID_WORDS y AI_FAILED sin colección y con la unidad devuelta; sentidos ya propios fuera; Arzt reutilizado; dos ejecuciones -> una colección; texto de 80 palabras -> gehen. Suite completa 502 OK, typecheck, contrato, smoke y escenario OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P5",
@@ -1794,6 +1794,24 @@
       "date": "2026-12-09",
       "task": "T043",
       "text": "GET /ai/jobs/:id: un trabajo de otro usuario o inexistente responde 404 NOT_FOUND igual. En la forma AiJob, error solo publica los códigos de AI_JOB_ERRORS (p. ej. NO_VALID_WORDS); cualquier error interno (excepciones, UNKNOWN_KIND, lock vencido) sale como AI_FAILED; collectionId sale de result.collectionId."
+    },
+    {
+      "id": "D084",
+      "date": "2026-12-09",
+      "task": "T044",
+      "text": "Trabajo collection idempotente sin columnas nuevas: el handler guarda {collectionId} en ai_jobs.result (aiJobsStore.saveResult) dentro de la misma transacción que crea la colección; si se repite, lo lee y devuelve sin llamar a la IA."
+    },
+    {
+      "id": "D085",
+      "date": "2026-12-09",
+      "task": "T044",
+      "text": "Fallos definitivos de un trabajo: el handler lanza JobFailedError(code) y el trabajador lo marca failed al momento, sin más intentos (NO_VALID_WORDS; dos respuestas de la IA que no encajan en el esquema -> AI_FAILED). Otros errores siguen los 3 intentos normales. Cuando el trabajo acaba fallido se devuelve la unidad de collections reservada por la petición (día = quotaDay(created_at) del trabajo)."
+    },
+    {
+      "id": "D086",
+      "date": "2026-12-09",
+      "task": "T044",
+      "text": "Colección con IA: la IA se llama con runAiFunction (función collections, sin cuota porque la reservó la petición, sin caché). Se descartan las entradas de clases cerradas; de cada entrada solo se usa el primer sentido; si tras quitar los sentidos que el usuario ya tiene no queda ninguno, NO_VALID_WORDS. El título se recorta a 60 y la descripción a 160 caracteres (sin reintento); título vacío -> el tema o «Colección». Las reglas del prompt de enriquecimiento se comparten como LEXEME_RULES (texto del prompt de enriquecimiento sin cambios)."
     }
   ],
   "pending": [

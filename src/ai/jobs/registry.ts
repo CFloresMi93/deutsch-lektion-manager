@@ -1,6 +1,17 @@
 // Job kinds as data (specs/ia-control.md): each kind registers one idempotent
 // handler; adding a kind never touches the worker.
 
+/**
+ * Thrown by a handler to end its job as `failed` right away with `code` as its
+ * error (no further attempts): the outcome is final, retrying cannot change it.
+ */
+export class JobFailedError extends Error {
+  constructor(readonly code: string) {
+    super(code);
+    this.name = "JobFailedError";
+  }
+}
+
 /** What a handler sees of its job. */
 export type JobContext<P = unknown> = {
   id: string;
@@ -13,7 +24,8 @@ export type JobContext<P = unknown> = {
 /**
  * Runs one job and returns its `result` (stored as jsonb). Must be idempotent:
  * running it again after a crash must not duplicate anything. Throwing counts as
- * a failed attempt; `AiUnavailableError` defers the job without spending one.
+ * a failed attempt; `AiUnavailableError` defers the job without spending one and
+ * `JobFailedError` fails it for good.
  */
 export type JobHandler<P = any> = (job: JobContext<P>) => Promise<unknown>;
 

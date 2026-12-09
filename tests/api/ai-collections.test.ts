@@ -13,6 +13,7 @@ import { apiRequest } from "../support/contract-request";
 import { useFreshDatabase } from "../support/pglite-client";
 import { createUserWithApiKey } from "../support/auth";
 import { fakeGemini } from "../support/fake-gemini";
+import { collectionAnswer, medicalEntries } from "../support/collection-ai";
 
 type User = Awaited<ReturnType<typeof createUserWithApiKey>>;
 
@@ -46,6 +47,8 @@ beforeAll(async () => {
 beforeEach(() => {
   clock.now = () => NOW;
   fakeGemini.reset();
+  // Queued jobs run in the shared worker: a valid answer keeps the reserved unit spent
+  fakeGemini.respondWith(collectionAnswer(medicalEntries()));
 });
 
 afterEach(async () => {

@@ -8,7 +8,7 @@ import { clock } from "../../src/lib/clock";
 import { aiBrakeState } from "../../src/ai/brake";
 import { geminiClient } from "../../src/ai/client";
 import { JOB_LOCK_MS } from "../../src/ai/config";
-import { JobRegistry, type JobHandler } from "../../src/ai/jobs/registry";
+import { JobFailedError, JobRegistry, type JobHandler } from "../../src/ai/jobs/registry";
 import { aiJobsStore } from "../../src/ai/jobs/store";
 import { JobWorker, type JobTimers } from "../../src/ai/jobs/worker";
 import { useFreshDatabase } from "../support/pglite-client";
@@ -176,6 +176,19 @@ describe("AC-IA-06: retries", () => {
     expect(timers.pending.size).toBe(0);
     await advance(10 * 60_000);
     expect((await job(id)).attempts).toBe(3);
+  });
+
+  test("a JobFailedError fails the job at once with its code, without retries", async () => {
+    registry.register("final", async () => {
+      throw new JobFailedError("NO_VALID_WORDS");
+    });
+    const id = await worker.enqueue("final", {});
+    await worker.idle();
+    const row = await job(id);
+    expect(row.status).toBe("failed");
+    expect(row.attempts).toBe(1);
+    expect(row.error).toBe("NO_VALID_WORDS");
+    expect(timers.pending.size).toBe(0);
   });
 
   test("an unknown kind fails at once", async () => {

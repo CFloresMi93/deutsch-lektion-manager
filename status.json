@@ -13,5 +13,5 @@
   "lastStatus": "EVAL_PASS",
   "lastSummary": "La fase P5 (crear colección con IA) está aprobada y no hay ningún criterio en fallo. Pasan el typecheck, los tests (502 bien, 5 omitidos), la comprobación del contrato, el smoke y el escenario automático. Además probé por HTTP casos límite (validaciones, 404 de otro usuario, colecciones de 20, título largo, respuesta rota de la IA, cuota) y todos se comportan como dice la especificación.\nQueda un detalle menor que ningún criterio pide, así que no abrí tarea: si el servicio se cae en el último intento de un trabajo, ese trabajo acaba fallido sin devolver la unidad de cuota. El informe está en `docs/progreso/P5-20261209-0159/README.md` y lo siguiente es que el script pase `dev` a `main`.",
   "head": "e5d74c0fb09d51cfd70febac6b66ac1ee0d384fa",
-  "updated": "2026-12-09T01:00:18.308Z"
+  "updated": "2026-12-09T01:00:30.365Z"
 }

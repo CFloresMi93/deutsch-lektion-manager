@@ -8,15 +8,10 @@
   "iteration": 23,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T043",
-    "title": "POST /ai/collections y GET /ai/jobs/:id",
-    "phase": "P5"
-  },
-  "iterationStartedAt": "2026-12-09T00:45:30.253Z",
-  "lastStatus": "EVAL_PASS",
-  "lastSummary": "- **Cuota gastada si falla el guardado:** si la IA responde bien pero luego falla el guardado, la unidad de «rehacer» no se devuelve. Hoy no conozco ninguna forma de provocarlo.\n- **Sentido privado tras quitar la corrección:** si un sentido privado se conserva por estar en una colección, sigue saliendo en tu diccionario aunque la palabra ya no figure como corregida.\nHe subido el informe y la entrada en `progress.md` a `dev` (`test: evaluate P4`). El script pasará `dev` a `main`; la siguiente es P5.",
-  "head": "0be86069bfc860826697483fe90774a0e491db55",
-  "updated": "2026-12-09T00:45:30.253Z",
-  "reason": "Limite de uso; vuelve: 1:40am (Europe/Madrid)"
+  "task": null,
+  "iterationStartedAt": null,
+  "lastStatus": "TASK_DONE",
+  "lastSummary": "He terminado T043. Retomé el trabajo que una iteración anterior dejó a medias sin commit, lo revisé y lo completé: ya funcionan `POST /ai/collections` (responde 202 con `jobId`, 400 si los datos no son válidos, 429 si se agotó la cuota y 503 si la IA está frenada) y `GET /ai/jobs/:id` (devuelve el trabajo; si es de otro usuario, 404).\nTypecheck sin errores, 490 tests correctos, contrato al día, y smoke y escenario OK. F113, F119 y F120 pasan, y el commit está subido a `dev`. Aún no hay código que ejecute los trabajos `collection`, así que de momento terminan como fallidos; ese código es la siguiente tarea, T044.",
+  "head": "8f65671bce15a073bf2c747248c7e67e3e3a62f7",
+  "updated": "2026-12-09T00:47:20.826Z"
 }

@@ -8,14 +8,10 @@
   "iteration": 24,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T044",
-    "title": "Trabajo «collection»: crear la colección con una llamada a la IA",
-    "phase": "P5"
-  },
-  "iterationStartedAt": "2026-12-09T00:47:26.919Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "He terminado T043. Retomé el trabajo que una iteración anterior dejó a medias sin commit, lo revisé y lo completé: ya funcionan `POST /ai/collections` (responde 202 con `jobId`, 400 si los datos no son válidos, 429 si se agotó la cuota y 503 si la IA está frenada) y `GET /ai/jobs/:id` (devuelve el trabajo; si es de otro usuario, 404).\nTypecheck sin errores, 490 tests correctos, contrato al día, y smoke y escenario OK. F113, F119 y F120 pasan, y el commit está subido a `dev`. Aún no hay código que ejecute los trabajos `collection`, así que de momento terminan como fallidos; ese código es la siguiente tarea, T044.",
-  "head": "8f65671bce15a073bf2c747248c7e67e3e3a62f7",
-  "updated": "2026-12-09T00:47:26.919Z"
+  "lastSummary": "Hice T044: el trabajo «collection» ya crea la colección con una sola llamada a la IA. Valida cada palabra sin reintentar, reutiliza los lexemas que ya existen y deja fuera los sentidos que el usuario ya tiene en sus colecciones. Si se ejecuta dos veces, sigue habiendo una sola colección. Si no queda ninguna palabra válida termina con `NO_VALID_WORDS`, si la IA responde mal termina con `AI_FAILED`, y en los dos casos se devuelve la unidad de cuota.\nPasan typecheck, contrato, smoke, escenario y la suite completa (502 tests). Los criterios F114–F118 y F121 quedan en verde.\nLo siguiente es el resto de la fase P5: el escenario automático que crea una colección con IA (AC-COLIA-10).",
+  "head": "293414d29a97be05cb9f7e7c3947dd0525853a16",
+  "updated": "2026-12-09T00:55:20.040Z"
 }

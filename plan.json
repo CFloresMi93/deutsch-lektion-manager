@@ -1297,7 +1297,7 @@
     },
     {
       "id": "T053",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T052"
       ],
@@ -1306,7 +1306,7 @@
         "F063",
         "F064"
       ],
-      "result": "",
+      "result": "El test lee la sección «Rutas de la v1 que siguen igual»: 8 archivos de ejemplo, 8 rutas en el contrato y ninguna retirada; retiradas siguen en 9. env -u DATABASE_URL bun test → 607 OK, 0 fallos; typecheck 0; contract --check al día; SMOKE OK; ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P7",

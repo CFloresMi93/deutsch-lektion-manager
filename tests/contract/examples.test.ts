@@ -40,12 +40,27 @@ function routesIn(markdown: string): string[] {
   return [...new Set(routes)];
 }
 
-/** Routes of specs/api-v2.md: the "Rutas" section, split into current and retired. */
+const V1_SECTION = "## Rutas de la v1 que siguen igual";
+
+/**
+ * Routes of specs/api-v2.md: the "Rutas" section, split into current and retired,
+ * and the v1 routes that stay the same, taken from the example files their
+ * section names (each example carries its `route`).
+ */
 const apiV2 = (() => {
   const spec = readFileSync(`${ROOT}specs/api-v2.md`, "utf8");
-  const routesSection = spec.slice(spec.indexOf("## Rutas"), spec.indexOf("## Ejemplos compartidos"));
+  const v1At = spec.indexOf(V1_SECTION);
+  const examplesAt = spec.indexOf("## Ejemplos compartidos");
+  const routesSection = spec.slice(spec.indexOf("## Rutas"), v1At);
   const retiredAt = routesSection.indexOf("### Rutas retiradas");
-  return { routes: routesIn(routesSection.slice(0, retiredAt)), retired: routesIn(routesSection.slice(retiredAt)) };
+  const v1Files = [...new Set([...spec.slice(v1At, examplesAt).matchAll(/`([\w-]+\.json)`/g)].map((m) => m[1]!))];
+  const v1Routes = [...new Set(v1Files.map((file) => apiExamples.find((e) => e.file === file)?.route ?? `missing example ${file}`))];
+  return {
+    routes: routesIn(routesSection.slice(0, retiredAt)),
+    retired: routesIn(routesSection.slice(retiredAt)),
+    v1Files,
+    v1Routes,
+  };
 })();
 
 /** Readable Zod issues: file, field path and message. */
@@ -109,7 +124,17 @@ describe("AC-CONTRATO-08: v2 shapes are reused contract components", () => {
     expect(apiV2.routes.length).toBeGreaterThanOrEqual(25);
     const missing = apiV2.routes.filter((r) => !contractByKey.has(r));
     expect(missing).toEqual([]);
-    for (const example of apiExamples) expect(apiV2.routes).toContain(example.route);
+    const known = new Set([...apiV2.routes, ...apiV2.v1Routes]);
+    expect(apiExamples.filter((e) => !known.has(e.route)).map((e) => `${e.file}: ${e.route}`)).toEqual([]);
+  });
+
+  test("the v1 routes that stay the same have their example, are in the contract and are not retired", () => {
+    expect(apiV2.v1Files).toHaveLength(8);
+    const files = new Set(apiExamples.map((e) => e.file));
+    expect(apiV2.v1Files.filter((f) => !files.has(f))).toEqual([]);
+    expect(apiV2.v1Routes).toHaveLength(8);
+    expect(apiV2.v1Routes.filter((r) => !contractByKey.has(r))).toEqual([]);
+    expect(apiV2.v1Routes.filter((r) => apiV2.retired.includes(r))).toEqual([]);
   });
 
   test("no retired route of specs/api-v2.md is in the contract", () => {

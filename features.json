@@ -506,12 +506,12 @@
   },
   {
     "id": "F062",
-    "passes": false,
+    "passes": true,
     "spec": "contrato.md#AC-CONTRATO-08",
     "phase": "P3",
     "description": "El contrato describe las rutas y formas de specs/api-v2.md (Lexeme, Sense, CollectionItem, Sentence, AiQuota, AiJob como componentes reutilizados) y no contiene ninguna ruta retirada.",
     "verify": "env -u DATABASE_URL bun test; bun run typecheck; bun run contract --check",
-    "evalNote": "Plan 2026-12-09: specs/api-v2.md añade «Rutas de la v1 que siguen igual» con ejemplos (users-login, community...); el test que exige que cada ruta de ejemplo esté en la sección «Rutas» falla con POST /users/login. Lo arregla T053."
+    "evalNote": "T053: las rutas de ejemplo son de la sección «Rutas» o de «Rutas de la v1 que siguen igual» (8, todas en el contrato, ninguna retirada); 607 tests OK."
   },
   {
     "id": "F063",

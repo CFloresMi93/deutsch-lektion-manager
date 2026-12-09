@@ -744,3 +744,15 @@
 
 ### Needs Carlos
 - Siguen abiertos N008–N012, sin cambios.
+
+## 2026-12-09 — Iteración 38 (build T053)
+
+### Cambios
+- `tests/contract/examples.test.ts`: la sección «Rutas» se corta ahora en «Rutas de la v1 que siguen igual»; de esa sección se toman los archivos de ejemplo que nombra y sus `route` forman la lista de rutas v1. Un ejemplo vale si su ruta es v2 o una de esas. Test nuevo: los 8 archivos existen, sus 8 rutas están en el contrato y ninguna es retirada; las retiradas siguen en 9. Sin cambios de producto.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 607 OK, 0 fallos; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F062 vuelve a `true`.
+
+### Needs Carlos
+- Siguen abiertos N008–N012, sin cambios.

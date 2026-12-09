@@ -726,3 +726,21 @@
 
 ### Needs Carlos
 - Los mismos de antes: N008 (mensajes de authGuard en español), N009–N011 (lecturas elegidas de las specs) y N012 (código 404 de las rutas de items).
+
+## 2026-12-09 — Iteración 37 (plan)
+
+### Cambios en las specs
+- `specs/api-v2.md` (commit b03e88e): sección nueva «Rutas de la v1 que siguen igual» con 8 ejemplos compartidos (`users-login`, `users-register`, `users-pow-challenge`, `collections-list`, `collection-delete`, `community`, `community-save`, `community-unsave`). No hay criterios nuevos ni cambiados.
+
+### Verificación
+- `env -u DATABASE_URL bun test` → 605 OK, 1 fallo: `tests/contract/examples.test.ts` exige que la ruta de cada ejemplo esté en la sección «Rutas» y `POST /users/login` no lo está. Los 8 ejemplos nuevos validan contra el contrato y los tests de API de esas rutas ya comparan claves con ellos (pasan).
+
+### Plan
+- F062 (AC-CONTRATO-08) vuelve a `false` por ese test.
+- Tarea nueva T053 (P7): el test lee también la sección de rutas v1 a partir de los archivos que nombra. Decisión D094.
+
+### FEEDBACK.md
+- Vacío; nada que procesar.
+
+### Needs Carlos
+- Siguen abiertos N008–N012, sin cambios.

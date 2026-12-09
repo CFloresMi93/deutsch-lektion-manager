@@ -1294,6 +1294,28 @@
       "doneWhen": "Tests del contrato completos sin rutas saltadas; bun run escenario con OK en los pasos de minichat.",
       "verify": "bun run escenario; bun run typecheck; env -u DATABASE_URL bun test; bun run contract --check",
       "estimateMin": 30
+    },
+    {
+      "id": "T053",
+      "status": "todo",
+      "dependsOn": [
+        "T052"
+      ],
+      "features": [
+        "F062",
+        "F063",
+        "F064"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P7",
+      "category": "core",
+      "title": "Contrato: ejemplos de las rutas v1 que siguen igual",
+      "includes": "tests/contract/examples.test.ts lee también la sección «Rutas de la v1 que siguen igual» de specs/api-v2.md: toma los archivos de ejemplo que nombra, usa su `route` como lista de rutas v1, y acepta que un ejemplo sea de una ruta v2 o de una de esas. Tests: las 8 rutas v1 nombradas tienen archivo de ejemplo, están en el contrato y no son retiradas; la extracción de rutas retiradas sigue en 9 (la sección nueva no debe colarse en ellas). Sin cambios de producto salvo que algún ejemplo no encaje.",
+      "doneWhen": "env -u DATABASE_URL bun test termina sin fallos (hoy falla «every route of specs/api-v2.md is in the contract and every example route is one of them» con POST /users/login) y los ejemplos v1 validan contra el contrato y contra los tests de API de sus rutas.",
+      "verify": "env -u DATABASE_URL bun test; bun run typecheck; bun run contract --check; ./init.sh; bun run escenario",
+      "estimateMin": 30
     }
   ],
   "decisions": [
@@ -1854,6 +1876,12 @@
       "date": "2026-12-09",
       "task": "T051",
       "text": "POST /ai/chat usa dos funciones de IA declaradas como datos (chatAiFunctions.translate y .explain en src/ai/chat.ts), las dos con fn chat y cuota chat; la clave de caché es (modo, texto normalizado con normalizeText, que también quita ¿¡ iniciales) y no se usa con previous. El contenido enviado es JSON {text} o {previous, text}. El límite de 120 palabras de explain se comprueba con check (reintento y luego 502), no en el esquema de Gemini."
+    },
+    {
+      "id": "D094",
+      "date": "2026-12-09",
+      "task": "T053",
+      "text": "Las rutas v1 que siguen igual (specs/api-v2.md) no se añaden a la lista de rutas v2: el test las obtiene de los archivos de ejemplo que nombra su sección, porque la sección cita archivos y no pares método-ruta."
     }
   ],
   "pending": [

@@ -2,6 +2,7 @@
 // contract. Each example validates against the schema of its route and status;
 // routes not built yet are skipped (listed as skipped tests) until their task.
 import { beforeAll, describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import type { z } from "zod";
 import { contractRoutes } from "../../src/contract/routes";
 import {
@@ -26,6 +27,26 @@ const ROOT = new URL("../..", import.meta.url).pathname;
 const contractDoc: any = await Bun.file(`${ROOT}contract/openapi.json`).json();
 const routeKey = (r: { method: string; path: string }) => `${r.method} ${r.path}`;
 const contractByKey = new Map(contractRoutes.map((r) => [routeKey(r), r]));
+
+const METHOD = "GET|POST|PUT|PATCH|DELETE";
+
+/** `METHOD /path` routes quoted in a markdown fragment (query strings dropped). */
+function routesIn(markdown: string): string[] {
+  const routes = [...markdown.matchAll(new RegExp(`\`(${METHOD}) (/[^\`?\\s]*)`, "g"))].map((m) => `${m[1]} ${m[2]}`);
+  // "`POST` y `DELETE /collections/:id/save`": a bare method shares the next path
+  for (const m of markdown.matchAll(new RegExp(`\`(${METHOD})\` y \`(?:${METHOD}) (/[^\`?\\s]*)`, "g"))) {
+    routes.push(`${m[1]} ${m[2]}`);
+  }
+  return [...new Set(routes)];
+}
+
+/** Routes of specs/api-v2.md: the "Rutas" section, split into current and retired. */
+const apiV2 = (() => {
+  const spec = readFileSync(`${ROOT}specs/api-v2.md`, "utf8");
+  const routesSection = spec.slice(spec.indexOf("## Rutas"), spec.indexOf("## Ejemplos compartidos"));
+  const retiredAt = routesSection.indexOf("### Rutas retiradas");
+  return { routes: routesIn(routesSection.slice(0, retiredAt)), retired: routesIn(routesSection.slice(retiredAt)) };
+})();
 
 /** Readable Zod issues: file, field path and message. */
 function issuesOf(file: string, result: z.ZodSafeParseResult<unknown>) {
@@ -84,38 +105,21 @@ describe("AC-CONTRATO-08: v2 shapes are reused contract components", () => {
     expect(JSON.stringify(contractDoc.components.schemas.Sentence)).toContain("#/components/schemas/SentenceSlot");
   });
 
-  test("every route of specs/api-v2.md is in the contract or pending with its task", () => {
-    const apiV2Routes = [
-      "GET /health",
-      "GET /status",
-      "GET /collections",
-      "POST /collections",
-      "GET /collections/:id",
-      "PATCH /collections/:id",
-      "DELETE /collections/:id",
-      "GET /collections/community",
-      "POST /collections/:id/save",
-      "DELETE /collections/:id/save",
-      "GET /collections/items",
-      "POST /collections/:id/items",
-      "DELETE /collections/:id/items/:senseId",
-      "POST /words/enrich",
-      "GET /words/search",
-      "GET /lexemes/:id",
-      "PUT /lexemes/:id/override",
-      "POST /lexemes/:id/override/ai",
-      "DELETE /lexemes/:id/override",
-      "GET /ai/quota",
-      "POST /ai/collections",
-      "POST /ai/review",
-      "POST /ai/chat",
-      "GET /ai/jobs/:id",
-      "GET /sentences",
-      ...Object.keys(PENDING_V2_ROUTES),
-    ];
-    const missing = apiV2Routes.filter((r) => !contractByKey.has(r) && !PENDING_V2_ROUTES[r]);
+  test("every route of specs/api-v2.md is in the contract and every example route is one of them", () => {
+    expect(apiV2.routes.length).toBeGreaterThanOrEqual(25);
+    const missing = apiV2.routes.filter((r) => !contractByKey.has(r));
     expect(missing).toEqual([]);
-    for (const example of apiExamples) expect(apiV2Routes).toContain(example.route);
+    for (const example of apiExamples) expect(apiV2.routes).toContain(example.route);
+  });
+
+  test("no retired route of specs/api-v2.md is in the contract", () => {
+    expect(apiV2.retired).toHaveLength(9);
+    expect(apiV2.retired.filter((r) => contractByKey.has(r))).toEqual([]);
+  });
+
+  test("the example test skips no route: the pending list is empty", () => {
+    expect(PENDING_V2_ROUTES).toEqual({});
+    expect(apiExamples.filter((e) => !contractByKey.has(e.route)).map((e) => e.file)).toEqual([]);
   });
 
   // The components of routes still to build already fit their examples

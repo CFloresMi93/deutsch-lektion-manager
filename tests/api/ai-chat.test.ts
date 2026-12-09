@@ -16,22 +16,12 @@ import { clock } from "../../src/lib/clock";
 import { apiRequest } from "../support/contract-request";
 import { createUserWithApiKey } from "../support/auth";
 import { fakeGemini } from "../support/fake-gemini";
+import { EXPLAIN_TEXT, EXPLANATION, TRANSLATE_TEXT, TRANSLATION } from "../support/chat-ai";
 import { useFreshDatabase } from "../support/pglite-client";
 
 type User = Awaited<ReturnType<typeof createUserWithApiKey>>;
 
 const NOW = new Date("2026-12-09T20:00:00Z");
-const TRANSLATE_TEXT = "Mañana tengo que llamar al médico.";
-const EXPLAIN_TEXT = "¿Por qué se dice «mit dem Zug» y no «mit den Zug»?";
-
-/** AI output of an example: its `data` without the fields the backend adds. */
-function aiOutputOf(example: { body: { data: Record<string, unknown> } }) {
-  const { mode: _mode, cached: _cached, ...output } = example.body.data;
-  return output;
-}
-const TRANSLATION = aiOutputOf(translateExample);
-const EXPLANATION = aiOutputOf(explainExample);
-
 let anna: User;
 let bruno: User;
 

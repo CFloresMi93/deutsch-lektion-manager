@@ -506,12 +506,12 @@
   },
   {
     "id": "F062",
-    "passes": false,
+    "passes": true,
     "spec": "contrato.md#AC-CONTRATO-08",
     "phase": "P3",
     "description": "El contrato describe las rutas y formas de specs/api-v2.md (Lexeme, Sense, CollectionItem, Sentence, AiQuota, AiJob como componentes reutilizados) y no contiene ninguna ruta retirada.",
     "verify": "env -u DATABASE_URL bun test; bun run typecheck; bun run contract --check",
-    "evalNote": "T030: los componentes Lexeme, Sense, CollectionItem, Collection, Sentence, AiQuota y AiJob están en el contrato y ninguna ruta retirada; las rutas v2 que faltan están en PENDING_V2_ROUTES con su tarea. Pasa a true cuando esa lista quede vacía (T051)."
+    "evalNote": "T052: el test extrae las rutas de specs/api-v2.md y comprueba que todas están en el contrato y ninguna retirada; PENDING_V2_ROUTES vacío."
   },
   {
     "id": "F063",
@@ -519,7 +519,8 @@
     "spec": "contrato.md#AC-CONTRATO-09",
     "phase": "P3",
     "description": "Cada archivo de specs/ejemplos-api/ valida contra el esquema de su route y status en el contrato generado; el test nombra archivo y campo si falla y lista las rutas que salta hasta su fase.",
-    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck",
+    "evalNote": "T052: ningún ejemplo se salta; todos validan contra su ruta y status."
   },
   {
     "id": "F064",

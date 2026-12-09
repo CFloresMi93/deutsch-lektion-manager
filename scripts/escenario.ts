@@ -3,7 +3,8 @@
 // (without «verlassen», which comes from the fake Gemini), then walks the v2 dictionary
 // and collections flow, the P2 community flow, the P5 AI collection job
 // (specs/colecciones-ia.md AC-COLIA-10) and the P6 sentence bank
-// (specs/frases.md AC-FRASES-11) over HTTP (app.request) and prints
+// (specs/frases.md AC-FRASES-11) and the P7 minichat translation with its cache
+// (specs/minichat.md) over HTTP (app.request) and prints
 // OK/FALLO per step. Exits 0 only if every step passes.
 import { call } from "./support/offline-app";
 import { createUser } from "../tests/support/auth";
@@ -15,6 +16,7 @@ import evals from "../evals/enrich.json";
 import { COLLECTION_SYSTEM_INSTRUCTION } from "../src/ai/prompts/collection";
 import { sentenceCalls, sentencesAnswer } from "../tests/support/sentence-ai";
 import { jobWorker } from "../src/ai/jobs/worker";
+import { chatCalls, TRANSLATE_TEXT, TRANSLATION } from "../tests/support/chat-ai";
 
 type Ctx = Record<string, any>;
 const ctx: Ctx = {};
@@ -347,6 +349,49 @@ await step("frases: leer GET /sentences con 3 frases por sentido", async () => {
   if (sentenceCalls().length !== 1) throw new Error("GET /sentences llamó a Gemini");
   fakeGemini.reset();
   return `${counts.map(([k, n]) => `${k}: ${n}`).join(", ")}, sin IA; ej. «${sentences[0].de}»`;
+});
+
+// P7 demo (minichat): Anna translates the same sentence twice; the second answer
+// comes from the cache, without Gemini and without spending chat quota.
+async function chatQuotaUsed() {
+  const res = await call("GET", "/ai/quota", { headers: ctx.annaHeaders });
+  expectStatus(res, 200);
+  return res.body.data.functions.chat.used as number;
+}
+
+async function translate() {
+  const res = await call("POST", "/ai/chat", {
+    headers: ctx.annaHeaders,
+    body: { mode: "translate", text: TRANSLATE_TEXT, previous: null },
+  });
+  expectStatus(res, 200);
+  return res.body.data;
+}
+
+await step(`minichat: traducir «${TRANSLATE_TEXT}»`, async () => {
+  await jobWorker.idle();
+  fakeGemini.reset();
+  fakeGemini.respondWith(TRANSLATION);
+  ctx.chatQuotaBefore = await chatQuotaUsed();
+  const data = await translate();
+  if (data.cached !== false) throw new Error(`cached=${data.cached}`);
+  if (data.sourceLanguage !== "es") throw new Error(`sourceLanguage=${data.sourceLanguage}`);
+  if (data.translation !== TRANSLATION.translation) throw new Error(`translation=${data.translation}`);
+  if (chatCalls("translate").length !== 1) throw new Error(`${chatCalls("translate").length} llamadas a Gemini`);
+  const used = await chatQuotaUsed();
+  if (used !== ctx.chatQuotaBefore + 1) throw new Error(`cuota chat ${ctx.chatQuotaBefore} -> ${used}`);
+  return `«${data.translation}», ${data.breakdown.length} palabras en el desglose`;
+});
+
+await step("minichat: la segunda vez sale de caché", async () => {
+  const data = await translate();
+  if (data.cached !== true) throw new Error(`cached=${data.cached}`);
+  if (data.translation !== TRANSLATION.translation) throw new Error(`translation=${data.translation}`);
+  if (chatCalls("translate").length !== 1) throw new Error("llamó otra vez a Gemini");
+  const used = await chatQuotaUsed();
+  if (used !== ctx.chatQuotaBefore + 1) throw new Error(`cuota chat ${ctx.chatQuotaBefore} -> ${used}`);
+  fakeGemini.reset();
+  return "cached: true, sin llamada a Gemini ni cuota";
 });
 
 console.log(failures === 0 ? "ESCENARIO OK" : `ESCENARIO FALLO (${failures} pasos)`);

@@ -1276,7 +1276,7 @@
     },
     {
       "id": "T052",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T051"
       ],
@@ -1284,7 +1284,7 @@
         "F062",
         "F063"
       ],
-      "result": "",
+      "result": "tests/contract/examples.test.ts lee las rutas de specs/api-v2.md (25+ vigentes, 9 retiradas): todas en el contrato, ninguna retirada, PENDING_V2_ROUTES vacío y ningún ejemplo saltado. bun run escenario → ESCENARIO OK con los dos pasos de minichat (la segunda traducción con cached: true, sin Gemini ni cuota). 596 tests OK, typecheck 0, contrato al día, SMOKE OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P7",

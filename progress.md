@@ -682,3 +682,17 @@
 
 ### Notas para la siguiente iteración
 - Queda la otra tarea de P7.
+
+## 2026-12-09 — Iteración 34 (build T052)
+
+### Cambios
+- `tests/contract/examples.test.ts`: la lista de rutas v2 ya no está escrita a mano; se extrae de la sección «Rutas» de `specs/api-v2.md` (vigentes y retiradas por separado). Tests nuevos: todas las vigentes están en el contrato, ninguna de las 9 retiradas lo está, `PENDING_V2_ROUTES` está vacío y ningún ejemplo se salta.
+- `tests/support/chat-ai.ts`: respuestas falsas del minichat (salida de IA de los ejemplos compartidos, textos de prueba y `chatCalls(mode)`), compartidas por `tests/api/ai-chat.test.ts` y el escenario.
+- `scripts/escenario.ts`: dos pasos de P7: traducir «Mañana tengo que llamar al médico.» (1 llamada, cuota chat +1) y repetirla (`cached: true`, sin Gemini ni cuota).
+
+### Verificación
+- `bun run escenario` → ESCENARIO OK; `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 596 OK, 0 fallos, 0 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK.
+- F062 pasa a `true`; F063 sigue en `true`.
+
+### Notas para la siguiente iteración
+- P7 queda completa (2/2 tareas); toca evaluarla.

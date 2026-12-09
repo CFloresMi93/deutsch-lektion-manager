@@ -831,3 +831,18 @@
 
 ### Notas para la siguiente iteración
 - Observaciones menores sin tarea (ver informe): unidad de `rework` gastada si falla el guardado tras una respuesta válida de la IA; sentido privado conservado tras `DELETE` sigue visible con `overridden: false`.
+
+## 2026-12-09 — Iteración 23 (build T043)
+
+### Cambios
+- Retomado el trabajo sin commit de una iteración interrumpida (revisado y completo).
+- `src/validators/ai.validator.ts`: `aiCollectionSchema` (exactamente uno de `topic` 3–120 y `text` 20–1500, `size` 10/20/30) y `aiJobIdParamSchema`.
+- `src/services/ai-jobs.service.ts`: `requestCollection` (freno 503 → reserva cuota `collections` 429 → `jobWorker.enqueue("collection", …)`, devuelve la unidad si falla el encolado) y `get` (404 si es de otro usuario; forma `AiJob`).
+- `POST /ai/collections` (202 `{ jobId }`) y `GET /ai/jobs/:id` en router, controlador y contrato; salen de `PENDING_V2_ROUTES`; casos en `route-cases.ts`. Decisiones D082–D083.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 490 OK, 5 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F113, F119 y F120 pasan a `true` (`tests/api/ai-collections.test.ts`).
+
+### Notas para la siguiente iteración
+- Aún no hay handler para el tipo `collection`: el worker marca esos trabajos `failed` (`UNKNOWN_KIND`, publicado como `AI_FAILED`). T044 debe registrarlo con `jobHandlers.register(COLLECTION_JOB_KIND, …)` (payload `CollectionJobPayload`, resultado `{ collectionId }`, ver `ai-jobs.service.ts`).

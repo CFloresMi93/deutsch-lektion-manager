@@ -15,6 +15,7 @@ import {
 import { enrichSchema, lexemeIdParamSchema, searchQuerySchema } from "../validators/dictionary.validator";
 import { overrideAiSchema, overrideSchema } from "../validators/overrides.validator";
 import { statusQuerySchema } from "../validators/status.validator";
+import { aiCollectionSchema, aiJobIdParamSchema } from "../validators/ai.validator";
 import {
   createUserSchema,
   loginSchema,
@@ -28,6 +29,8 @@ import {
   enrichResultSchema,
   lexemeSchema,
   aiQuotaSchema,
+  aiJobSchema,
+  aiJobAcceptedSchema,
   collectionRowSchema,
   removedItemSchema,
   collectionSchema,
@@ -370,6 +373,33 @@ export const contractRoutes: ContractRoute[] = [
     auth: true,
     responses: {
       200: { description: "Quota", schema: successBody(aiQuotaSchema) },
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "POST",
+    path: "/ai/collections",
+    summary: "Queues a job that builds a collection with one AI call from a topic or a German text (exactly one) and a size; spends one collections unit when accepted",
+    tag: "ai",
+    auth: true,
+    request: { json: aiCollectionSchema },
+    responses: {
+      202: { description: "Job queued", schema: successBody(aiJobAcceptedSchema) },
+      429: { description: "Daily collections quota exceeded (nothing queued)", schema: errorBody(["QUOTA_EXCEEDED"]) },
+      ...aiUnavailable,
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "GET",
+    path: "/ai/jobs/:id",
+    summary: "State of one of the user's AI jobs, with the collection it created when done",
+    tag: "ai",
+    auth: true,
+    request: { params: aiJobIdParamSchema },
+    responses: {
+      200: { description: "Job", schema: successBody(aiJobSchema) },
+      404: { description: "Job not found or owned by another user", schema: errorBody(["NOT_FOUND"]) },
       ...internalError,
     },
   }),

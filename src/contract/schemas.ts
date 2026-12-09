@@ -365,6 +365,11 @@ export const aiJobSchema = z.strictObject({
   createdAt: isoDateTime,
 });
 
+/** 202 of POST /ai/collections. */
+export const aiJobAcceptedSchema = z.strictObject({
+  jobId: z.uuid(),
+});
+
 //#endregion
 
 //#region named schemas

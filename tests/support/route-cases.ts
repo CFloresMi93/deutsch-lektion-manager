@@ -10,6 +10,8 @@ import { eq } from "drizzle-orm";
 import { db } from "../../src/lib/client";
 import { senses } from "../../src/db/models/senses";
 import { fakeGemini } from "./fake-gemini";
+import { aiJobsStore } from "../../src/ai/jobs/store";
+import { jobWorker } from "../../src/ai/jobs/worker";
 
 export type RouteContext = {
   headers: Record<string, string>;
@@ -275,6 +277,38 @@ export const ROUTE_CASES: RouteCase[] = [
     },
     badRequest: null,
     noInputReason: "GET /ai/quota reads no query, params or body",
+  },
+  {
+    method: "POST",
+    path: "/ai/collections",
+    ok: {
+      status: 202,
+      send: async ({ headers, ids }) => {
+        const res = await call("POST", "/ai/collections", { headers, body: { topic: "ir al médico", size: 10 } });
+        ids.set("aiJob", ((await res.clone().json()) as any).data.jobId);
+        // The shared worker runs the job now: let it end before other cases
+        await jobWorker.idle();
+        return res;
+      },
+      check: (b) => expect(b.data.jobId).toBeString(),
+    },
+    badRequest: ({ headers }) => call("POST", "/ai/collections", { headers, body: { topic: "ir al médico", size: 15 } }),
+  },
+  {
+    method: "GET",
+    path: "/ai/jobs/:id",
+    ok: {
+      status: 200,
+      send: async ({ headers, userId, ids }) => {
+        const id =
+          ids.get("aiJob") ??
+          (await aiJobsStore.insert({ kind: "collection", payload: {}, userId, now: new Date() }));
+        await jobWorker.idle();
+        return call("GET", `/ai/jobs/${id}`, { headers });
+      },
+      check: (b) => expect(b.data.kind).toBe("collection"),
+    },
+    badRequest: ({ headers }) => call("GET", "/ai/jobs/not-a-uuid", { headers }),
   },
   {
     method: "GET",

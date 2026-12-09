@@ -917,7 +917,7 @@
   },
   {
     "id": "F113",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia.md#AC-COLIA-01",
     "phase": "P5",
     "description": "POST /ai/collections con topic «ir al médico» y size 10 responde 202 con jobId; sin topic ni text, con los dos, o con size 15, responde 400.",
@@ -965,7 +965,7 @@
   },
   {
     "id": "F119",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia.md#AC-COLIA-07",
     "phase": "P5",
     "description": "Con la cuota collections agotada responde 429 y no encola nada; con el freno global, 503.",
@@ -973,7 +973,7 @@
   },
   {
     "id": "F120",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia.md#AC-COLIA-08",
     "phase": "P5",
     "description": "GET /ai/jobs/:id de otro usuario responde 404.",

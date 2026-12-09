@@ -1070,7 +1070,7 @@
     },
     {
       "id": "T043",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T039"
       ],
@@ -1079,7 +1079,7 @@
         "F119",
         "F120"
       ],
-      "result": "",
+      "result": "tests/api/ai-collections.test.ts (13 tests): 202 con jobId y trabajo collection encolado; 400 sin topic/text, con los dos, size 15, sin size y longitudes cortas; 429 con la cuota agotada y 503 con el freno sin encolar ni gastar; GET /ai/jobs/:id con la forma de ai-job-running.json, 404 para otro usuario. Suite 490 OK, typecheck 0, contrato al día, SMOKE OK, ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P5",
@@ -1782,6 +1782,18 @@
       "date": "2026-12-09",
       "task": "T042",
       "text": "Una fila de user_overrides marca el lexema como overridden para su usuario: si tras podar el patch no queda nada pero el usuario tiene sentidos privados en ese lexema, se guarda con patch vacío (override-ai.json da overridden true con solo un sentido privado nuevo). DELETE borra la fila, así que devuelve overridden false aunque conserve sentidos privados que estén en colecciones."
+    },
+    {
+      "id": "D082",
+      "date": "2026-12-09",
+      "task": "T043",
+      "text": "POST /ai/collections reserva una unidad de la cuota collections antes de encolar (freno 503 primero, luego 429); si el encolado falla, la unidad se devuelve. El payload del trabajo collection es {topic, text, size} con null en el campo ausente."
+    },
+    {
+      "id": "D083",
+      "date": "2026-12-09",
+      "task": "T043",
+      "text": "GET /ai/jobs/:id: un trabajo de otro usuario o inexistente responde 404 NOT_FOUND igual. En la forma AiJob, error solo publica los códigos de AI_JOB_ERRORS (p. ej. NO_VALID_WORDS); cualquier error interno (excepciones, UNKNOWN_KIND, lock vencido) sale como AI_FAILED; collectionId sale de result.collectionId."
     }
   ],
   "pending": [

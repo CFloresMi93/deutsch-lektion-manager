@@ -896,3 +896,19 @@
 
 ### Notas para la siguiente iteración
 - El trabajo `sentences` debe pasar a `validateSentence` el sentido pedido con `pos`, `lemma` y `forms` (formas del adjetivo/adverbio, etc.) y usar `sameAnswer` también en `POST /ai/review`.
+
+## 2026-12-09 — Iteración 28 (build T047)
+
+### Cambios
+- Trabajo `sentences` (`src/services/sentences-job.ts`): `onSensesAdded` encola, en lotes de 10, los sentidos con menos de 3 frases que no estén ya en un trabajo pendiente; el handler hace una llamada por lote (prompt `src/ai/prompts/sentences.ts`, salida `src/ai/schemas/sentences.ts`, función `sentences` sin cuota ni caché), valida cada frase con `validateSentence` y guarda solo las válidas (sin reintento) respetando 6 por sentido, `MAX_SENTENCES` e `isDatabaseNearLimit()`.
+- Acceso a datos en `src/services/sentence-bank.ts` (cuentas por sentido, total, datos del sentido para el prompt y la validación, guardar).
+- `afterCommit()` en `src/lib/transaction.ts` (exportado por los dos clientes): `jobWorker.enqueue` despierta al worker tras el commit, así un trabajo encolado dentro de una transacción ya es visible.
+- Tests de colecciones con IA y escenario: cuentan solo las llamadas de la función de colecciones (`fakeGemini.callsWith()`), porque añadir sentidos ahora también lanza trabajos de frases.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 541 OK, 5 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F123 y F127 pasan a `true` (`tests/ai/sentences-job.test.ts`).
+
+### Notas para la siguiente iteración
+- `GET /sentences` puede reencolar los de `preparing` con `enqueueSentences()` (ya filtra los que están en cola). Las sustituciones (rotación) deben saltarse `generationStopped()`.
+- Respuestas falsas de frases: `tests/support/sentence-ai.ts` (`sentencesAnswer`, `validSentence`, `sentenceCalls`).

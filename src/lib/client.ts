@@ -3,7 +3,7 @@ import { AsyncLocalStorage } from "node:async_hooks"; // 👈 1. Importación na
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schemas from "../db/_index";
-import { createTransactionRunner } from "./transaction";
+import { createAfterCommit, createTransactionRunner } from "./transaction";
 
 // El cliente se inicia al cargar el módulo
 export const queryClient = postgres(env.DATABASE_URL!);
@@ -31,6 +31,9 @@ export const runInTransaction = createTransactionRunner(() => rawDb, txStorage);
 
 // Runs `cb` detached from the active transaction (background work started inside a request)
 export const outsideTransaction = <T>(cb: () => T): T => txStorage.exit(cb);
+
+// Runs `cb` once the active transaction commits (right away outside one)
+export const afterCommit = createAfterCommit(txStorage);
 
 // Conservamos tu tipo intacto mapeando al 'rawDb' para que TypeScript no se queje en la app
 export type Database = typeof rawDb;

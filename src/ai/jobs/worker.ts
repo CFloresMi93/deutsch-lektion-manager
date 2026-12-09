@@ -1,7 +1,7 @@
 // In-process job worker without polling (specs/ia-control.md): it wakes up when a
 // job is enqueued, at startup and on a single timer set for the next job that
 // becomes ready; with nothing pending it stops and never touches the database.
-import { outsideTransaction } from "../../lib/client";
+import { afterCommit, outsideTransaction } from "../../lib/client";
 import { clock } from "../../lib/clock";
 import { logger } from "../../lib/logger";
 import { errorMessage } from "../../lib/utils";
@@ -39,10 +39,13 @@ export class JobWorker {
     private readonly timers: JobTimers = systemTimers,
   ) {}
 
-  /** Stores a job and wakes the worker. Call it after the caller's transaction commits. */
+  /**
+   * Stores a job and wakes the worker. Inside a transaction the job is part of it
+   * and the worker wakes once it commits (a rolled-back job never existed).
+   */
   async enqueue(kind: string, payload: unknown, userId: string | null = null): Promise<string> {
     const id = await aiJobsStore.insert({ kind, payload, userId, now: clock.now() });
-    void this.wake();
+    afterCommit(() => void this.wake());
     return id;
   }
 

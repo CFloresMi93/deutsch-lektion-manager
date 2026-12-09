@@ -1158,7 +1158,7 @@
     },
     {
       "id": "T047",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T046",
         "T039",
@@ -1169,7 +1169,7 @@
         "F123",
         "F127"
       ],
-      "result": "",
+      "result": "tests/ai/sentences-job.test.ts (10): 12 sentidos añadidos → 2 trabajos y 2 llamadas (10 + 2) con 3 frases válidas por sentido; sin reencolar los que ya tienen 3 o ya están en cola; frases rotas descartadas sin reintento; respuesta rota dos veces → AI_FAILED; techo de 6 por sentido aunque lo usen frases de otros; MAX_SENTENCES bajo y base de datos al 71 % → sin llamada ni frases. typecheck 0; bun test 541 OK, 5 saltados; contract al día; SMOKE OK; ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P6",
@@ -1818,6 +1818,18 @@
       "date": "2026-12-09",
       "task": "T046",
       "text": "validateSentence(draft, requested) recibe el sentido pedido como { senseId, pos, lemma, forms }: verbo y sustantivo exigen su hueco (verb/nominal); el resto, que el lema o una de sus formas aparezca en de como palabras seguidas. Los huecos se validan con sentenceSlotSchema del contrato (una sola lista de enums). Reglas añadidas por coherencia con api-v2: P debe llevar el senseId del verbo, R exige hueco V y en subordinada text2 es null. Las 5–14 palabras se cuentan separando de por espacios."
+    },
+    {
+      "id": "D088",
+      "date": "2026-12-09",
+      "task": "T047",
+      "text": "Trabajo «sentences»: un trabajo por lote de hasta 10 sentidos (una llamada cada uno), sin cuota por usuario ni caché (función de IA «sentences», Flash primero). El gancho onSensesAdded guarda el trabajo dentro de la transacción de añadir items y el worker se despierta tras el commit (afterCommit nuevo en src/lib/transaction.ts, usado por jobWorker.enqueue). Solo se encolan sentidos con menos de 3 frases que no estén ya en un trabajo pendiente. Una respuesta rota dos veces falla el trabajo (AI_FAILED) sin más intentos; el sentido queda pendiente para la siguiente petición."
+    },
+    {
+      "id": "D089",
+      "date": "2026-12-09",
+      "task": "T047",
+      "text": "Frases generadas: senseIds solo puede nombrar sentidos del lote (la IA no conoce otros ids); una frase que dejaría algún sentido por encima de 6 se descarta; se guardan como mucho las que le faltan al sentido pedido. Techos leídos de sentenceLimits (src/services/sentences-job.ts) para poder bajarlos en tests. Para adjetivos, «aparece en de» acepta lema, comparativo y superlativo con terminaciones de declinación; adverbios, expresiones y otros solo el lema tal cual. La salida de Gemini usa huecos planos con campos anulables (sin uniones) y toSlot deja solo los campos de su tipo antes de validar."
     }
   ],
   "pending": [

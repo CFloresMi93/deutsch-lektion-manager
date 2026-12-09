@@ -11,6 +11,7 @@ import { fakeGemini } from "../tests/support/fake-gemini";
 import { SEED_LEXEMES } from "../tests/fixtures/lexemes";
 import { collectionAnswer, medicalEntries } from "../tests/support/collection-ai";
 import evals from "../evals/enrich.json";
+import { COLLECTION_SYSTEM_INSTRUCTION } from "../src/ai/prompts/collection";
 
 type Ctx = Record<string, any>;
 const ctx: Ctx = {};
@@ -277,7 +278,9 @@ await step("IA: esperar a que el trabajo termine", async () => {
   } while ((job.status === "pending" || job.status === "running") && Date.now() < deadline);
   if (job.status !== "done") throw new Error(`status=${job.status}, error=${job.error}`);
   if (typeof job.collectionId !== "string") throw new Error("el trabajo terminado no trae collectionId");
-  if (fakeGemini.calls.length !== 1) throw new Error(`${fakeGemini.calls.length} llamadas a Gemini`);
+  // Added senses also queue sentence jobs: count only the collection job's calls
+  const collectionCalls = fakeGemini.callsWith(COLLECTION_SYSTEM_INSTRUCTION).length;
+  if (collectionCalls !== 1) throw new Error(`${collectionCalls} llamadas a Gemini`);
   ctx.aiCollectionId = job.collectionId;
   return `done tras ${polls} consulta(s), 1 llamada a Gemini`;
 });

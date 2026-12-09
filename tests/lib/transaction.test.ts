@@ -4,7 +4,7 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { inArray } from "drizzle-orm";
-import { db, runInTransaction } from "../../src/lib/client";
+import { afterCommit, db, runInTransaction } from "../../src/lib/client";
 import { lexemes } from "../../src/db/_index";
 import { useFreshDatabase } from "../support/pglite-client";
 
@@ -63,5 +63,30 @@ describe("F047: nested runInTransaction", () => {
       expect(source).toContain("createTransactionRunner(");
       expect(source).not.toContain(".transaction(");
     }
+  });
+});
+
+describe("afterCommit", () => {
+  test("runs after the outermost commit, never on rollback, right away outside a transaction", async () => {
+    const order: string[] = [];
+    await runInTransaction(async () => {
+      await runInTransaction(async () => {
+        afterCommit(() => order.push("nested"));
+      });
+      afterCommit(() => order.push("outer"));
+      order.push("body done");
+    });
+    expect(order).toEqual(["body done", "nested", "outer"]);
+
+    const rolledBack: string[] = [];
+    await runInTransaction(async () => {
+      afterCommit(() => rolledBack.push("never"));
+      throw new Error("rollback");
+    }).catch(() => undefined);
+    expect(rolledBack).toEqual([]);
+
+    const outside: string[] = [];
+    afterCommit(() => outside.push("now"));
+    expect(outside).toEqual(["now"]);
   });
 });

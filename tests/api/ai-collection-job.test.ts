@@ -9,7 +9,7 @@ import { aiQuota } from "../../src/ai/quota";
 import { jobHandlers } from "../../src/ai/jobs/registry";
 import { aiJobsStore } from "../../src/ai/jobs/store";
 import { jobWorker } from "../../src/ai/jobs/worker";
-import { collectionEntryCount } from "../../src/ai/prompts/collection";
+import { COLLECTION_SYSTEM_INSTRUCTION, collectionEntryCount } from "../../src/ai/prompts/collection";
 import { COLLECTION_JOB_KIND } from "../../src/services/ai-jobs.service";
 import { apiRequest } from "../support/contract-request";
 import { useFreshDatabase } from "../support/pglite-client";
@@ -17,6 +17,9 @@ import { createUserWithApiKey } from "../support/auth";
 import { createCollection, seedLexemes } from "../support/seed";
 import { fakeGemini } from "../support/fake-gemini";
 import { collectionAnswer, medicalEntries, nounEntry, verbEntry } from "../support/collection-ai";
+
+/** Calls of the collection job (added senses also queue sentence jobs that call the AI). */
+const collectionCalls = () => fakeGemini.callsWith(COLLECTION_SYSTEM_INSTRUCTION);
 
 type User = Awaited<ReturnType<typeof createUserWithApiKey>>;
 
@@ -78,9 +81,9 @@ describe("AC-COLIA-02: thirteen valid entries make a collection of 10", () => {
     const job = await runCollection(user, { topic: "ir al médico", size: 10 });
     expect(job).toMatchObject({ kind: "collection", status: "done", error: null });
     expect(job.collectionId).toBeString();
-    expect(fakeGemini.calls).toHaveLength(1);
-    expect(String(fakeGemini.calls[0]!.contents)).toContain("ir al médico");
-    expect(String(fakeGemini.calls[0]!.contents)).toContain("13 entries");
+    expect(collectionCalls()).toHaveLength(1);
+    expect(String(collectionCalls()[0]!.contents)).toContain("ir al médico");
+    expect(String(collectionCalls()[0]!.contents)).toContain("13 entries");
 
     const res = await getCollection(user, job.collectionId);
     expect(res.status).toBe(200);
@@ -102,7 +105,7 @@ describe("AC-COLIA-03: invalid entries are dropped without retrying", () => {
 
     const job = await runCollection(user, { topic: "ir al médico", size: 10 });
     expect(job.status).toBe("done");
-    expect(fakeGemini.calls).toHaveLength(1);
+    expect(collectionCalls()).toHaveLength(1);
 
     const res = await getCollection(user, job.collectionId);
     expect(lemmasOf(res.body.data.items)).toEqual(entries.map((entry) => entry.lemma));
@@ -116,7 +119,7 @@ describe("AC-COLIA-03: invalid entries are dropped without retrying", () => {
 
     const job = await runCollection(user, { topic: "ir al médico", size: 10 });
     expect(job).toMatchObject({ status: "failed", error: "NO_VALID_WORDS", collectionId: null });
-    expect(fakeGemini.calls).toHaveLength(1);
+    expect(collectionCalls()).toHaveLength(1);
     expect(await collectionCount(user)).toBe(0);
     expect(await collectionsUsed(user)).toBe(0);
   });
@@ -126,7 +129,7 @@ describe("AC-COLIA-03: invalid entries are dropped without retrying", () => {
     // The default fake answer has no title or description
     const job = await runCollection(user, { topic: "ir al médico", size: 10 });
     expect(job).toMatchObject({ status: "failed", error: "AI_FAILED", collectionId: null });
-    expect(fakeGemini.calls).toHaveLength(2);
+    expect(collectionCalls()).toHaveLength(2);
     expect(await collectionCount(user)).toBe(0);
     expect(await collectionsUsed(user)).toBe(0);
   });
@@ -191,7 +194,7 @@ describe("AC-COLIA-06: the job is idempotent", () => {
     const second = await handler({ id, userId: user.user.id, payload, attempt: 2 });
     expect(second).toEqual(first);
     expect(await collectionCount(user)).toBe(1);
-    expect(fakeGemini.calls).toHaveLength(1);
+    expect(collectionCalls()).toHaveLength(1);
   });
 
   test("the worker retaking a job whose lock expired ends it done with the same collection", async () => {
@@ -205,7 +208,7 @@ describe("AC-COLIA-06: the job is idempotent", () => {
     const again = (await call(user, "GET", `/ai/jobs/${job.id}`)).body.data;
     expect(again).toMatchObject({ status: "done", collectionId: job.collectionId });
     expect(await collectionCount(user)).toBe(1);
-    expect(fakeGemini.calls).toHaveLength(1);
+    expect(collectionCalls()).toHaveLength(1);
   });
 });
 
@@ -233,10 +236,10 @@ describe("AC-COLIA-09: a German text gives lemmas", () => {
 
     const job = await runCollection(user, { text: TEXT, size: 10 });
     expect(job.status).toBe("done");
-    const prompt = String(fakeGemini.calls[0]!.contents);
+    const prompt = String(collectionCalls()[0]!.contents);
     expect(prompt).toContain(TEXT);
     expect(prompt).toContain("lemmas");
-    const system = String((fakeGemini.calls[0]!.config as any).systemInstruction);
+    const system = String((collectionCalls()[0]!.config as any).systemInstruction);
     expect(system).toContain("never inflected forms");
 
     const items = (await getCollection(user, job.collectionId)).body.data.items;

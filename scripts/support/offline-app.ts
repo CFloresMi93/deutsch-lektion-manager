@@ -13,6 +13,7 @@ mock.module("../../src/lib/client.ts", () => ({
   db: pgliteClient.db,
   runInTransaction: pgliteClient.runInTransaction,
   outsideTransaction: pgliteClient.outsideTransaction,
+  afterCommit: pgliteClient.afterCommit,
 }));
 
 const fakeGeminiModule = await import("../../tests/support/fake-gemini");

@@ -1,6 +1,10 @@
 /**
  * Hooks run when senses enter a collection (specs/diccionario-colecciones.md).
  * Called inside the add-items transaction with the ids actually added.
- * Empty in P3: specs/frases.md fills it (sentence generation for new senses).
  */
-export async function onSensesAdded(_senseIds: string[]): Promise<void> {}
+import { enqueueSentences } from "./sentences-job";
+
+/** Queues sentence generation for the added senses that lack sentences (specs/frases.md). */
+export async function onSensesAdded(senseIds: string[]): Promise<void> {
+  await enqueueSentences(senseIds);
+}

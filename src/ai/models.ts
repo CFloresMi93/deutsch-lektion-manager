@@ -23,6 +23,7 @@ export const MODELS_BY_FUNCTION = {
   enrich: FLASH_FIRST,
   corrections: FLASH_FIRST,
   collections: FLASH_FIRST,
+  sentences: FLASH_FIRST,
   chat: LITE_FIRST,
   review: LITE_FIRST,
 } as const satisfies Record<string, readonly string[]>;

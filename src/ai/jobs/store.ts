@@ -31,6 +31,15 @@ class AiJobsStore {
     return row!.id;
   }
 
+  /** Payloads of the jobs of `kind` still waiting or running. */
+  async pendingPayloads(kind: string): Promise<unknown[]> {
+    const rows = await db
+      .select({ payload: aiJobs.payload })
+      .from(aiJobs)
+      .where(and(eq(aiJobs.kind, kind), inArray(aiJobs.status, ["queued", "running"])));
+    return rows.map((row) => row.payload);
+  }
+
   async get(id: string): Promise<AiJob | undefined> {
     const [row] = await db.select().from(aiJobs).where(eq(aiJobs.id, id));
     return row;

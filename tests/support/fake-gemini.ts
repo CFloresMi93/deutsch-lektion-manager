@@ -28,6 +28,11 @@ class FakeGeminiState {
       typeof responder === "function" ? (responder as Responder) : () => structuredClone(responder);
   }
 
+  /** The calls made with this system instruction (one AI function's calls). */
+  callsWith(systemInstruction: string): GenerateContentParams[] {
+    return this.calls.filter((call) => call.config?.systemInstruction === systemInstruction);
+  }
+
   reset() {
     this.calls.length = 0;
     this.responder = () => structuredClone(DEFAULT_GEMINI_OUTPUT);

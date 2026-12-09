@@ -997,7 +997,7 @@
   },
   {
     "id": "F123",
-    "passes": false,
+    "passes": true,
     "spec": "frases.md#AC-FRASES-01",
     "phase": "P6",
     "description": "Añadir 12 sentidos sin frases encola trabajos que, con el Gemini falso, hacen 2 llamadas (10 + 2) y dejan 3 frases válidas por sentido.",
@@ -1029,7 +1029,7 @@
   },
   {
     "id": "F127",
-    "passes": false,
+    "passes": true,
     "spec": "frases.md#AC-FRASES-05",
     "phase": "P6",
     "description": "Un sentido nunca pasa de 6 frases; con MAX_SENTENCES alcanzado (valor bajo inyectado) o la base de datos por encima del 70 % (simulado) no se generan frases nuevas.",

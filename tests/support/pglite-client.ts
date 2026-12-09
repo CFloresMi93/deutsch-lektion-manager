@@ -8,7 +8,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { fileURLToPath } from "node:url";
 import * as schemas from "../../src/db/_index";
-import { createTransactionRunner } from "../../src/lib/transaction";
+import { createAfterCommit, createTransactionRunner } from "../../src/lib/transaction";
 
 export const MIGRATIONS_FOLDER = fileURLToPath(new URL("../../drizzle", import.meta.url));
 
@@ -101,3 +101,6 @@ export const runInTransaction = createTransactionRunner(currentDb, txStorage);
 
 /** Same as src/lib/client.ts: runs `cb` detached from the active transaction. */
 export const outsideTransaction = <T>(cb: () => T): T => txStorage.exit(cb);
+
+/** Same as src/lib/client.ts: runs `cb` once the active transaction commits. */
+export const afterCommit = createAfterCommit(txStorage);

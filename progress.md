@@ -756,3 +756,16 @@
 
 ### Needs Carlos
 - Siguen abiertos N008–N012, sin cambios.
+
+## 2026-12-09 — Iteración 39 (eval P7, segunda vuelta)
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 607 OK, 0 fallos; contrato y clases cerradas al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- Sondeo HTTP en memoria: minichat (forma, caché, límites, 502, cuota), `POST`/`PATCH /collections` con forma de detalle y las 8 rutas v1 con ejemplo: claves y estados iguales a los ejemplos.
+- Informe: `docs/progreso/P7-20261209-2038/README.md`. Resultado: pasa.
+
+### Spec issues
+- N014: 6 ejemplos v1 nuevos (login, pow, lista, comunidad, save, unsave) traen un `message` distinto del de la v1. Se mantienen los de la v1 (api-v2.md manda: «siguen igual»); `apiRequest()` no compara mensajes, así que los tests no lo ven.
+
+### Needs Carlos
+- N014 (nuevo) y N008–N012.

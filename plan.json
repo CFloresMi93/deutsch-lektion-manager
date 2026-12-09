@@ -2040,6 +2040,18 @@
       "phase": "P3",
       "task": "T034",
       "text": "POST /words/enrich devuelve sin IA cualquier lexema con ese lema (pasos 2 y 3 de enriquecimiento.md). Por eso el verbo «sein» nunca llega a la base: «sein» devuelve solo el posesivo sembrado y no se llama a la IA. Lo mismo pasa con otros usos de palabras sembradas (p. ej. «da» como adverbio). ¿Lo dejamos así o, cuando solo hay lexemas sembrados de clase cerrada, también se pregunta a la IA por las clases abiertas?"
+    },
+    {
+      "id": "N014",
+      "keys": [],
+      "opened": "2026-12-09",
+      "status": "open",
+      "resolution": "",
+      "resolved": "",
+      "kind": "spec-issue",
+      "phase": "P7",
+      "task": "T053",
+      "text": "Los 8 ejemplos nuevos de «Rutas de la v1 que siguen igual» tienen la forma correcta, pero 6 traen un message distinto del que la API devuelve desde la v1: login «User logged in successfully» (API «Login successful»), pow «Challenge created» («Challenge issued»), lista «Collections found» («Collections retrieved successfully»), comunidad «Community collections» («Community collections retrieved successfully»), save «Collection saved» («Collection saved successfully») y unsave «Collection removed» («Saved collection removed successfully»); register y el resto sí coinciden. Como api-v2.md dice que esas rutas siguen igual y manda sobre los ejemplos, se dejan los mensajes de la v1 (la app no debe depender del texto). Decide: corregir los ejemplos en los dos repos o pedir que la API cambie sus mensajes."
     }
   ]
 }

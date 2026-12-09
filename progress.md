@@ -861,3 +861,15 @@
 
 ### Notas para la siguiente iteración
 - `tests/support/collection-ai.ts` tiene respuestas falsas de colección (`collectionAnswer`, `medicalEntries`, `nounEntry`, `verbEntry`); el escenario (AC-COLIA-10) puede usarlas.
+
+## 2026-12-09 — Iteración 25 (build T045)
+
+### Cambios
+- `scripts/escenario.ts`: tres pasos nuevos de P5 (AC-COLIA-10). Anna pide «ir al médico» (10) con `POST /ai/collections` y el Gemini falso respondiendo `collectionAnswer(medicalEntries())`; consulta `GET /ai/jobs/:id` cada 50 ms (máximo 10 s) hasta `done`; lee la colección con `GET /collections/:id` (título de la IA, 10 palabras, `owner: true`).
+
+### Verificación
+- `bun run escenario` → los pasos nuevos en OK, ESCENARIO OK (salida 0); `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 502 OK, 5 saltados; `bun run contract --check` → al día; `./init.sh` → SMOKE OK.
+- F122 pasa a `true`.
+
+### Notas para la siguiente iteración
+- P5 tiene sus 3 tareas hechas: toca la evaluación de P5.

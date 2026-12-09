@@ -1118,14 +1118,14 @@
     },
     {
       "id": "T045",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T044"
       ],
       "features": [
         "F122"
       ],
-      "result": "",
+      "result": "bun run escenario: 3 pasos nuevos en OK (POST /ai/collections «ir al médico» 10 → 202, GET /ai/jobs/:id hasta done con 1 llamada al Gemini falso, GET /collections/:id con 10 palabras y título de la IA) y ESCENARIO OK con salida 0; typecheck 0, 502 tests OK, contrato al día, SMOKE OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P5",

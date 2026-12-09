@@ -989,7 +989,7 @@
   },
   {
     "id": "F122",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia.md#AC-COLIA-10",
     "phase": "P5",
     "description": "El escenario automático crea una colección con IA (Gemini falso), espera al trabajo y la lee con GET /collections/:id.",

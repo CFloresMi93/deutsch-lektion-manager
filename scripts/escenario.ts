@@ -1,13 +1,15 @@
 // Automatic scenario (`bun run escenario`, specs/diccionario-colecciones.md AC-DICC-11):
 // in-memory PGlite, fake Gemini, no network. Seeds two users and the v2 test vocabulary
 // (without «verlassen», which comes from the fake Gemini), then walks the v2 dictionary
-// and collections flow and the P2 community flow over HTTP (app.request) and prints
+// and collections flow, the P2 community flow and the P5 AI collection job
+// (specs/colecciones-ia.md AC-COLIA-10) over HTTP (app.request) and prints
 // OK/FALLO per step. Exits 0 only if every step passes.
 import { call } from "./support/offline-app";
 import { createUser } from "../tests/support/auth";
 import { seedLexemes } from "../tests/support/seed";
 import { fakeGemini } from "../tests/support/fake-gemini";
 import { SEED_LEXEMES } from "../tests/fixtures/lexemes";
+import { collectionAnswer, medicalEntries } from "../tests/support/collection-ai";
 import evals from "../evals/enrich.json";
 
 type Ctx = Record<string, any>;
@@ -242,6 +244,55 @@ await step("comunidad: quitar el enlace", async () => {
   const original = annas.body.data.find((c: any) => c.id === ctx.collectionId);
   if (!original || original.owner !== true) throw new Error("la colección de Anna ya no está");
   return `la colección de Anna sigue con ${original.wordCount} palabras`;
+});
+
+// P5 demo (AI collection): Anna asks for «ir al médico» (10), the worker runs the
+// job with the fake Gemini (one call, 13 entries), she polls GET /ai/jobs/:id until
+// it is done and reads the new collection with GET /collections/:id.
+const AI_TOPIC = "ir al médico";
+const JOB_WAIT_MS = 10_000;
+
+await step(`IA: pedir la colección «${AI_TOPIC}» (10)`, async () => {
+  fakeGemini.reset();
+  fakeGemini.respondWith(collectionAnswer(medicalEntries()));
+  const res = await call("POST", "/ai/collections", {
+    headers: ctx.annaHeaders,
+    body: { topic: AI_TOPIC, size: 10 },
+  });
+  expectStatus(res, 202);
+  ctx.aiJobId = res.body.data.jobId;
+  if (typeof ctx.aiJobId !== "string") throw new Error("la respuesta no trae jobId");
+  return `trabajo ${ctx.aiJobId}`;
+});
+
+await step("IA: esperar a que el trabajo termine", async () => {
+  const deadline = Date.now() + JOB_WAIT_MS;
+  let job: any;
+  let polls = 0;
+  do {
+    if (polls++ > 0) await Bun.sleep(50);
+    const res = await call("GET", `/ai/jobs/${ctx.aiJobId}`, { headers: ctx.annaHeaders });
+    expectStatus(res, 200);
+    job = res.body.data;
+  } while ((job.status === "pending" || job.status === "running") && Date.now() < deadline);
+  if (job.status !== "done") throw new Error(`status=${job.status}, error=${job.error}`);
+  if (typeof job.collectionId !== "string") throw new Error("el trabajo terminado no trae collectionId");
+  if (fakeGemini.calls.length !== 1) throw new Error(`${fakeGemini.calls.length} llamadas a Gemini`);
+  ctx.aiCollectionId = job.collectionId;
+  return `done tras ${polls} consulta(s), 1 llamada a Gemini`;
+});
+
+await step("IA: leer la colección con GET /collections/:id", async () => {
+  const res = await call("GET", `/collections/${ctx.aiCollectionId}`, { headers: ctx.annaHeaders });
+  expectStatus(res, 200);
+  const { collection, items } = res.body.data;
+  if (collection.name !== "Ir al médico") throw new Error(`name=${collection.name}`);
+  if (collection.owner !== true) throw new Error(`owner=${collection.owner}`);
+  if (items.length !== 10 || collection.wordCount !== 10) {
+    throw new Error(`${items.length} items, wordCount=${collection.wordCount}`);
+  }
+  fakeGemini.reset();
+  return `«${collection.name}», ${items.length} palabras: ${items.slice(0, 3).map((i: any) => i.lexeme.lemma).join(", ")}…`;
 });
 
 console.log(failures === 0 ? "ESCENARIO OK" : `ESCENARIO FALLO (${failures} pasos)`);

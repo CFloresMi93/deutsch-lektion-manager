@@ -8,14 +8,10 @@
   "iteration": 27,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T046",
-    "title": "Tablas de frases y validación determinista",
-    "phase": "P6"
-  },
-  "iterationStartedAt": "2026-12-09T01:00:38.662Z",
-  "lastStatus": "EVAL_PASS",
-  "lastSummary": "La fase P5 (crear colección con IA) está aprobada y no hay ningún criterio en fallo. Pasan el typecheck, los tests (502 bien, 5 omitidos), la comprobación del contrato, el smoke y el escenario automático. Además probé por HTTP casos límite (validaciones, 404 de otro usuario, colecciones de 20, título largo, respuesta rota de la IA, cuota) y todos se comportan como dice la especificación.\nQueda un detalle menor que ningún criterio pide, así que no abrí tarea: si el servicio se cae en el último intento de un trabajo, ese trabajo acaba fallido sin devolver la unidad de cuota. El informe está en `docs/progreso/P5-20261209-0159/README.md` y lo siguiente es que el script pase `dev` a `main`.",
-  "head": "e5d74c0fb09d51cfd70febac6b66ac1ee0d384fa",
-  "updated": "2026-12-09T01:00:38.662Z"
+  "task": null,
+  "iterationStartedAt": null,
+  "lastStatus": "TASK_DONE",
+  "lastSummary": "T046 está hecha: añadí las tablas `sentences` y `sentence_senses` (migración `drizzle/0014_sentences.sql`) y el validador `src/ai/validate/sentence.ts`, que rellena la plantilla y aplica todas las reglas de `specs/frases.md`.\nLas tres frases de `sentences.json` validan tal cual, así que F125 pasa a `true`. Hay un test por cada tipo de frase rota, todos rechazados. El typecheck da 0 errores, la suite 530 OK y 5 saltados, y el contrato, el smoke y el escenario salen OK. Tuve que añadir las dos tablas nuevas a la lista de tablas esperadas del test de corte a v2.\nLo siguiente es el trabajo `sentences` de P6, que genera las frases y las pasa por este validador.",
+  "head": "610b7f6af04c1e5975762e153bae98efdead1a64",
+  "updated": "2026-12-09T01:07:18.107Z"
 }

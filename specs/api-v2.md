@@ -120,7 +120,8 @@ Sustituye a las rutas de palabras y de contenido de colecciones de la v1. Usuari
 - `available`: `false` cuando el freno global está activo (cuota del proyecto de Gemini agotada en todos los modelos). `resetsAt`: medianoche del Pacífico siguiente (reinicio de la cuota de Gemini), que es también cuando se reinician las cuotas por usuario.
 
 ### `AiJob`
-`{ "id", "kind": "collection", "status": "queued"|"running"|"done"|"failed", "collectionId": string|null, "error": "NO_VALID_WORDS"|"AI_FAILED"|null, "createdAt" }`
+`{ "id", "kind": "collection"|"expand", "status": "queued"|"running"|"done"|"failed", "collectionId": string|null, "addedCount": number|null, "error": "NO_VALID_WORDS"|"AI_FAILED"|null, "createdAt" }`
+- `addedCount`: sentidos añadidos a la colección; número cuando `status` es `done` (puede ser 0 al ampliar), `null` en los demás estados. `collectionId`: la colección creada o ampliada (al ampliar, desde que se acepta el trabajo).
 
 ## Rutas
 
@@ -150,6 +151,7 @@ Sustituye a las rutas de palabras y de contenido de colecciones de la v1. Usuari
 ### IA
 - `GET /ai/quota` → 200 `AiQuota` del usuario.
 - `POST /ai/collections` `{ "topic": string|null (3–120), "text": string|null (20–1500), "size": 10|20|30 }` (exactamente uno de `topic` y `text`) → 202 `{ "jobId": uuid }`. Gasta cuota `collections` al aceptarse. 429, 503.
+- `POST /ai/collections/:id/expand` `{ "size": 10|20|30, "hint": string|null (3–120) }` → 202 `{ "jobId": uuid }`. Solo el autor de la colección; colección ajena o inexistente: 404 `NOT_FOUND`. Gasta cuota `collections` al aceptarse. 429, 503. Ejemplos `ai-expand-accepted.json` y `ai-job-expand-done.json`.
 - `GET /ai/jobs/:id` → 200 `AiJob`; 404 `NOT_FOUND` si no existe o es de otro usuario.
 - `POST /ai/review` `{ "sentenceId": uuid, "answer": string (1–300) }` → 200 `{ "correct": boolean, "explanation": string, "added": boolean, "cached": boolean }`. Gasta cuota `rework` solo si no viene de caché. 404 si la frase no existe.
 - `POST /ai/chat` `{ "mode": "translate"|"explain", "text": string (1–300), "previous": { "text": string, "answer": string (≤ 1500) }|null }` → 200:

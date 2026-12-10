@@ -41,3 +41,8 @@ Fases en orden de construcción. Cada una termina con una demo que Carlos puede 
 - Objetivo: `POST /ai/chat` para traducir con desglose y explicar, con límites, caché y cuota.
 - Specs: `minichat.md`
 - Demo: traducir «Mañana tengo que llamar al médico.» devuelve la traducción y su desglose; repetirla sale de caché sin gastar cuota.
+
+## P8 Ampliar colección con IA
+- Objetivo: `POST /ai/collections/:id/expand` con 10, 20 o 30 palabras y una pista opcional, como trabajo en la cola que conoce el título, la descripción y los lemas de la colección y añade solo sentidos nuevos; `AiJob` con `kind` y `addedCount`.
+- Specs: `colecciones-ia-ampliar.md`, `api-v2.md`
+- Demo: el escenario amplía en 10 palabras una colección creada con IA (Gemini falso) y la lee con sus sentidos nuevos.

@@ -506,21 +506,21 @@
   },
   {
     "id": "F062",
-    "passes": true,
+    "passes": false,
     "spec": "contrato.md#AC-CONTRATO-08",
     "phase": "P3",
     "description": "El contrato describe las rutas y formas de specs/api-v2.md (Lexeme, Sense, CollectionItem, Sentence, AiQuota, AiJob como componentes reutilizados) y no contiene ninguna ruta retirada.",
     "verify": "env -u DATABASE_URL bun test; bun run typecheck; bun run contract --check",
-    "evalNote": "T053: las rutas de ejemplo son de la sección «Rutas» o de «Rutas de la v1 que siguen igual» (8, todas en el contrato, ninguna retirada); 607 tests OK."
+    "evalNote": "2026-12-10: vuelve a false; los ejemplos de AiJob ganan addedCount y llega ai-expand-accepted.json (P8), el contrato aún no los cumple. Lo arregla T054."
   },
   {
     "id": "F063",
-    "passes": true,
+    "passes": false,
     "spec": "contrato.md#AC-CONTRATO-09",
     "phase": "P3",
     "description": "Cada archivo de specs/ejemplos-api/ valida contra el esquema de su route y status en el contrato generado; el test nombra archivo y campo si falla y lista las rutas que salta hasta su fase.",
     "verify": "env -u DATABASE_URL bun test; bun run typecheck",
-    "evalNote": "T052: ningún ejemplo se salta; todos validan contra su ruta y status."
+    "evalNote": "2026-12-10: vuelve a false; los ejemplos de AiJob ganan addedCount y llega ai-expand-accepted.json (P8), el contrato aún no los cumple. Lo arregla T054."
   },
   {
     "id": "F064",
@@ -974,11 +974,12 @@
   },
   {
     "id": "F120",
-    "passes": true,
+    "passes": false,
     "spec": "colecciones-ia.md#AC-COLIA-08",
     "phase": "P5",
     "description": "GET /ai/jobs/:id de otro usuario responde 404.",
-    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck",
+    "evalNote": "2026-12-10: vuelve a false; los ejemplos de AiJob ganan addedCount y llega ai-expand-accepted.json (P8), el contrato aún no los cumple. Lo arregla T054."
   },
   {
     "id": "F121",
@@ -1139,5 +1140,93 @@
     "phase": "P7",
     "description": "Si la IA devuelve dos veces una salida que no encaja con el esquema, responde 502 AI_BAD_RESPONSE y la cuota no cambia.",
     "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F141",
+    "passes": false,
+    "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-01",
+    "phase": "P8",
+    "description": "POST /ai/collections/:id/expand con size 10 y hint null sobre una colección propia responde 202 con jobId; con size 15 o una hint de 2 o de 121 caracteres responde 400.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F142",
+    "passes": false,
+    "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-02",
+    "phase": "P8",
+    "description": "Sobre una colección de otro usuario o inexistente responde 404 NOT_FOUND y no encola nada ni gasta cuota.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F143",
+    "passes": false,
+    "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-03",
+    "phase": "P8",
+    "description": "El prompt de ampliar contiene el título, la descripción, los lemas que ya tiene la colección y la pista cuando la hay.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F144",
+    "passes": false,
+    "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-04",
+    "phase": "P8",
+    "description": "Con el Gemini falso devolviendo 13 entradas válidas, 3 ya en la colección, el trabajo añade 10 sentidos nuevos y termina done con addedCount 10 y el collectionId de la colección.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F145",
+    "passes": false,
+    "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-05",
+    "phase": "P8",
+    "description": "Si todas las entradas ya estaban en la colección o en otras colecciones propias, termina done con addedCount 0 y la colección no cambia.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F146",
+    "passes": false,
+    "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-06",
+    "phase": "P8",
+    "description": "Los sentidos añadidos al ampliar encolan su generación de frases como al añadirlos a mano.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F147",
+    "passes": false,
+    "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-07",
+    "phase": "P8",
+    "description": "Repetir el trabajo de ampliar tras haber añadido (servicio dormido a mitad) no añade una segunda tanda.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F148",
+    "passes": false,
+    "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-08",
+    "phase": "P8",
+    "description": "Con la cuota collections agotada responde 429 y con el freno global 503, sin encolar; crear y ampliar comparten la misma cuota.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F149",
+    "passes": false,
+    "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-09",
+    "phase": "P8",
+    "description": "GET /ai/jobs/:id de un trabajo collection terminado incluye addedCount, y uno en curso addedCount null, con las claves de los ejemplos.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F150",
+    "passes": false,
+    "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-10",
+    "phase": "P8",
+    "description": "Con una colección de 600 lemas, el prompt de ampliar lleva solo los 500 más recientes.",
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+  },
+  {
+    "id": "F151",
+    "passes": false,
+    "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-11",
+    "phase": "P8",
+    "description": "El escenario automático amplía la colección creada con IA en 10 palabras (Gemini falso) y la lee con los 10 sentidos nuevos.",
+    "verify": "bun run escenario (paso de ampliar en OK)"
   }
 ]

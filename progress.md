@@ -769,3 +769,26 @@
 
 ### Needs Carlos
 - N014 (nuevo) y N008–N012.
+
+## 2026-12-10 — Iteración 40 (plan)
+
+### Cambios en las specs
+- Commit 90c871c: spec nueva `colecciones-ia-ampliar.md` y fase P8 en el roadmap (ampliar una colección propia con IA en tandas de 10/20/30 y pista opcional). `api-v2.md`: ruta `POST /ai/collections/:id/expand` y `AiJob` con `kind: "expand"` y `addedCount`. Ejemplos nuevos `ai-expand-accepted.json` y `ai-job-expand-done.json`; `ai-job-done.json` y `ai-job-running.json` ganan `addedCount`.
+
+### Verificación
+- `env -u DATABASE_URL bun test` → 20 fallos, todos por los ejemplos cambiados (claves de `AiJob` sin `addedCount` y la ruta de ampliar sin contrato).
+
+### Plan
+- Fase P8 añadida. Features F141–F151 (AC-AMPLIAR-01 a 11).
+- F062, F063 (AC-CONTRATO-08/09) y F120 (AC-COLIA-08) vuelven a `false` por esos fallos.
+- Tareas: T054 (contrato de AiJob con `addedCount` y `kind` expand; el trabajo collection guarda `addedCount`), T055 (handler del trabajo expand, con lo común a collection extraído), T056 (ruta, validación, 404/429/503 y paso del escenario).
+- Decisiones D095 (addedCount null en trabajos antiguos) y D096 (cuota devuelta si expand falla).
+
+### FEEDBACK.md
+- Vacío; nada que procesar.
+
+### Spec issues
+- N015: la spec no dice si la cuota se devuelve cuando el trabajo expand falla; lectura elegida: sí, como en crear colección.
+
+### Needs Carlos
+- Siguen abiertos N008–N014, más N015.

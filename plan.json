@@ -50,6 +50,12 @@
       "name": "Minichat",
       "goal": "POST /ai/chat para traducir con desglose y explicar, con límites, caché y cuota.",
       "demo": "Traducir «Mañana tengo que llamar al médico.» devuelve la traducción y su desglose; repetirla sale de caché sin gastar cuota."
+    },
+    {
+      "id": "P8",
+      "name": "Ampliar colección con IA",
+      "goal": "POST /ai/collections/:id/expand con 10, 20 o 30 palabras y una pista opcional, como trabajo en la cola que conoce el título, la descripción y los lemas de la colección y añade solo sentidos nuevos; AiJob con kind y addedCount.",
+      "demo": "El escenario amplía en 10 palabras una colección creada con IA (Gemini falso) y la lee con sus sentidos nuevos."
     }
   ],
   "categories": [
@@ -1316,6 +1322,77 @@
       "doneWhen": "env -u DATABASE_URL bun test termina sin fallos (hoy falla «every route of specs/api-v2.md is in the contract and every example route is one of them» con POST /users/login) y los ejemplos v1 validan contra el contrato y contra los tests de API de sus rutas.",
       "verify": "env -u DATABASE_URL bun test; bun run typecheck; bun run contract --check; ./init.sh; bun run escenario",
       "estimateMin": 30
+    },
+    {
+      "id": "T054",
+      "status": "todo",
+      "dependsOn": [
+        "T053"
+      ],
+      "features": [
+        "F062",
+        "F063",
+        "F120",
+        "F149"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P8",
+      "category": "core",
+      "title": "AiJob con kind expand y addedCount",
+      "includes": "Contrato: AI_JOB_KINDS gana \"expand\", AiJob gana addedCount (number|null), ruta POST /ai/collections/:id/expand declarada (202 { jobId }, 400/404/429/503) y en PENDING_V2_ROUTES hasta T056; contract/openapi.json regenerado. El trabajo collection guarda addedCount (sentidos de la colección creada) en su resultado y el mapper de AiJob lo expone cuando status es done (null en los demás estados y en trabajos antiguos sin ese dato). Tests de GET /ai/jobs/:id con addedCount.",
+      "doneWhen": "env -u DATABASE_URL bun test sin fallos (hoy fallan 20 tests por los ejemplos de AiJob con addedCount y ai-expand-accepted.json); F062, F063, F120 y F149 en true.",
+      "verify": "env -u DATABASE_URL bun test; bun run typecheck; bun run contract --check; ./init.sh; bun run escenario",
+      "estimateMin": 40
+    },
+    {
+      "id": "T055",
+      "status": "todo",
+      "dependsOn": [
+        "T054"
+      ],
+      "features": [
+        "F143",
+        "F144",
+        "F145",
+        "F146",
+        "F147",
+        "F150"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P8",
+      "category": "core",
+      "title": "Trabajo expand en la cola",
+      "includes": "Handler kind expand registrado en jobHandlers (src/services/expand-job.ts), con lo común a collection-job extraído a un módulo compartido (llamada a la IA, validDrafts, fallo final y devolución de cuota) en vez de copiarlo. EXPAND_MAX_LEMMAS = 500 en src/ai/config.ts; prompt src/ai/prompts/expand.ts que reutiliza reglas y esquema de entradas de crear colección y pide ceil(size*1,3) lexemas nuevos con título, descripción, lemas existentes (500 más recientes, sin repetir) y pista. Valida cada entrada sin reintento, saveMany, quita sentidos ya en esta colección o en otras propias, añade los size primeros con addedAt actual vía el servicio de colecciones (gancho onSensesAdded encola frases) y guarda { collectionId, addedCount } con aiJobsStore.saveResult en la misma transacción (idempotente). Colección borrada: failed AI_FAILED sin llamar a la IA. 0 nuevos: done con addedCount 0, cuota no devuelta. Tests encolando el trabajo directamente con JobWorker y timers manuales.",
+      "doneWhen": "Tests de AC-AMPLIAR-03 a 07 y 10 pasan con el Gemini falso; tests de colecciones con IA siguen en verde.",
+      "verify": "env -u DATABASE_URL bun test; bun run typecheck; bun run contract --check; ./init.sh; bun run escenario",
+      "estimateMin": 60
+    },
+    {
+      "id": "T056",
+      "status": "todo",
+      "dependsOn": [
+        "T055"
+      ],
+      "features": [
+        "F141",
+        "F142",
+        "F148",
+        "F151"
+      ],
+      "result": "",
+      "blockedReason": "",
+      "evidence": [],
+      "phase": "P8",
+      "category": "core",
+      "title": "Ruta POST /ai/collections/:id/expand y escenario",
+      "includes": "Validador Zod (size 10|20|30, hint string 3-120 o null), router (antes de rutas con :id si hace falta), controller y servicio: colección propia o 404 NOT_FOUND sin encolar ni gastar cuota; freno 503 y cuota collections 429 compartida con crear; encola kind expand con collectionId en el payload y en el trabajo desde que se acepta; 202 { jobId }. Quita la ruta de PENDING_V2_ROUTES. Paso nuevo en scripts/escenario.ts: ampliar en 10 la colección creada con IA (Gemini falso) y leerla con los 10 sentidos nuevos.",
+      "doneWhen": "Tests de AC-AMPLIAR-01, 02 y 08 pasan con apiRequest(); ai-expand-accepted.json se valida sin estar en pendientes; bun run escenario muestra el paso de ampliar en OK.",
+      "verify": "env -u DATABASE_URL bun test; bun run typecheck; bun run contract --check; ./init.sh; bun run escenario",
+      "estimateMin": 50
     }
   ],
   "decisions": [
@@ -1882,6 +1959,18 @@
       "date": "2026-12-09",
       "task": "T053",
       "text": "Las rutas v1 que siguen igual (specs/api-v2.md) no se añaden a la lista de rutas v2: el test las obtiene de los archivos de ejemplo que nombra su sección, porque la sección cita archivos y no pares método-ruta."
+    },
+    {
+      "id": "D095",
+      "date": "2026-12-10",
+      "task": "T054",
+      "text": "AiJob.addedCount de trabajos done anteriores a P8 (sin ese dato en result) se publica como null en vez de recontar la colección: es un caso solo de datos antiguos y el contrato ya admite null."
+    },
+    {
+      "id": "D096",
+      "date": "2026-12-10",
+      "task": "T055",
+      "text": "El trabajo expand devuelve la unidad de cuota collections cuando falla con AI_FAILED (IA definitivamente rota o colección borrada antes de llamar), igual que collection; con addedCount 0 no se devuelve (la spec lo dice: la IA sí se usó)."
     }
   ],
   "pending": [
@@ -2052,6 +2141,18 @@
       "phase": "P7",
       "task": "T053",
       "text": "Los 8 ejemplos nuevos de «Rutas de la v1 que siguen igual» tienen la forma correcta, pero 6 traen un message distinto del que la API devuelve desde la v1: login «User logged in successfully» (API «Login successful»), pow «Challenge created» («Challenge issued»), lista «Collections found» («Collections retrieved successfully»), comunidad «Community collections» («Community collections retrieved successfully»), save «Collection saved» («Collection saved successfully») y unsave «Collection removed» («Saved collection removed successfully»); register y el resto sí coinciden. Como api-v2.md dice que esas rutas siguen igual y manda sobre los ejemplos, se dejan los mensajes de la v1 (la app no debe depender del texto). Decide: corregir los ejemplos en los dos repos o pedir que la API cambie sus mensajes."
+    },
+    {
+      "id": "N015",
+      "keys": [],
+      "opened": "2026-12-10",
+      "status": "open",
+      "resolution": "",
+      "resolved": "",
+      "kind": "spec-issue",
+      "phase": "P8",
+      "task": "T055",
+      "text": "colecciones-ia-ampliar.md no dice si la unidad de cuota se devuelve cuando el trabajo expand termina failed (IA rota o colección borrada). Lectura elegida: se devuelve, como en crear colección; solo addedCount 0 la gasta (D096)."
     }
   ]
 }

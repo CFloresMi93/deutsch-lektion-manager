@@ -9,9 +9,9 @@
   "mode": "plan",
   "model": "opus",
   "task": null,
-  "iterationStartedAt": "2026-12-10T16:30:08.181Z",
-  "lastStatus": null,
-  "lastSummary": "",
-  "head": "7aa01c6413f0267958ca3759e15a78390afe3d55",
-  "updated": "2026-12-10T16:30:08.181Z"
+  "iterationStartedAt": null,
+  "lastStatus": "PLAN_READY",
+  "lastSummary": "He añadido al plan la fase P8 (ampliar una colección propia con IA), con las features F141 a F151 y tres tareas: T054 (el contrato de `AiJob` gana `addedCount`), T055 (el trabajo `expand` en la cola) y T056 (la ruta y el paso del escenario).\nAhora fallan 20 tests, todos por los ejemplos nuevos de la API. Por eso F062, F063 y F120 vuelven a `false`; las arregla T054. He abierto N015, porque la spec no dice si la cuota se devuelve cuando la ampliación falla: he elegido que sí, como al crear una colección.\nSiguen abiertas para ti N008 a N014. La siguiente vuelta es T054.",
+  "head": "e919943fb6fe91dd12541748955289712d8983b3",
+  "updated": "2026-12-10T16:32:54.292Z"
 }

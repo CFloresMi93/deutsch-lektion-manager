@@ -830,3 +830,20 @@
 
 ### Needs Carlos
 - Siguen abiertos N008–N015, sin cambios.
+
+## 2026-12-12 — Iteración 43 (build T056)
+
+### Cambios
+- Ruta `POST /ai/collections/:id/expand`: validador `aiExpandSchema` (size 10|20|30, hint 3–120 recortada o null, objeto estricto), controller `expandCollection`, servicio `aiJobsService.requestExpand`: colección propia o 404 `NOT_FOUND` antes de todo; después freno (503), cuota `collections` (429, compartida con crear) y encolado `expand` con `{ collectionId, size, hint }` (paso común `enqueueCollectionsJob`).
+- `collectionsService.isOwned()` reutilizado también en `addItems` y `removeItem`.
+- `GET /ai/jobs/:id`: un trabajo expand da su `collectionId` desde que se acepta (payload).
+- Contrato declarado y `contract/openapi.json` regenerado; ruta quitada de `PENDING_V2_ROUTES` (ya no queda ninguna).
+- Escenario: pasos «ampliar la colección en 10» y «leer la colección ampliada» (13 sustantivos nuevos en `MORE_MEDICAL_NOUNS` de `tests/support/collection-ai.ts`). Corregido el sondeo del paso de IA que esperaba `pending` en vez de `queued`.
+- Decisión D100 (orden de las comprobaciones).
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 645 OK, 0 fallos (16 nuevos en `tests/api/ai-expand.test.ts`, 2 casos en `route-cases.ts`); `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK con el paso de ampliar.
+- F141, F142, F148 y F151 → `true`. P8 completa: toca evaluarla.
+
+### Needs Carlos
+- Siguen abiertos N008–N015, sin cambios.

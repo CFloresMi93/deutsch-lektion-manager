@@ -1373,7 +1373,7 @@
     },
     {
       "id": "T056",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T055"
       ],
@@ -1383,7 +1383,7 @@
         "F148",
         "F151"
       ],
-      "result": "",
+      "result": "Ruta, validador, servicio y contrato; 16 tests nuevos en tests/api/ai-expand.test.ts y caso en route-cases. env -u DATABASE_URL bun test → 645 OK, 0 fallos; typecheck 0; contract --check al día; SMOKE OK; escenario con el paso de ampliar (addedCount=10, 20 palabras) → ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P8",
@@ -1989,6 +1989,12 @@
       "date": "2026-12-12",
       "task": "T055",
       "text": "Trabajo expand: una colección borrada o ajena termina failed AI_FAILED sin llamar a la IA y devuelve la unidad (D096); si ninguna entrada es válida o todas están ya en colecciones propias, termina done con addedCount 0 sin devolverla. Los lemas del prompt van del añadido más reciente al más antiguo (máx. EXPAND_MAX_LEMMAS), vía collectionsService.findOwnedSummary."
+    },
+    {
+      "id": "D100",
+      "date": "2026-12-12",
+      "task": "T056",
+      "text": "POST /ai/collections/:id/expand comprueba primero que la colección es del usuario (404 NOT_FOUND «Collection not found»), antes del freno y de la cuota, para no gastar nada ni revelar el estado de la IA; luego comparte con crear colección el mismo paso freno → cuota collections → encolar (enqueueCollectionsJob). GET /ai/jobs/:id toma el collectionId de un trabajo expand del payload mientras no hay resultado."
     }
   ],
   "pending": [

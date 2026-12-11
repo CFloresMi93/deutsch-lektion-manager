@@ -1,5 +1,5 @@
 // AI requests answered with a background job (specs/colecciones-ia.md):
-// POST /ai/collections accepts the request and GET /ai/jobs/:id reports it.
+// POST /ai/collections and POST /ai/collections/:id/expand accept the request and GET /ai/jobs/:id reports it.
 import { aiBrakeState } from "../ai/brake";
 import { jobHandlers } from "../ai/jobs/registry";
 import { aiJobsStore, type AiJob } from "../ai/jobs/store";
@@ -7,7 +7,8 @@ import { jobWorker } from "../ai/jobs/worker";
 import { aiQuota } from "../ai/quota";
 import { AI_JOB_ERRORS, type AI_JOB_KINDS } from "../contract/values";
 import { AppError, HTTP_STATUS } from "../lib/appError";
-import type { AiCollectionInput } from "../validators/ai.validator";
+import type { AiCollectionInput, AiExpandInput } from "../validators/ai.validator";
+import { collectionsService } from "./collections.service";
 import { runCollectionJob } from "./collection-job";
 import { runExpandJob } from "./expand-job";
 
@@ -38,6 +39,12 @@ class AiJobNotFoundError extends AppError {
   }
 }
 
+class ExpandCollectionNotFoundError extends AppError {
+  constructor() {
+    super("Collection not found", HTTP_STATUS.NOT_FOUND, "NOT_FOUND");
+  }
+}
+
 const isPublicError = (error: string): error is AiJobError => (AI_JOB_ERRORS as readonly string[]).includes(error);
 
 /**
@@ -46,12 +53,14 @@ const isPublicError = (error: string): error is AiJobError => (AI_JOB_ERRORS as 
  */
 function toAiJob(job: AiJob) {
   const result = job.result as Partial<CollectionJobResult> | null;
+  // An expand job knows its collection from the moment it is accepted
+  const payload = job.kind === EXPAND_JOB_KIND ? (job.payload as Partial<ExpandJobPayload> | null) : null;
   const error = job.status === "failed" ? (job.error && isPublicError(job.error) ? job.error : "AI_FAILED") : null;
   return {
     id: job.id,
     kind: job.kind as AiJobKind,
     status: job.status,
-    collectionId: result?.collectionId ?? null,
+    collectionId: result?.collectionId ?? payload?.collectionId ?? null,
     addedCount: job.status === "done" && typeof result?.addedCount === "number" ? result.addedCount : null,
     error,
     createdAt: job.createdAt.toISOString(),
@@ -64,11 +73,26 @@ class AiJobsService {
    * queued when either check fails; the unit is given back if queuing fails.
    */
   async requestCollection(userId: string, input: AiCollectionInput): Promise<{ jobId: string }> {
+    const payload: CollectionJobPayload = { topic: input.topic, text: input.text, size: input.size };
+    return await this.enqueueCollectionsJob(userId, COLLECTION_JOB_KIND, payload);
+  }
+
+  /**
+   * Someone else's or a missing collection is 404 NOT_FOUND before anything
+   * else (no quota spent); then the same checks as requestCollection, sharing
+   * the `collections` quota.
+   */
+  async requestExpand(userId: string, collectionId: string, input: AiExpandInput): Promise<{ jobId: string }> {
+    if (!(await collectionsService.isOwned(userId, collectionId))) throw new ExpandCollectionNotFoundError();
+    const payload: ExpandJobPayload = { collectionId, size: input.size, hint: input.hint };
+    return await this.enqueueCollectionsJob(userId, EXPAND_JOB_KIND, payload);
+  }
+
+  private async enqueueCollectionsJob(userId: string, kind: AiJobKind, payload: unknown): Promise<{ jobId: string }> {
     await aiBrakeState.assertAvailable();
     const reservation = await aiQuota.reserve(userId, "collections");
     try {
-      const payload: CollectionJobPayload = { topic: input.topic, text: input.text, size: input.size };
-      const jobId = await jobWorker.enqueue(COLLECTION_JOB_KIND, payload, userId);
+      const jobId = await jobWorker.enqueue(kind, payload, userId);
       return { jobId };
     } catch (error) {
       await aiQuota.release(reservation);

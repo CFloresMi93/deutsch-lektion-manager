@@ -2,7 +2,7 @@
 // in-memory PGlite, fake Gemini, no network. Seeds two users and the v2 test vocabulary
 // (without «verlassen», which comes from the fake Gemini), then walks the v2 dictionary
 // and collections flow, the P2 community flow, the P5 AI collection job
-// (specs/colecciones-ia.md AC-COLIA-10) and the P6 sentence bank
+// (specs/colecciones-ia.md AC-COLIA-10), the P8 expand job (AC-AMPLIAR-11), the P6 sentence bank
 // (specs/frases.md AC-FRASES-11) and the P7 minichat translation with its cache
 // (specs/minichat.md) over HTTP (app.request) and prints
 // OK/FALLO per step. Exits 0 only if every step passes.
@@ -11,9 +11,10 @@ import { createUser } from "../tests/support/auth";
 import { seedLexemes } from "../tests/support/seed";
 import { fakeGemini } from "../tests/support/fake-gemini";
 import { SEED_LEXEMES } from "../tests/fixtures/lexemes";
-import { collectionAnswer, medicalEntries } from "../tests/support/collection-ai";
+import { collectionAnswer, medicalEntries, moreMedicalEntries } from "../tests/support/collection-ai";
 import evals from "../evals/enrich.json";
 import { COLLECTION_SYSTEM_INSTRUCTION } from "../src/ai/prompts/collection";
+import { EXPAND_SYSTEM_INSTRUCTION } from "../src/ai/prompts/expand";
 import { sentenceCalls, sentencesAnswer } from "../tests/support/sentence-ai";
 import { jobWorker } from "../src/ai/jobs/worker";
 import { chatCalls, TRANSLATE_TEXT, TRANSLATION } from "../tests/support/chat-ai";
@@ -280,7 +281,7 @@ await step("IA: esperar a que el trabajo termine", async () => {
     const res = await call("GET", `/ai/jobs/${ctx.aiJobId}`, { headers: ctx.annaHeaders });
     expectStatus(res, 200);
     job = res.body.data;
-  } while ((job.status === "pending" || job.status === "running") && Date.now() < deadline);
+  } while ((job.status === "queued" || job.status === "running") && Date.now() < deadline);
   if (job.status !== "done") throw new Error(`status=${job.status}, error=${job.error}`);
   if (typeof job.collectionId !== "string") throw new Error("el trabajo terminado no trae collectionId");
   // Added senses also queue sentence jobs: count only the collection job's calls
@@ -301,6 +302,55 @@ await step("IA: leer la colección con GET /collections/:id", async () => {
   }
   fakeGemini.reset();
   return `«${collection.name}», ${items.length} palabras: ${items.slice(0, 3).map((i: any) => i.lexeme.lemma).join(", ")}…`;
+});
+
+// P8 demo (expand): Anna expands the AI collection by 10 (fake Gemini, 13 new
+// entries), polls the job and reads the collection with the 10 new senses.
+const EXPAND_SIZE = 10;
+
+await step(`IA: ampliar la colección en ${EXPAND_SIZE}`, async () => {
+  await jobWorker.idle(); // the sentence jobs of the created collection
+  fakeGemini.reset();
+  fakeGemini.respondWith({ entries: moreMedicalEntries() });
+  const res = await call("POST", `/ai/collections/${ctx.aiCollectionId}/expand`, {
+    headers: ctx.annaHeaders,
+    body: { size: EXPAND_SIZE, hint: null },
+  });
+  expectStatus(res, 202);
+  const jobId = res.body.data.jobId;
+  if (typeof jobId !== "string") throw new Error("la respuesta no trae jobId");
+
+  const deadline = Date.now() + JOB_WAIT_MS;
+  let job: any;
+  do {
+    await Bun.sleep(50);
+    const poll = await call("GET", `/ai/jobs/${jobId}`, { headers: ctx.annaHeaders });
+    expectStatus(poll, 200);
+    job = poll.body.data;
+  } while ((job.status === "queued" || job.status === "running") && Date.now() < deadline);
+  if (job.status !== "done") throw new Error(`status=${job.status}, error=${job.error}`);
+  if (job.kind !== "expand" || job.collectionId !== ctx.aiCollectionId) {
+    throw new Error(`kind=${job.kind}, collectionId=${job.collectionId}`);
+  }
+  if (job.addedCount !== EXPAND_SIZE) throw new Error(`addedCount=${job.addedCount}`);
+  const expandCalls = fakeGemini.callsWith(EXPAND_SYSTEM_INSTRUCTION).length;
+  if (expandCalls !== 1) throw new Error(`${expandCalls} llamadas a Gemini`);
+  return `done, addedCount=${job.addedCount}, 1 llamada a Gemini`;
+});
+
+await step("IA: leer la colección ampliada con los 10 sentidos nuevos", async () => {
+  const res = await call("GET", `/collections/${ctx.aiCollectionId}`, { headers: ctx.annaHeaders });
+  expectStatus(res, 200);
+  const { collection, items } = res.body.data;
+  const total = 10 + EXPAND_SIZE;
+  if (items.length !== total || collection.wordCount !== total) {
+    throw new Error(`${items.length} items, wordCount=${collection.wordCount}`);
+  }
+  const added = new Set(moreMedicalEntries().slice(0, EXPAND_SIZE).map((entry) => entry.lemma));
+  const found = items.filter((item: any) => added.has(item.lexeme.lemma));
+  if (found.length !== EXPAND_SIZE) throw new Error(`${found.length} sentidos nuevos de ${EXPAND_SIZE}`);
+  fakeGemini.reset();
+  return `${items.length} palabras, nuevas: ${found.slice(0, 3).map((i: any) => i.lexeme.lemma).join(", ")}…`;
 });
 
 // P6 demo (sentence bank): Anna adds three senses to a new collection, the worker

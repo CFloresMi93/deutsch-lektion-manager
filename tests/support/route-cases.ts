@@ -297,6 +297,24 @@ export const ROUTE_CASES: RouteCase[] = [
   },
   {
     method: "POST",
+    path: "/ai/collections/:id/expand",
+    ok: {
+      status: 202,
+      send: async ({ headers, userId }) => {
+        const col = await createCollection(userId, "Expand");
+        const res = await call("POST", `/ai/collections/${col.id}/expand`, { headers, body: { size: 10, hint: null } });
+        await jobWorker.idle();
+        return res;
+      },
+      check: (b) => expect(b.data.jobId).toBeString(),
+    },
+    badRequest: async ({ headers, userId }) => {
+      const col = await createCollection(userId, "Expand bad");
+      return call("POST", `/ai/collections/${col.id}/expand`, { headers, body: { size: 10, hint: "ab" } });
+    },
+  },
+  {
+    method: "POST",
     path: "/ai/review",
     ok: {
       status: 200,

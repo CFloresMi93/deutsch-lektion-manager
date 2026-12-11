@@ -20,6 +20,17 @@ export const aiCollectionSchema = z
 
 export type AiCollectionInput = z.output<typeof aiCollectionSchema>;
 
+/**
+ * POST /ai/collections/:id/expand (specs/api-v2.md): the number of new senses
+ * (10, 20 or 30) and an optional hint (3–120) or null.
+ */
+export const aiExpandSchema = z.strictObject({
+  size: z.union(AI_COLLECTION_SIZES.map((size) => z.literal(size))),
+  hint: z.string().trim().min(3).max(120).nullable().default(null),
+});
+
+export type AiExpandInput = z.output<typeof aiExpandSchema>;
+
 export const aiJobIdParamSchema = z.object({
   id: z.uuid(),
 });

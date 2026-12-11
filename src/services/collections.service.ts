@@ -133,8 +133,7 @@ class CollectionsService {
    */
   async addItems(userId: string, collectionId: string, senseIds: string[]) {
     return await runInTransaction(async () => {
-      const [owned] = await db.select({ id: collections.id }).from(collections).where(ownedBy(userId, collectionId));
-      if (!owned) throw notFound();
+      if (!(await this.isOwned(userId, collectionId))) throw notFound();
 
       const visible = await db
         .select({ id: senses.id })
@@ -173,6 +172,12 @@ class CollectionsService {
       .innerJoin(collections, eq(collections.id, collectionItems.collectionId))
       .where(and(eq(collections.userId, userId), inArray(collectionItems.senseId, [...senseIds])));
     return new Set(rows.map((row) => row.senseId));
+  }
+
+  /** Whether the collection exists and belongs to the user. */
+  async isOwned(userId: string, collectionId: string) {
+    const [row] = await db.select({ id: collections.id }).from(collections).where(ownedBy(userId, collectionId));
+    return row !== undefined;
   }
 
   /**
@@ -217,8 +222,7 @@ class CollectionsService {
    */
   async removeItem(userId: string, collectionId: string, senseId: string) {
     return await runInTransaction(async () => {
-      const [owned] = await db.select({ id: collections.id }).from(collections).where(ownedBy(userId, collectionId));
-      if (!owned) throw notRemovable();
+      if (!(await this.isOwned(userId, collectionId))) throw notRemovable();
 
       const [row] = await db
         .delete(collectionItems)

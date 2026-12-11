@@ -5,7 +5,8 @@ import { aiQuota } from "../ai/quota";
 import { aiJobsService } from "../services/ai-jobs.service";
 import { chatService } from "../services/chat.service";
 import { reviewService } from "../services/review.service";
-import type { aiChatSchema, aiCollectionSchema, aiJobIdParamSchema, aiReviewSchema } from "../validators/ai.validator";
+import type { aiChatSchema, aiCollectionSchema, aiExpandSchema, aiJobIdParamSchema, aiReviewSchema } from "../validators/ai.validator";
+import type { collectionIdParamSchema } from "../validators/collections.validator";
 
 class AiController {
   async quota(c: AppContext<{}>) {
@@ -28,6 +29,19 @@ class AiController {
       return c.json({ message: "Job queued", data: accepted }, HTTP_STATUS.ACCEPTED);
     } catch (error) {
       return handleControllerError(c, error, "Collection cannot be requested");
+    }
+  }
+
+  async expandCollection(c: AppContext<{ param: typeof collectionIdParamSchema; json: typeof aiExpandSchema }>) {
+    const { id } = c.req.valid("param");
+    const input = c.req.valid("json");
+    const { userId } = c.get("auth");
+
+    try {
+      const accepted = await aiJobsService.requestExpand(userId, id, input);
+      return c.json({ message: "Job queued", data: accepted }, HTTP_STATUS.ACCEPTED);
+    } catch (error) {
+      return handleControllerError(c, error, "Collection cannot be expanded");
     }
   }
 

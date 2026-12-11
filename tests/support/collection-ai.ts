@@ -52,6 +52,26 @@ export const MEDICAL_NOUNS: [string, string][] = [
 
 export const medicalEntries = (): Entry[] => MEDICAL_NOUNS.map(([lemma, translation]) => nounEntry(lemma, translation));
 
+/** Thirteen more valid nouns of the same topic, none of them in MEDICAL_NOUNS (an expand of 10 asks for 13). */
+export const MORE_MEDICAL_NOUNS: [string, string][] = [
+  ["Fieber", "fiebre"],
+  ["Pflaster", "tirita"],
+  ["Tablette", "pastilla"],
+  ["Salbe", "pomada"],
+  ["Spritze", "inyección"],
+  ["Blut", "sangre"],
+  ["Knie", "rodilla"],
+  ["Arm", "brazo"],
+  ["Bein", "pierna"],
+  ["Auge", "ojo"],
+  ["Ohr", "oreja"],
+  ["Finger", "dedo"],
+  ["Fuß", "pie"],
+];
+
+export const moreMedicalEntries = (): Entry[] =>
+  MORE_MEDICAL_NOUNS.map(([lemma, translation]) => nounEntry(lemma, translation));
+
 export const collectionAnswer = (entries: Entry[], title = "Ir al médico", description = "Palabras para la consulta"): CollectionOutput => ({
   title,
   description,

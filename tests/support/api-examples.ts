@@ -29,7 +29,6 @@ export const apiExamples: ApiExample[] = readdirSync(EXAMPLES_DIR)
  * here is in the contract, so the entry must be removed in that task.
  */
 export const PENDING_V2_ROUTES: Record<string, string> = {
-  "POST /ai/collections/:id/expand": "T056",
 };
 
 /** Fields whose keys are data (a map), not part of the shape: `contractions`. */

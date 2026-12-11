@@ -18,6 +18,7 @@ import { statusQuerySchema } from "../validators/status.validator";
 import {
   aiChatSchema as aiChatRequestSchema,
   aiCollectionSchema,
+  aiExpandSchema,
   aiJobIdParamSchema,
   aiReviewSchema as aiReviewRequestSchema,
 } from "../validators/ai.validator";
@@ -394,6 +395,21 @@ export const contractRoutes: ContractRoute[] = [
     request: { json: aiCollectionSchema },
     responses: {
       202: { description: "Job queued", schema: successBody(aiJobAcceptedSchema) },
+      429: { description: "Daily collections quota exceeded (nothing queued)", schema: errorBody(["QUOTA_EXCEEDED"]) },
+      ...aiUnavailable,
+      ...internalError,
+    },
+  }),
+  defineRoute({
+    method: "POST",
+    path: "/ai/collections/:id/expand",
+    summary: "Queues a job that adds 10, 20 or 30 new senses to an own collection (optional hint), knowing its title, description and lemmas; spends one collections unit when accepted (shared with creating)",
+    tag: "ai",
+    auth: true,
+    request: { params: collectionIdParamSchema, json: aiExpandSchema },
+    responses: {
+      202: { description: "Job queued", schema: successBody(aiJobAcceptedSchema) },
+      404: { description: "Collection not found or owned by another user (nothing queued, no quota spent)", schema: errorBody(["NOT_FOUND"]) },
       429: { description: "Daily collections quota exceeded (nothing queued)", schema: errorBody(["QUOTA_EXCEEDED"]) },
       ...aiUnavailable,
       ...internalError,

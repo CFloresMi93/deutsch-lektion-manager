@@ -1143,7 +1143,7 @@
   },
   {
     "id": "F141",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-01",
     "phase": "P8",
     "description": "POST /ai/collections/:id/expand con size 10 y hint null sobre una colección propia responde 202 con jobId; con size 15 o una hint de 2 o de 121 caracteres responde 400.",
@@ -1151,7 +1151,7 @@
   },
   {
     "id": "F142",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-02",
     "phase": "P8",
     "description": "Sobre una colección de otro usuario o inexistente responde 404 NOT_FOUND y no encola nada ni gasta cuota.",
@@ -1199,7 +1199,7 @@
   },
   {
     "id": "F148",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-08",
     "phase": "P8",
     "description": "Con la cuota collections agotada responde 429 y con el freno global 503, sin encolar; crear y ampliar comparten la misma cuota.",
@@ -1224,7 +1224,7 @@
   },
   {
     "id": "F151",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-11",
     "phase": "P8",
     "description": "El escenario automático amplía la colección creada con IA en 10 palabras (Gemini falso) y la lee con los 10 sentidos nuevos.",

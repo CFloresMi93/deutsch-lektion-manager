@@ -847,3 +847,16 @@
 
 ### Needs Carlos
 - Siguen abiertos N008–N015, sin cambios.
+
+## 2026-12-12 — Iteración 44 (eval P8)
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 645 OK, 0 fallos; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK con los pasos de ampliar.
+- Sondeo HTTP propio de `POST /ai/collections/:id/expand` (400 en cuerpo vacío, id no uuid, size texto, hint corta tras recortar y clave extra; 401; 404 ajena e inexistente; 202 y `done` con `addedCount` 10 y luego 3 con las mismas entradas; cuota `collections` +1 por petición).
+- F141–F151 se mantienen en `true`. Muestra de regresión P0–P7: suite y escenario.
+
+### Resultado
+- EVAL_PASS. Informe en `docs/progreso/P8-20261212-0016/README.md`.
+
+### Needs Carlos
+- Siguen abiertos N008–N015, sin cambios.

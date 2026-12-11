@@ -153,7 +153,7 @@ describe("AC-COLIA-08: GET /ai/jobs/:id", () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
       message: "Job",
-      data: { id, kind: "collection", status: "running", collectionId: null, error: null, createdAt: NOW.toISOString() },
+      data: { id, kind: "collection", status: "running", collectionId: null, addedCount: null, error: null, createdAt: NOW.toISOString() },
     });
   });
 
@@ -168,11 +168,24 @@ describe("AC-COLIA-08: GET /ai/jobs/:id", () => {
     expect(missing.body).toEqual(res.body);
   });
 
-  test("a done job reports its collectionId", async () => {
+  test("AC-AMPLIAR-09: a done job reports its collectionId and addedCount", async () => {
     const collectionId = "019b0000-0000-7000-8000-0000000000aa";
-    const id = await insertJob(anna, { status: "done", result: { collectionId }, lockedUntil: null });
+    const id = await insertJob(anna, { status: "done", result: { collectionId, addedCount: 8 }, lockedUntil: null });
+    // apiRequest compares every key with specs/ejemplos-api/ai-job-done.json
     const res = await getJob(anna, id);
-    expect(res.body.data).toMatchObject({ status: "done", collectionId, error: null });
+    expect(res.body.data).toMatchObject({ status: "done", collectionId, addedCount: 8, error: null });
+  });
+
+  test("a done job stored before addedCount existed reports addedCount null", async () => {
+    const collectionId = "019b0000-0000-7000-8000-0000000000ab";
+    const id = await insertJob(anna, { status: "done", result: { collectionId }, lockedUntil: null });
+    expect((await getJob(anna, id)).body.data).toMatchObject({ status: "done", collectionId, addedCount: null });
+  });
+
+  test("addedCount is null while the job is not done, even if a result is stored", async () => {
+    const result = { collectionId: "019b0000-0000-7000-8000-0000000000ac", addedCount: 5 };
+    const id = await insertJob(anna, { result });
+    expect((await getJob(anna, id)).body.data).toMatchObject({ status: "running", addedCount: null });
   });
 
   test("a failed job keeps NO_VALID_WORDS and reports any other error as AI_FAILED", async () => {
@@ -180,7 +193,7 @@ describe("AC-COLIA-08: GET /ai/jobs/:id", () => {
     expect((await getJob(anna, noWords)).body.data).toMatchObject({ status: "failed", error: "NO_VALID_WORDS" });
 
     const other = await insertJob(anna, { status: "failed", error: "fetch failed", lockedUntil: null });
-    expect((await getJob(anna, other)).body.data).toMatchObject({ status: "failed", error: "AI_FAILED", collectionId: null });
+    expect((await getJob(anna, other)).body.data).toMatchObject({ status: "failed", error: "AI_FAILED", collectionId: null, addedCount: null });
   });
 
   test("a malformed id answers 400", async () => {

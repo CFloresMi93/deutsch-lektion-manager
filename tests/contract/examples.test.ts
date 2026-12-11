@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import type { z } from "zod";
 import { contractRoutes } from "../../src/contract/routes";
 import {
+  aiJobAcceptedSchema,
   aiJobSchema,
   aiQuotaSchema,
   collectionItemSchema,
@@ -120,9 +121,9 @@ describe("AC-CONTRATO-08: v2 shapes are reused contract components", () => {
     expect(JSON.stringify(contractDoc.components.schemas.Sentence)).toContain("#/components/schemas/SentenceSlot");
   });
 
-  test("every route of specs/api-v2.md is in the contract and every example route is one of them", () => {
-    expect(apiV2.routes.length).toBeGreaterThanOrEqual(25);
-    const missing = apiV2.routes.filter((r) => !contractByKey.has(r));
+  test("every route of specs/api-v2.md is in the contract or pending with its task, and every example route is one of them", () => {
+    expect(apiV2.routes.length).toBeGreaterThanOrEqual(26);
+    const missing = apiV2.routes.filter((r) => !contractByKey.has(r) && !PENDING_V2_ROUTES[r]);
     expect(missing).toEqual([]);
     const known = new Set([...apiV2.routes, ...apiV2.v1Routes]);
     expect(apiExamples.filter((e) => !known.has(e.route)).map((e) => `${e.file}: ${e.route}`)).toEqual([]);
@@ -142,9 +143,9 @@ describe("AC-CONTRATO-08: v2 shapes are reused contract components", () => {
     expect(apiV2.retired.filter((r) => contractByKey.has(r))).toEqual([]);
   });
 
-  test("the example test skips no route: the pending list is empty", () => {
-    expect(PENDING_V2_ROUTES).toEqual({});
-    expect(apiExamples.filter((e) => !contractByKey.has(e.route)).map((e) => e.file)).toEqual([]);
+  test("the example test skips only pending routes of specs/api-v2.md", () => {
+    expect(Object.keys(PENDING_V2_ROUTES).filter((r) => !apiV2.routes.includes(r))).toEqual([]);
+    expect(apiExamples.filter((e) => !contractByKey.has(e.route) && !PENDING_V2_ROUTES[e.route]).map((e) => e.file)).toEqual([]);
   });
 
   // The components of routes still to build already fit their examples
@@ -159,6 +160,8 @@ describe("AC-CONTRATO-08: v2 shapes are reused contract components", () => {
     ["ai-quota.json", aiQuotaSchema, (d) => [d]],
     ["ai-job-done.json", aiJobSchema, (d) => [d]],
     ["ai-job-running.json", aiJobSchema, (d) => [d]],
+    ["ai-job-expand-done.json", aiJobSchema, (d) => [d]],
+    ["ai-expand-accepted.json", aiJobAcceptedSchema, (d) => [d]],
   ];
   for (const [file, schema, values] of componentCases) {
     test(`${file}: its data fits the component`, () => {

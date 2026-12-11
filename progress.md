@@ -792,3 +792,22 @@
 
 ### Needs Carlos
 - Siguen abiertos N008–N014, más N015.
+
+## 2026-12-11 — Iteración 41 (build T054)
+
+### Cambios
+- Contrato: `AI_JOB_KINDS` gana `expand`; `AiJob` gana `addedCount` (entero ≥ 0 o null). `contract/openapi.json` regenerado.
+- `collection-job.ts`: el resultado guarda `addedCount` (sentidos de la colección creada); al repetir el trabajo devuelve el resultado guardado entero.
+- `ai-jobs.service.ts`: `addedCount` solo cuando el trabajo está `done` y lo tiene guardado; null en los demás estados y en trabajos antiguos (D095).
+- `POST /ai/collections/:id/expand` queda en `PENDING_V2_ROUTES` hasta T056: el registro del contrato debe ser igual a las rutas montadas (AC-CONTRATO-03). Los tests de cierre aceptan otra vez rutas pendientes con su tarea; el ejemplo de 202 y `ai-job-expand-done.json` se validan contra sus componentes.
+- Tests nuevos/actualizados de `GET /ai/jobs/:id` con `addedCount` (done, en curso, fallido, trabajo antiguo) y del trabajo collection (`addedCount` 10 y 9).
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 612 OK, 1 saltado (ejemplo de la ruta pendiente), 0 fallos; `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F062, F063, F120 y F149 → `true`.
+
+### Notas para la siguiente iteración
+- T056 debe declarar la ruta en `src/contract/routes.ts`, montarla y quitarla de `PENDING_V2_ROUTES`. El `collectionId` de un trabajo expand debe salir desde que se acepta (hoy `toAiJob` lo toma solo del resultado).
+
+### Needs Carlos
+- Siguen abiertos N008–N015, sin cambios.

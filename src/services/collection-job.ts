@@ -69,7 +69,7 @@ async function buildCollection(job: JobContext<CollectionJobPayload>, userId: st
     if (chosen.length === 0) throw new JobFailedError(NO_VALID_WORDS);
 
     const collectionId = await collectionsService.createWithItems(userId, collectionTexts(output, payload), chosen);
-    const result: CollectionJobResult = { collectionId };
+    const result: CollectionJobResult = { collectionId, addedCount: chosen.length };
     await aiJobsStore.saveResult(job.id, result, clock.now());
     return result;
   });
@@ -81,8 +81,8 @@ const isFinalFailure = (error: unknown, attempt: number) =>
 
 export async function runCollectionJob(job: JobContext<CollectionJobPayload>): Promise<CollectionJobResult> {
   const stored = await aiJobsStore.get(job.id);
-  const previous = (stored?.result as Partial<CollectionJobResult> | null | undefined)?.collectionId;
-  if (previous) return { collectionId: previous };
+  const previous = stored?.result as Partial<CollectionJobResult> | null | undefined;
+  if (previous?.collectionId) return previous as CollectionJobResult;
   if (!job.userId || !stored) throw new JobFailedError(AI_FAILED);
 
   try {

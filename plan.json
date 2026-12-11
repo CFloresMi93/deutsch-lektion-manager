@@ -1325,7 +1325,7 @@
     },
     {
       "id": "T054",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T053"
       ],
@@ -1335,7 +1335,7 @@
         "F120",
         "F149"
       ],
-      "result": "",
+      "result": "AiJob con kind expand y addedCount (null salvo en done y en trabajos antiguos); el trabajo collection guarda addedCount; ruta expand pendiente hasta T056. env -u DATABASE_URL bun test → 612 OK, 1 saltado, 0 fallos; typecheck 0; contract --check al día; SMOKE OK; ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P8",
@@ -1971,6 +1971,12 @@
       "date": "2026-12-10",
       "task": "T055",
       "text": "El trabajo expand devuelve la unidad de cuota collections cuando falla con AI_FAILED (IA definitivamente rota o colección borrada antes de llamar), igual que collection; con addedCount 0 no se devuelve (la spec lo dice: la IA sí se usó)."
+    },
+    {
+      "id": "D097",
+      "date": "2026-12-11",
+      "task": "T054",
+      "text": "POST /ai/collections/:id/expand no entra aún en el registro del contrato: AC-CONTRATO-03 exige que el contrato sea igual a app.routes. Queda en PENDING_V2_ROUTES (T056) y su ejemplo de 202 se valida contra aiJobAcceptedSchema; los tests de cierre del contrato aceptan de nuevo rutas pendientes con su tarea (como antes de T052). T056 la declara, la monta y la quita de la lista."
     }
   ],
   "pending": [

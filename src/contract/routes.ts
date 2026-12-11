@@ -433,7 +433,7 @@ export const contractRoutes: ContractRoute[] = [
   defineRoute({
     method: "GET",
     path: "/ai/jobs/:id",
-    summary: "State of one of the user's AI jobs, with the collection it created when done",
+    summary: "State of one of the user's AI jobs: the collection it created or expanded and, when done, how many senses it added",
     tag: "ai",
     auth: true,
     request: { params: aiJobIdParamSchema },

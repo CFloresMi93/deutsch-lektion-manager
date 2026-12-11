@@ -506,21 +506,21 @@
   },
   {
     "id": "F062",
-    "passes": false,
+    "passes": true,
     "spec": "contrato.md#AC-CONTRATO-08",
     "phase": "P3",
     "description": "El contrato describe las rutas y formas de specs/api-v2.md (Lexeme, Sense, CollectionItem, Sentence, AiQuota, AiJob como componentes reutilizados) y no contiene ninguna ruta retirada.",
     "verify": "env -u DATABASE_URL bun test; bun run typecheck; bun run contract --check",
-    "evalNote": "2026-12-10: vuelve a false; los ejemplos de AiJob ganan addedCount y llega ai-expand-accepted.json (P8), el contrato aún no los cumple. Lo arregla T054."
+    "evalNote": "2026-12-11: T054; ejemplos de AiJob con addedCount validados, 0 fallos."
   },
   {
     "id": "F063",
-    "passes": false,
+    "passes": true,
     "spec": "contrato.md#AC-CONTRATO-09",
     "phase": "P3",
     "description": "Cada archivo de specs/ejemplos-api/ valida contra el esquema de su route y status en el contrato generado; el test nombra archivo y campo si falla y lista las rutas que salta hasta su fase.",
     "verify": "env -u DATABASE_URL bun test; bun run typecheck",
-    "evalNote": "2026-12-10: vuelve a false; los ejemplos de AiJob ganan addedCount y llega ai-expand-accepted.json (P8), el contrato aún no los cumple. Lo arregla T054."
+    "evalNote": "2026-12-11: T054; ejemplos de AiJob con addedCount validados, 0 fallos."
   },
   {
     "id": "F064",
@@ -974,12 +974,12 @@
   },
   {
     "id": "F120",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia.md#AC-COLIA-08",
     "phase": "P5",
     "description": "GET /ai/jobs/:id de otro usuario responde 404.",
     "verify": "env -u DATABASE_URL bun test; bun run typecheck",
-    "evalNote": "2026-12-10: vuelve a false; los ejemplos de AiJob ganan addedCount y llega ai-expand-accepted.json (P8), el contrato aún no los cumple. Lo arregla T054."
+    "evalNote": "2026-12-11: T054; ejemplos de AiJob con addedCount validados, 0 fallos."
   },
   {
     "id": "F121",
@@ -1207,11 +1207,12 @@
   },
   {
     "id": "F149",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-09",
     "phase": "P8",
     "description": "GET /ai/jobs/:id de un trabajo collection terminado incluye addedCount, y uno en curso addedCount null, con las claves de los ejemplos.",
-    "verify": "env -u DATABASE_URL bun test; bun run typecheck"
+    "verify": "env -u DATABASE_URL bun test; bun run typecheck",
+    "evalNote": "2026-12-11: T054; ejemplos de AiJob con addedCount validados, 0 fallos."
   },
   {
     "id": "F150",

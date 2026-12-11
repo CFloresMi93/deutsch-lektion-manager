@@ -20,7 +20,7 @@ export const DETERMINERS = ["der", "ein", "kein", "mein", "dein", "sein", "ihr",
 /** Marker keys of a sentence template (`{S}`, `{V}`...). */
 export const NOMINAL_SLOT_KEYS = ["N1", "N2", "N3"] as const;
 
-export const AI_JOB_KINDS = ["collection"] as const;
+export const AI_JOB_KINDS = ["collection", "expand"] as const;
 export const AI_JOB_STATUSES = ["queued", "running", "done", "failed"] as const;
 export const AI_JOB_ERRORS = ["NO_VALID_WORDS", "AI_FAILED"] as const;
 

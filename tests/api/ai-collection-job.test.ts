@@ -79,7 +79,7 @@ describe("AC-COLIA-02: thirteen valid entries make a collection of 10", () => {
 
     // apiRequest compares every key with specs/ejemplos-api/ai-job-done.json
     const job = await runCollection(user, { topic: "ir al médico", size: 10 });
-    expect(job).toMatchObject({ kind: "collection", status: "done", error: null });
+    expect(job).toMatchObject({ kind: "collection", status: "done", addedCount: 10, error: null });
     expect(job.collectionId).toBeString();
     expect(collectionCalls()).toHaveLength(1);
     expect(String(collectionCalls()[0]!.contents)).toContain("ir al médico");
@@ -104,7 +104,7 @@ describe("AC-COLIA-03: invalid entries are dropped without retrying", () => {
     fakeGemini.respondWith(collectionAnswer([broken[0]!, ...entries.slice(0, 4), broken[1]!, broken[2]!, ...entries.slice(4), broken[3]!]));
 
     const job = await runCollection(user, { topic: "ir al médico", size: 10 });
-    expect(job.status).toBe("done");
+    expect(job).toMatchObject({ status: "done", addedCount: 9 });
     expect(collectionCalls()).toHaveLength(1);
 
     const res = await getCollection(user, job.collectionId);
@@ -118,7 +118,7 @@ describe("AC-COLIA-03: invalid entries are dropped without retrying", () => {
     fakeGemini.respondWith(collectionAnswer([nounEntry("fieber", "fiebre"), nounEntry("tablette", "pastilla")]));
 
     const job = await runCollection(user, { topic: "ir al médico", size: 10 });
-    expect(job).toMatchObject({ status: "failed", error: "NO_VALID_WORDS", collectionId: null });
+    expect(job).toMatchObject({ status: "failed", error: "NO_VALID_WORDS", collectionId: null, addedCount: null });
     expect(collectionCalls()).toHaveLength(1);
     expect(await collectionCount(user)).toBe(0);
     expect(await collectionsUsed(user)).toBe(0);
@@ -192,6 +192,7 @@ describe("AC-COLIA-06: the job is idempotent", () => {
 
     const first = await handler({ id, userId: user.user.id, payload, attempt: 1 });
     const second = await handler({ id, userId: user.user.id, payload, attempt: 2 });
+    expect(first).toMatchObject({ addedCount: 10 });
     expect(second).toEqual(first);
     expect(await collectionCount(user)).toBe(1);
     expect(collectionCalls()).toHaveLength(1);
@@ -206,7 +207,7 @@ describe("AC-COLIA-06: the job is idempotent", () => {
 
     await jobWorker.wake();
     const again = (await call(user, "GET", `/ai/jobs/${job.id}`)).body.data;
-    expect(again).toMatchObject({ status: "done", collectionId: job.collectionId });
+    expect(again).toMatchObject({ status: "done", collectionId: job.collectionId, addedCount: job.addedCount });
     expect(await collectionCount(user)).toBe(1);
     expect(collectionCalls()).toHaveLength(1);
   });

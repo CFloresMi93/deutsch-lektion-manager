@@ -20,7 +20,7 @@ export const COLLECTION_JOB_KIND = "collection" satisfies AiJobKind;
 export type CollectionJobPayload = AiCollectionInput;
 
 /** What a finished `collection` job stores as its result. */
-export type CollectionJobResult = { collectionId: string };
+export type CollectionJobResult = { collectionId: string; addedCount: number };
 
 class AiJobNotFoundError extends AppError {
   constructor() {
@@ -30,7 +30,10 @@ class AiJobNotFoundError extends AppError {
 
 const isPublicError = (error: string): error is AiJobError => (AI_JOB_ERRORS as readonly string[]).includes(error);
 
-/** `AiJob` of specs/api-v2.md: internal errors are reported as AI_FAILED. */
+/**
+ * `AiJob` of specs/api-v2.md: internal errors are reported as AI_FAILED;
+ * `addedCount` only when done (null for older jobs that did not store it).
+ */
 function toAiJob(job: AiJob) {
   const result = job.result as Partial<CollectionJobResult> | null;
   const error = job.status === "failed" ? (job.error && isPublicError(job.error) ? job.error : "AI_FAILED") : null;
@@ -39,6 +42,7 @@ function toAiJob(job: AiJob) {
     kind: job.kind as AiJobKind,
     status: job.status,
     collectionId: result?.collectionId ?? null,
+    addedCount: job.status === "done" && typeof result?.addedCount === "number" ? result.addedCount : null,
     error,
     createdAt: job.createdAt.toISOString(),
   };

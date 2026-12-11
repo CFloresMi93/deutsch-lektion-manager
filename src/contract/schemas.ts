@@ -362,17 +362,19 @@ export const aiQuotaSchema = z.strictObject({
   ),
 });
 
-/** A queued AI job (POST /ai/collections). */
+/** A queued AI job (POST /ai/collections, POST /ai/collections/:id/expand). */
 export const aiJobSchema = z.strictObject({
   id: z.uuid(),
   kind: z.enum(AI_JOB_KINDS),
   status: z.enum(AI_JOB_STATUSES),
   collectionId: z.uuid().nullable(),
+  /** Senses added to the collection: a number when done (0 is possible when expanding), null otherwise. */
+  addedCount: z.number().int().nonnegative().nullable(),
   error: z.enum(AI_JOB_ERRORS).nullable(),
   createdAt: isoDateTime,
 });
 
-/** 202 of POST /ai/collections. */
+/** 202 of POST /ai/collections and POST /ai/collections/:id/expand. */
 export const aiJobAcceptedSchema = z.strictObject({
   jobId: z.uuid(),
 });

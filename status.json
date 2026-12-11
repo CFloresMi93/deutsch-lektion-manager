@@ -5,14 +5,18 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-11T22:55:41.979Z",
-  "iteration": 2,
+  "iteration": 3,
   "mode": "build",
   "model": "opus",
-  "task": null,
-  "iterationStartedAt": null,
+  "task": {
+    "id": "T056",
+    "title": "Ruta POST /ai/collections/:id/expand y escenario",
+    "phase": "P8"
+  },
+  "iterationStartedAt": "2026-12-11T23:06:58.296Z",
   "lastStatus": "TASK_DONE",
   "lastSummary": "El trabajo `expand` ya funciona en la cola de trabajos: llama a la IA, valida cada entrada y añade a la colección solo sentidos nuevos. Lo que comparte con el trabajo `collection` está en un módulo común, sin código copiado. La ruta HTTP todavía no existe: llega en T056.\nPasan los tests de AC-AMPLIAR-03 a 07 y 10, que son 12 nuevos: la suite completa da 624 OK, 1 saltado y 0 fallos. También pasan el typecheck, la comprobación del contrato, el smoke y el escenario. Hecho el commit y el push a `dev`.\nSiguiente: T056, la ruta `POST /ai/collections/:id/expand` con sus respuestas 404, 429 y 503, y el paso nuevo del escenario.",
   "head": "07b2fae60a6cd389b38e2088df46f378b8262af6",
-  "updated": "2026-12-11T23:06:51.148Z",
+  "updated": "2026-12-11T23:06:58.296Z",
   "fast": false
 }

@@ -9,10 +9,10 @@
   "mode": "eval",
   "model": "opus",
   "task": null,
-  "iterationStartedAt": "2026-12-11T23:16:14.549Z",
-  "lastStatus": "TASK_DONE",
-  "lastSummary": "T056 está hecha: la ruta `POST /ai/collections/:id/expand` ya funciona y está en el contrato. Si la colección no es tuya o no existe, responde 404 sin gastar cuota. Si no, comprueba el freno (503) y la cuota `collections` (429), que comparte con crear colección, y encola el trabajo. Además, `GET /ai/jobs/:id` muestra el `collectionId` desde que se acepta el trabajo. El escenario tiene un paso nuevo que amplía la colección en 10 y la lee con 20 palabras.\nResultado: 645 tests en verde y 0 fallos; typecheck, contrato, smoke y escenario OK. Las features F141, F142, F148 y F151 pasan a cumplidas y el commit está subido a `dev`.\nSiguiente: con esto la fase P8 queda completa y toca evaluarla.",
-  "head": "17ed9edb75e1fbc8fb73010a36481aea3186d9ed",
-  "updated": "2026-12-11T23:16:14.549Z",
+  "iterationStartedAt": null,
+  "lastStatus": "EVAL_PASS",
+  "lastSummary": "He evaluado P8: pasan typecheck, los 645 tests, el contrato, el smoke y el escenario (incluido el paso de ampliar en 10). Lo he comprobado además con peticiones propias a `POST /ai/collections/:id/expand`, y los 11 criterios AC-AMPLIAR pasan sin hallazgos.\nEl MCP de Playwright no llegó a conectar, pero esta API no tiene interfaz y no hacía falta. El informe está en `docs/progreso/P8-20261212-0016/README.md` y ya hay commit y push en `dev`.\nP8 no deja nada nuevo para ti; siguen abiertos N008–N015.",
+  "head": "28ea5598df26e2043ed25a61447e29bddeb87292",
+  "updated": "2026-12-11T23:20:28.849Z",
   "fast": false
 }

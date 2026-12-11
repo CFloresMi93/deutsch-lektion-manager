@@ -9,12 +9,22 @@ import { AI_JOB_ERRORS, type AI_JOB_KINDS } from "../contract/values";
 import { AppError, HTTP_STATUS } from "../lib/appError";
 import type { AiCollectionInput } from "../validators/ai.validator";
 import { runCollectionJob } from "./collection-job";
+import { runExpandJob } from "./expand-job";
 
 type AiJobKind = (typeof AI_JOB_KINDS)[number];
 type AiJobError = (typeof AI_JOB_ERRORS)[number];
 
 /** Job kind that builds a collection with the AI (handler: specs/colecciones-ia.md). */
 export const COLLECTION_JOB_KIND = "collection" satisfies AiJobKind;
+
+/** Job kind that adds new senses to an own collection (handler: specs/colecciones-ia-ampliar.md). */
+export const EXPAND_JOB_KIND = "expand" satisfies AiJobKind;
+
+/** What the `expand` job receives. */
+export type ExpandJobPayload = { collectionId: string; size: number; hint: string | null };
+
+/** What a finished `expand` job stores as its result. */
+export type ExpandJobResult = { collectionId: string; addedCount: number };
 
 /** What the `collection` job receives. */
 export type CollectionJobPayload = AiCollectionInput;
@@ -77,3 +87,4 @@ class AiJobsService {
 export const aiJobsService = new AiJobsService();
 
 jobHandlers.register(COLLECTION_JOB_KIND, runCollectionJob);
+jobHandlers.register(EXPAND_JOB_KIND, runExpandJob);

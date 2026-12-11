@@ -46,3 +46,6 @@ export const MAINTENANCE_INTERVAL_MS = 24 * 60 * 60_000;
 
 /** Maintenance deletes `ai_usage` rows and finished `ai_jobs` older than this. */
 export const MAINTENANCE_RETENTION_MS = 7 * 24 * 60 * 60_000;
+
+/** Lemmas of a collection sent to the expand prompt (the most recent ones; specs/colecciones-ia-ampliar.md). */
+export const EXPAND_MAX_LEMMAS = 500;

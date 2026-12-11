@@ -19,12 +19,15 @@ export interface CollectionPromptInput {
   size: number;
 }
 
+/** Entry rules shared by the collection and expand prompts (src/ai/prompts/expand.ts). */
+export const COLLECTION_ENTRY_RULES = `- Return exactly the number of entries requested, ordered from most to least useful, each a different lexeme.
+- Only open classes (noun, verb, adjective, adverb, expression, other): no articles, pronouns, prepositions or conjunctions.
+- Each entry has exactly ONE sense: the one that fits the topic or the text, with its own example sentence. Fill the lexeme grammar in full as described below.`;
+
 const COLLECTION_TASK = `TASK
 You build a vocabulary collection for a Spanish-speaking learner of German.
 - Return "title" (Spanish, at most ${COLLECTION_TITLE_MAX} characters) and "description" (Spanish, at most ${COLLECTION_DESCRIPTION_MAX} characters, what the collection covers).
-- Return exactly the number of entries requested, ordered from most to least useful, each a different lexeme.
-- Only open classes (noun, verb, adjective, adverb, expression, other): no articles, pronouns, prepositions or conjunctions.
-- Each entry has exactly ONE sense: the one that fits the topic or the text, with its own example sentence. Fill the lexeme grammar in full as described below.
+${COLLECTION_ENTRY_RULES}
 - With a topic: words that are really useful for it. Follow what the learner writes: if they ask for verbs (or nouns, adjectives...), return only that class.
 - With a German text: its vocabulary as lemmas, never inflected forms (ging -> gehen, Häuser -> Haus), giving priority to the words with the most content.`;
 

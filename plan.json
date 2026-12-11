@@ -1348,7 +1348,7 @@
     },
     {
       "id": "T055",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "T054"
       ],
@@ -1360,7 +1360,7 @@
         "F147",
         "F150"
       ],
-      "result": "",
+      "result": "Handler expand con lo común a collection extraído; 12 tests nuevos en tests/ai/expand-job.test.ts. env -u DATABASE_URL bun test → 624 OK, 1 saltado, 0 fallos; typecheck 0; contract --check al día; SMOKE OK; ESCENARIO OK.",
       "blockedReason": "",
       "evidence": [],
       "phase": "P8",
@@ -1977,6 +1977,18 @@
       "date": "2026-12-11",
       "task": "T054",
       "text": "POST /ai/collections/:id/expand no entra aún en el registro del contrato: AC-CONTRATO-03 exige que el contrato sea igual a app.routes. Queda en PENDING_V2_ROUTES (T056) y su ejemplo de 202 se valida contra aiJobAcceptedSchema; los tests de cierre del contrato aceptan de nuevo rutas pendientes con su tarea (como antes de T052). T056 la declara, la monta y la quita de la lista."
+    },
+    {
+      "id": "D098",
+      "date": "2026-12-12",
+      "task": "T055",
+      "text": "Lo común a los trabajos collection y expand vive en src/services/ai-collection-jobs.ts: validDrafts, askCollectionAi (respuesta fuera de esquema -> AI_FAILED), runCollectionAiJob (resultado guardado -> se devuelve sin IA; fallo final -> devuelve la unidad collections). El prompt de ampliar comparte COLLECTION_ENTRY_RULES y el esquema de entradas (CollectionEntriesSchema) con crear colección; su salida es solo { entries }."
+    },
+    {
+      "id": "D099",
+      "date": "2026-12-12",
+      "task": "T055",
+      "text": "Trabajo expand: una colección borrada o ajena termina failed AI_FAILED sin llamar a la IA y devuelve la unidad (D096); si ninguna entrada es válida o todas están ya en colecciones propias, termina done con addedCount 0 sin devolverla. Los lemas del prompt van del añadido más reciente al más antiguo (máx. EXPAND_MAX_LEMMAS), vía collectionsService.findOwnedSummary."
     }
   ],
   "pending": [

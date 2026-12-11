@@ -7,6 +7,7 @@ import {
 } from "../db/models/collections";
 import { users } from "../db/models/users";
 import { senses } from "../db/models/senses";
+import { lexemes } from "../db/models/lexemes";
 import { toCollectionItem } from "./lexeme.mapper";
 import { findLexemeRecords, findOverrides, prepLexemeJoin, senseRecordColumns, toSenseRecord, visibleTo } from "./lexeme-records";
 import { onSensesAdded } from "./sense-hooks";
@@ -172,6 +173,33 @@ class CollectionsService {
       .innerJoin(collections, eq(collections.id, collectionItems.collectionId))
       .where(and(eq(collections.userId, userId), inArray(collectionItems.senseId, [...senseIds])));
     return new Set(rows.map((row) => row.senseId));
+  }
+
+  /**
+   * Title, description and lemmas (distinct, most recently added first, at
+   * most `maxLemmas`) of an own collection; undefined when it is missing or
+   * someone else's. Input of the expand prompt (specs/colecciones-ia-ampliar.md).
+   */
+  async findOwnedSummary(userId: string, collectionId: string, maxLemmas: number) {
+    return await runInTransaction(async () => {
+      const [collection] = await db
+        .select({ title: collections.name, description: collections.description })
+        .from(collections)
+        .where(ownedBy(userId, collectionId));
+      if (!collection) return undefined;
+
+      const lastAdded = sql`max(${collectionItems.addedAt})`;
+      const rows = await db
+        .select({ lemma: lexemes.lemma })
+        .from(collectionItems)
+        .innerJoin(senses, eq(senses.id, collectionItems.senseId))
+        .innerJoin(lexemes, eq(lexemes.id, senses.lexemeId))
+        .where(eq(collectionItems.collectionId, collectionId))
+        .groupBy(lexemes.lemma)
+        .orderBy(desc(lastAdded), asc(lexemes.lemma))
+        .limit(maxLemmas);
+      return { ...collection, lemmas: rows.map((row) => row.lemma) };
+    });
   }
 
   /** A new collection of the user with these senses, in order (same rules and hooks as addItems). */

@@ -1159,7 +1159,7 @@
   },
   {
     "id": "F143",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-03",
     "phase": "P8",
     "description": "El prompt de ampliar contiene el título, la descripción, los lemas que ya tiene la colección y la pista cuando la hay.",
@@ -1167,7 +1167,7 @@
   },
   {
     "id": "F144",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-04",
     "phase": "P8",
     "description": "Con el Gemini falso devolviendo 13 entradas válidas, 3 ya en la colección, el trabajo añade 10 sentidos nuevos y termina done con addedCount 10 y el collectionId de la colección.",
@@ -1175,7 +1175,7 @@
   },
   {
     "id": "F145",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-05",
     "phase": "P8",
     "description": "Si todas las entradas ya estaban en la colección o en otras colecciones propias, termina done con addedCount 0 y la colección no cambia.",
@@ -1183,7 +1183,7 @@
   },
   {
     "id": "F146",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-06",
     "phase": "P8",
     "description": "Los sentidos añadidos al ampliar encolan su generación de frases como al añadirlos a mano.",
@@ -1191,7 +1191,7 @@
   },
   {
     "id": "F147",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-07",
     "phase": "P8",
     "description": "Repetir el trabajo de ampliar tras haber añadido (servicio dormido a mitad) no añade una segunda tanda.",
@@ -1216,7 +1216,7 @@
   },
   {
     "id": "F150",
-    "passes": false,
+    "passes": true,
     "spec": "colecciones-ia-ampliar.md#AC-AMPLIAR-10",
     "phase": "P8",
     "description": "Con una colección de 600 lemas, el prompt de ampliar lleva solo los 500 más recientes.",

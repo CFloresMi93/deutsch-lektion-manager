@@ -811,3 +811,22 @@
 
 ### Needs Carlos
 - Siguen abiertos N008–N015, sin cambios.
+
+## 2026-12-12 — Iteración 42 (build T055)
+
+### Cambios
+- Trabajo `expand` (`src/services/expand-job.ts`), registrado en `jobHandlers` junto a `collection` (`ai-jobs.service.ts`, con `EXPAND_JOB_KIND`, `ExpandJobPayload` y `ExpandJobResult`).
+- Lo común con `collection-job.ts` extraído a `src/services/ai-collection-jobs.ts` (`validDrafts`, `askCollectionAi`, `runCollectionAiJob`: idempotencia y devolución de cuota en el fallo final).
+- Prompt `src/ai/prompts/expand.ts` (título, descripción, lemas existentes, pista, `ceil(size*1,3)` entradas nuevas) con `COLLECTION_ENTRY_RULES` compartidas; función `src/ai/expand.ts`; esquema `ExpandOutputSchema` (solo `entries`).
+- `EXPAND_MAX_LEMMAS = 500` en `src/ai/config.ts`; `collectionsService.findOwnedSummary()` da título, descripción y lemas (más recientes primero).
+- Decisiones D098 y D099.
+
+### Verificación
+- `bun run typecheck` → 0; `env -u DATABASE_URL bun test` → 624 OK, 1 saltado, 0 fallos (12 nuevos en `tests/ai/expand-job.test.ts`); `bun run contract --check` → al día; `./init.sh` → SMOKE OK; `bun run escenario` → ESCENARIO OK.
+- F143–F147 y F150 → `true`.
+
+### Notas para la siguiente iteración
+- T056: la ruta encola `EXPAND_JOB_KIND` con `{ collectionId, size, hint }` tras reservar la unidad `collections`; `toAiJob` debe leer `collectionId` también del payload del trabajo expand (hoy solo del resultado).
+
+### Needs Carlos
+- Siguen abiertos N008–N015, sin cambios.

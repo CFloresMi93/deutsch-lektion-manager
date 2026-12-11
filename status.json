@@ -8,15 +8,11 @@
   "iteration": 1,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T054",
-    "title": "AiJob con kind expand y addedCount",
-    "phase": "P8"
-  },
-  "iterationStartedAt": "2026-12-11T22:55:49.333Z",
-  "lastStatus": null,
-  "lastSummary": "",
-  "head": "e919943fb6fe91dd12541748955289712d8983b3",
-  "updated": "2026-12-11T22:55:49.333Z",
+  "task": null,
+  "iterationStartedAt": null,
+  "lastStatus": "TASK_DONE",
+  "lastSummary": "La ruta `POST /ai/collections/:id/expand` no está declarada en el contrato todavía, aunque la tarea lo pedía. El contrato tiene que coincidir exactamente con las rutas que la app monta (AC-CONTRATO-03), así que la dejé como pendiente hasta T056 y apunté la decisión como D097. Su ejemplo de respuesta 202 ya se comprueba contra el contrato.\nLos tests pasan (612 bien, 1 saltado por la ruta pendiente, 0 fallos), igual que el typecheck, la comprobación del contrato, el smoke y el escenario. F062, F063, F120 y F149 quedan en true.\nLo siguiente es T055 (el trabajo que amplía la colección) y después T056, que monta la ruta.",
+  "head": "c73d765557d6314fd0aa24d483206a9e487aaa8c",
+  "updated": "2026-12-11T23:00:00.402Z",
   "fast": false
 }

@@ -5,13 +5,18 @@
   "machine": "DESKTOP-MASK0OJ (Ubuntu WSL)",
   "state": "running",
   "loopStartedAt": "2026-12-11T22:55:41.979Z",
-  "iteration": 0,
-  "mode": null,
-  "model": null,
-  "task": null,
-  "iterationStartedAt": null,
+  "iteration": 1,
+  "mode": "build",
+  "model": "opus",
+  "task": {
+    "id": "T054",
+    "title": "AiJob con kind expand y addedCount",
+    "phase": "P8"
+  },
+  "iterationStartedAt": "2026-12-11T22:55:49.333Z",
   "lastStatus": null,
   "lastSummary": "",
   "head": "e919943fb6fe91dd12541748955289712d8983b3",
-  "updated": "2026-12-11T22:55:41.983Z"
+  "updated": "2026-12-11T22:55:49.333Z",
+  "fast": false
 }

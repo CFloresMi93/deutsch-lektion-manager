@@ -13,6 +13,6 @@
   "lastStatus": "EVAL_PASS",
   "lastSummary": "He evaluado P8: pasan typecheck, los 645 tests, el contrato, el smoke y el escenario (incluido el paso de ampliar en 10). Lo he comprobado además con peticiones propias a `POST /ai/collections/:id/expand`, y los 11 criterios AC-AMPLIAR pasan sin hallazgos.\nEl MCP de Playwright no llegó a conectar, pero esta API no tiene interfaz y no hacía falta. El informe está en `docs/progreso/P8-20261212-0016/README.md` y ya hay commit y push en `dev`.\nP8 no deja nada nuevo para ti; siguen abiertos N008–N015.",
   "head": "28ea5598df26e2043ed25a61447e29bddeb87292",
-  "updated": "2026-12-11T23:20:28.849Z",
+  "updated": "2026-12-11T23:20:35.568Z",
   "fast": false
 }

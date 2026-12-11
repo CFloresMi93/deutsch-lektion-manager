@@ -8,15 +8,11 @@
   "iteration": 3,
   "mode": "build",
   "model": "opus",
-  "task": {
-    "id": "T056",
-    "title": "Ruta POST /ai/collections/:id/expand y escenario",
-    "phase": "P8"
-  },
-  "iterationStartedAt": "2026-12-11T23:06:58.296Z",
+  "task": null,
+  "iterationStartedAt": null,
   "lastStatus": "TASK_DONE",
-  "lastSummary": "El trabajo `expand` ya funciona en la cola de trabajos: llama a la IA, valida cada entrada y añade a la colección solo sentidos nuevos. Lo que comparte con el trabajo `collection` está en un módulo común, sin código copiado. La ruta HTTP todavía no existe: llega en T056.\nPasan los tests de AC-AMPLIAR-03 a 07 y 10, que son 12 nuevos: la suite completa da 624 OK, 1 saltado y 0 fallos. También pasan el typecheck, la comprobación del contrato, el smoke y el escenario. Hecho el commit y el push a `dev`.\nSiguiente: T056, la ruta `POST /ai/collections/:id/expand` con sus respuestas 404, 429 y 503, y el paso nuevo del escenario.",
-  "head": "07b2fae60a6cd389b38e2088df46f378b8262af6",
-  "updated": "2026-12-11T23:06:58.296Z",
+  "lastSummary": "T056 está hecha: la ruta `POST /ai/collections/:id/expand` ya funciona y está en el contrato. Si la colección no es tuya o no existe, responde 404 sin gastar cuota. Si no, comprueba el freno (503) y la cuota `collections` (429), que comparte con crear colección, y encola el trabajo. Además, `GET /ai/jobs/:id` muestra el `collectionId` desde que se acepta el trabajo. El escenario tiene un paso nuevo que amplía la colección en 10 y la lee con 20 palabras.\nResultado: 645 tests en verde y 0 fallos; typecheck, contrato, smoke y escenario OK. Las features F141, F142, F148 y F151 pasan a cumplidas y el commit está subido a `dev`.\nSiguiente: con esto la fase P8 queda completa y toca evaluarla.",
+  "head": "17ed9edb75e1fbc8fb73010a36481aea3186d9ed",
+  "updated": "2026-12-11T23:16:06.649Z",
   "fast": false
 }
